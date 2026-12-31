@@ -1,0 +1,142 @@
+// Picks the next question of a block: from which week, which drill, which item, and how it is
+// changed to keep it from getting stale. What it learns lasts for the block; what the person
+// learned is in the saved document.
+import rules from "../content/rules.js";
+import { createRng, hashSeed } from "../rng.js";
+import { dayOf } from "../date.js";
+import { SOUNDS } from "../synth/render.js";
+import { drillOf } from "../drills/index.js";
+import { paramsOf, keysFor } from "../drills/contract.js";
+import { weekDrills, lockedDrills, isEarOrPlayed } from "./course.js";
+import { currentMixups, mixupItems } from "./items.js";
+import { dueItems } from "./review.js";
+
+const { weights, order, levelUp, earlyUnlock, rescue } = rules;
+const NOT_FOR_TUNES = new Set(["driven", "bass"]); // too thick, or too low for a phone, to carry a melody
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/** "one-per-day" and "two-per-day" mean the same keys all day, and other ones tomorrow. */
+export function dayKeys(params, drillId, today) {
+  const n = { "one-per-day": 1, "two-per-day": 2 }[params.keys];
+  return n ? { ...params, keys: createRng(hashSeed(`${today} ${drillId} keys`)).shuffle(keysFor({ keys: "random" }, params.mode ?? "major")).slice(0, n) } : params;
+}
+
+/**
+ * @param {{ saved: () => object, now: () => number, seed: number, parts?: string[], plan?: string[],
+ *   shares?: object, drills?: object[], pace?: boolean }} o
+ *   parts: which of the week's lists to use. plan: the pool of each question in turn, when fixed.
+ *   shares: how often to use each pool. drills: only these, for Practice. pace: change things
+ *   as it gets easy, and cut down when it gets hard.
+ */
+export function createPicker({ saved, now, seed, parts = ["ear"], plan = null, shares = rules.pools.otherDays, drills = null, pace = true }) {
+  const rng = createRng(seed), today = dayOf(now());
+  const seen = [];                       // { itemKey, wanted, drillId, right, slow }
+  const later = [];                      // { itemKey, at }: asked again at that count
+  const level = new Map();               // drillId → how many changes have been made
+  const since = new Map();               // drillId → answers since the last change
+  let rescued = null, last = null;
+
+  // Every item that can be asked, under the newest week that asks for it.
+  function catalogue() {
+    const { position } = saved(), out = new Map(), lists = drills ? [drills] : Array.from({ length: position.week }, (_, i) => weekDrills(position.week - i, saved(), parts));
+    for (const list of lists) for (const d of list) {
+      const params = paramsOf(d.drill, d.params), age = position.week - (d.week ?? position.week);
+      const items = drillOf(d.drill).items(params);
+      // A drill without items, such as singing along, is one thing per set of params.
+      for (const itemKey of items.length ? items : [null]) {
+        const id = `${d.drill} ${itemKey ?? JSON.stringify(d.params)}`;
+        if (!out.has(id)) out.set(id, { drillId: d.drill, itemKey, params, pool: age === 0 ? "thisWeek" : age <= 2 ? "lastTwoWeeks" : "older" });
+      }
+    }
+    return [...out.values()];
+  }
+  const recent = (drillId, n) => seen.filter((s) => s.drillId === drillId).slice(-n);
+
+  function weigh(entry, mixed) {
+    const item = saved().items[entry.itemKey], runs = item?.last10 ?? "";
+    const wrong = runs ? [...runs].filter((c) => c === "0").length / runs.length : 0;
+    return weights.base + weights.errorRate * wrong + (mixed.has(entry.itemKey) ? weights.inMixup : 0);
+  }
+  function pick(all) {
+    const n = seen.length, before = seen[n - 1]?.itemKey, only = new Set(all.map((e) => e.itemKey)).size === 1;
+    const fresh = only ? all : all.filter((e) => e.itemKey === null || e.itemKey !== before);
+    const back = later.findIndex((l) => l.at <= n && fresh.some((e) => e.itemKey === l.itemKey));
+    if (back >= 0) { const [l] = later.splice(back, 1); return fresh.find((e) => e.itemKey === l.itemKey); }
+    if (rescued?.left > 0) { const few = fresh.filter((e) => e.drillId === rescued.drillId && rescued.items.includes(e.itemKey)); rescued.left--; if (few.length) return rng.pick(few); }
+    let list = fresh;
+    if (pace) { const going = fresh.filter((e) => !finished(e.drillId)); if (going.length) list = going; }
+    const mixed = new Set(currentMixups(saved(), now()).slice(0, 10).flatMap((m) => mixupItems(m.key)));
+    const pools = ["thisWeek", "lastTwoWeeks", "older"].filter((p) => list.some((e) => e.pool === p));
+    const wanted = plan?.[n], pool = pools.includes(wanted) ? wanted : rng.weighted(pools, pools.map((p) => shares[p] || 0.01));
+    list = list.filter((e) => e.pool === pool);
+    const due = new Set(dueItems(saved(), today)), waiting = list.filter((e) => due.has(e.itemKey) && saved().items[e.itemKey].movedOn !== today);
+    if (waiting.length && rng.chance(0.5)) list = waiting;
+    // A drill with a hundred items shouldn't crowd out one with two.
+    const drillId = rng.pick([...new Set(list.map((e) => e.drillId))]);
+    list = list.filter((e) => e.drillId === drillId);
+    return rng.weighted(list, list.map((e) => weigh(e, mixed)));
+  }
+
+  const finished = (drillId) => (level.get(drillId) ?? 0) > levelUp.change.length;
+  // Harder in one way at a time: any key, then another sound, then a wider range.
+  function changed(entry) {
+    const n = level.get(entry.drillId) ?? 0, params = { ...dayKeys(entry.params, entry.drillId, today), ...(entry.itemKey && { item: entry.itemKey }) };
+    if (n >= 1 && params.keys) params.keys = "random";
+    if (n >= 2) params.sound = rng.pick(soundsFor(saved().settings));
+    if (n >= 3 && params.octaves) params.octaves = 2;
+    return params;
+  }
+
+  return {
+    /** The next question, or null when there is nothing to ask. */
+    next() {
+      const all = catalogue();
+      if (!all.length) return null;
+      let q;
+      for (let tries = 0; tries < 30; tries++) {
+        const entry = pick(all);
+        q = drillOf(entry.drillId).make(paramsOf(entry.drillId, changed(entry)), createRng(rng.int(1, 2 ** 31 - 1)));
+        // Never the same answer four times running.
+        const run = seen.slice(-order.maxSameAnswerInRow);
+        if (run.length < order.maxSameAnswerInRow || !run.every((s) => s.drillId === q.drillId && same(s.wanted, q.wanted))) break;
+      }
+      last = q;
+      return q;
+    },
+    /**
+     * Learns from an answer to the last question.
+     * @returns {{ unlock: string|null }} unlock: a drill good enough results have opened early
+     */
+    answered(result, slow = false) {
+      const q = last, n = seen.push({ itemKey: q.itemKey, wanted: q.wanted, drillId: q.drillId, right: result.right, slow });
+      if (!pace) return { unlock: null };
+      if (!result.right) {
+        const [from, to] = order.wrongComesBackAfter;
+        later.push({ itemKey: q.itemKey, at: n + rng.int(from, to) });
+        const part = result.parts[0], other = typeof part?.given === "string" && q.itemKey.endsWith(`:${part.wanted}`) ? q.itemKey.slice(0, -part.wanted.length) + part.given : null;
+        if (other && other !== q.itemKey) later.push({ itemKey: other, at: n + rng.int(1, order.mixupPartnerWithin - 2) });
+      }
+      const count = (since.get(q.drillId) ?? 0) + 1, lately = recent(q.drillId, levelUp.of);
+      since.set(q.drillId, count);
+      if (count >= levelUp.of && lately.filter((s) => s.right).length >= levelUp.right && lately.filter((s) => s.slow).length <= levelUp.of / 2) {
+        level.set(q.drillId, (level.get(q.drillId) ?? 0) + 1);
+        since.set(q.drillId, 0);
+      }
+      const hard = recent(q.drillId, rescue.answers);
+      if (hard.length === rescue.answers && !(rescued?.until > n) && hard.filter((s) => s.right).length < rescue.share * rescue.answers) {
+        const misses = new Map();
+        for (const s of hard) if (!s.right) misses.set(s.itemKey, (misses.get(s.itemKey) ?? 0) + 1);
+        rescued = { drillId: q.drillId, items: [...misses].sort((a, b) => b[1] - a[1]).slice(0, rescue.items).map(([k]) => k), left: rescue.questions, until: n + rescue.questions + rescue.answers };
+      }
+      const long = saved().answers.filter((a) => a.drillId === q.drillId).slice(-earlyUnlock.answers);
+      const good = !drills && isEarOrPlayed(q.drillId) && long.length === earlyUnlock.answers && long.filter((a) => a.right).length >= earlyUnlock.share * earlyUnlock.answers;
+      return { unlock: good ? lockedDrills(saved())[0] ?? null : null };
+    },
+    get count() { return seen.length; },
+  };
+}
+/** The sounds a tune may use, less the ones the person turned off. */
+export function soundsFor(settings) {
+  const all = SOUNDS.map((s) => s.id).filter((s) => !NOT_FOR_TUNES.has(s) && !settings.sounds.includes(s));
+  return all.length ? all : ["keys"];
+}

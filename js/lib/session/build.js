@@ -1,0 +1,141 @@
+// Turns a place in the course, a length and what is due into the blocks of a session, and moves
+// the place on when one is finished. The day types are in course.json, the numbers in rules.json.
+import course from "../content/course.js";
+import lessons from "../content/lessons.js";
+import rules from "../content/rules.js";
+import { dayOf, daysBetween } from "../date.js";
+import { createRng, hashSeed } from "../rng.js";
+import { weekOf, unitAt, weekDrills, weekRhythms, finishedUnits, READY_WEEKS } from "./course.js";
+import { dueCards } from "./review.js";
+import { retestDue } from "./tests.js";
+
+const S = course.session, NAME = Object.fromEntries(S.blocks.map((b) => [b.id, b.name]));
+const LAST_DAY = 7;
+const sum = (list) => list.reduce((a, b) => a + b.minutes, 0);
+
+const dayInfo = (week, day) => {
+  const w = weekOf(week);
+  const days = w.kind === "teach" ? S.days : w.kind === "checkpoint" ? S.checkpointDays : S.capstoneDays[week];
+  return days.find((d) => d.day === day);
+};
+const lastSessionDay = (saved) => (saved.sessions.length ? dayOf(saved.sessions[saved.sessions.length - 1].at) : null);
+/** Whether this is a split lesson: on 20 minutes a day each lesson takes two sessions. */
+const splits = (minutes, info) => S.splitLessons.minutes.includes(String(minutes)) && info.kind === "lesson";
+
+/** The day off passes by itself: once a full day has gone by, the next week is up. */
+export function settled(saved, today) {
+  const { position } = saved, last = lastSessionDay(saved);
+  if (position.day !== LAST_DAY || (last && daysBetween(last, today) < 2)) return position;
+  return nextWeek(position);
+}
+export const nextWeek = ({ week }) => ({ week: Math.min(32, week + 1), day: 1, part: 1 });
+
+/** What today is: "session", "project", "off", "review" after a week away, or "later" where the course isn't built yet. */
+export function dayKind(saved, today) {
+  const { week, day } = saved.position;
+  if (week > READY_WEEKS) return "later";
+  const last = lastSessionDay(saved);
+  if (last && daysBetween(last, today) >= rules.session.gapDaysForReview) return "review";
+  const { kind } = dayInfo(week, day);
+  return kind === "off" ? "off" : kind === "project" ? "project" : "session";
+}
+/** Something written from memory, from a unit that is finished: one of its lessons' tasks. */
+export function memoryTask(saved, today) {
+  const units = finishedUnits(saved.position).map((u) => u.unit);
+  const list = lessons.lessons.filter((l) => l.write.check && units.includes(unitAt(l.week).unit));
+  return list.length ? createRng(hashSeed(`${today} memory`)).pick(list).id : null;
+}
+
+/** Splits the ear block as rules.json does, in the same proportion for any length. */
+function earSplit(minutes, saved) {
+  const { sing, listen, quiz } = rules.session.earSplit, all = sing + listen + quiz;
+  const has = weekDrills(saved.position.week, saved, ["sing"]).length > 0, s = has ? (minutes * sing) / all : 0;
+  return { sing: s, listen: (minutes * listen) / all, quiz: minutes - s - (minutes * listen) / all };
+}
+
+function mainFor(info, position, minutes, saved, today) {
+  const { week, part } = position, w = weekOf(week), u = unitAt(week), retest = retestDue(saved, today);
+  if (info.kind === "lesson") {
+    const lesson = w.lessons[info.lesson - 1], parts = splits(minutes, info) ? S.splitLessons.parts[part - 1] : S.splitLessons.parts.flat();
+    // Hear, sing, play, name, write: the order on the page, whichever of them this session holds.
+    return { type: "lesson", lesson, steps: ["hear", "sing", "play", "name", "write"].filter((s) => parts.includes(s)) };
+  }
+  if (info.kind === "mixed") return { type: "mixed" };
+  const kept = retest && retest !== u.unit ? retest : null;
+  if (week === u.toWeek) return { type: "passTest", unit: u.unit, retest: kept };
+  return { type: "selfTest", plan: selfTestPlan(info, saved), retest: kept };
+}
+/** The pool of each of the ten questions, mixed up. */
+function selfTestPlan(info, saved) {
+  const { thisWeek, previousUnit, older } = info.mix;
+  return createRng(hashSeed(`self ${saved.position.week}`)).shuffle([...Array(thisWeek).fill("thisWeek"), ...Array(previousUnit).fill("lastTwoWeeks"), ...Array(older).fill("older")]);
+}
+
+/**
+ * The session for now, or null when there is nothing to do.
+ * @param {object} saved with its position settled
+ * @returns {{ kind: string, week: number, day: number, part: number, minutes: number, moves: boolean,
+ *   blocks: { id: string, name: string, minutes: number }[] } | null}
+ */
+export function buildSession(saved, now, minutes = saved.settings.minutes) {
+  const today = dayOf(now), { position } = saved, { week, day, part } = position, kind = dayKind(saved, today);
+  if (kind === "later") return null;
+  const base = { week, day, part, minutes, moves: false };
+  const block = (id, min, more = {}) => ({ id, name: NAME[id], minutes: min, ...more });
+  const cards = dueCards(saved, today).length, memory = memoryTask(saved, today), recalls = cards > 0 || memory !== null;
+  const ear = (min, more = {}) => block("ear", min, { split: earSplit(min, saved), ...more });
+
+  if (minutes === 5) {
+    const t = S.minutes[5];
+    return { ...base, kind: "five", blocks: recalls ? [block("recall", t.recall, { memory: null }), ear(t.ear)] : [ear(t.recall + t.ear)] };
+  }
+  if (kind === "review") {
+    const t = S.minutes[minutes], left = minutes - (recalls ? t.recall * 2 : 0);
+    const half = Math.round(left / 2);
+    return { ...base, kind, blocks: [...(recalls ? [block("recall", t.recall * 2, { memory })] : []), ear(half, { review: true }), block("main", left - half, { type: "mixed", review: true })] };
+  }
+  if (kind === "off") return null;
+  if (kind === "project") {
+    const t = S.projectMinutes[minutes < 50 ? "short" : "full"];
+    return { ...base, kind, moves: true, blocks: [["song", "Song"], ["write", "Write"], ["quiz", "Quiz"]].map(([id, name]) => ({ id, name, minutes: t[id] })) };
+  }
+
+  const info = dayInfo(week, day), t = { ...S.minutes[minutes] }, blocks = [];
+  // Nothing to recall yet in the first days: the time goes to the new idea.
+  if (!recalls) { t.main += t.recall; t.recall = 0; }
+  const inside = S.rhythmInsideEar[minutes], patterns = weekRhythms(week, saved), pattern = patterns[(day - 1) % patterns.length];
+  if (t.recall) blocks.push(block("recall", t.recall, { memory }));
+  const rhythmMin = inside?.days.includes(day) ? inside.minutes : 0;
+  if (rhythmMin) blocks.push(block("rhythm", rhythmMin, { pattern }));
+  blocks.push(ear(t.ear - rhythmMin, { firstQuiz: info.kind === "lesson" }));
+  if (t.rhythm) blocks.push(block("rhythm", t.rhythm, { pattern }));
+  const main = mainFor(info, position, minutes, saved, today);
+  if (main.type === "passTest") blocks.push(block("main", t.main + t.play, main));
+  else {
+    blocks.push(block("main", t.main, main));
+    blocks.push(block("play", t.play, { lesson: main.type === "lesson" ? main.lesson : null }));
+  }
+  if (t.exit) blocks.push(block("exit", t.exit));
+  return { ...base, kind: "session", moves: true, blocks };
+}
+/** The cold note is a block of its own on the day's first session; its minutes are listed on top. */
+export const coldMinutes = (saved, minutes = saved.settings.minutes) => S.minutes[minutes]?.cold ?? 2;
+export const totalMinutes = (session) => sum(session.blocks);
+
+/**
+ * Where the course stands after a session. A session counts once its Main block is done; on a
+ * project day, once any of it is.
+ * @param {{ kind, week, day, part, minutes, moves, blocks }} session
+ * @param {Record<string, "done"|"skipped"|"partial">} status by block id
+ * @param {object|null} [testNext] where a pass test sends the course
+ */
+export function finishSession(saved, session, status, at, testNext = null) {
+  const sessions = [...saved.sessions, { at, week: session.week, day: session.day, minutes: session.minutes, blocks: status }];
+  const done = session.kind === "project" ? Object.values(status).includes("done") : status.main === "done";
+  if (!session.moves || !done) return { sessions, current: null };
+  const { week, day, part } = saved.position;
+  const position = testNext ?? (splits(session.minutes, dayInfo(week, day)) && part === 1 ? { week, day, part: 2 } : { week, day: Math.min(LAST_DAY, day + 1), part: 1 });
+  return { sessions, current: null, position };
+}
+/** After two sessions in a day, stopping is the better plan. Said once. */
+export const suggestStop = (saved, today) => saved.sessions.filter((s) => dayOf(s.at) === today).length === rules.session.suggestStopAfter;
