@@ -31,8 +31,8 @@ const got = load();
 const store = createStore({ saved: got.state });
 const disk = keepSaved(store, { onProblem: (message) => notice(message), blocked: !!got.raw });
 const go = (name, params) => { location.hash = routeTo(name, params); };
-const sound = createSound({ store, ask: askForCheck, onProblem: (message) => notice(message) });
-const ctx = { store, go, sound };
+const sound = createSound({ store, ask: () => askForCheck(ctx), onProblem: (message) => notice(message) });
+const ctx = { store, go, sound, notice };
 
 let unmount = null, first = true, current = "today";
 
