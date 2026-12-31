@@ -10,13 +10,14 @@ import { createRng, hashSeed } from "../lib/rng.js";
 import { dayOf } from "../lib/date.js";
 import { patternOf } from "../lib/rhythm.js";
 import { createPicker } from "../lib/session/choose.js";
-import { weekOf, lessonOf, unitOf } from "../lib/session/course.js";
+import { weekOf, lessonOf, unitOf, withInstrument } from "../lib/session/course.js";
 import { recordAnswer, addCard, dueCards, gradeCard, wantsReword, rewordCard, dropCard } from "../lib/session/review.js";
-import { testQuestions, unitParts, score, finishUnitTest } from "../lib/session/tests.js";
+import { testQuestions, unitParts, score, finishUnitTest, checkpointParts, keepScores, practiceOf, itemOf } from "../lib/session/tests.js";
 import { tuneEvents, tunesBy } from "../lib/gen/tune.js";
 import { say, droneButton, clickButton, playButton } from "./bits.js";
 import { STEPS } from "./lesson-steps.js";
 import { askQuestion } from "./question.js";
+import { refNotes } from "./ref-notes.js";
 import { rhythmGrid } from "./draw/rhythm-grid.js";
 
 const button = (text, run, primary = false) => h("button", { type: "button", class: primary ? "sd-btn sd-primary" : "sd-btn", text, on: { click: run } });
@@ -163,13 +164,21 @@ function mixed(el, ctx, block, { done, over }) {
   return () => s.end();
 }
 
-/** A unit's pass test, or its retest. Answers stay unmarked until the end, and it can stop after any question. */
-function unitTest(el, ctx, block, unit, { retest, done, over, save }) {
-  const { store } = ctx, parts = unitParts(unit), s = stage(el, ctx);
-  const run = (block.test ??= { unit, seed: seedNow(`test ${unit}`), done: [] }), list = testQuestions(parts, run.seed, store.state.saved.settings);
+const SAYS = {
+  passed: "Every part passed.", narrow: "One part was just short, so it gets extra practice for two weeks and you carry on.",
+  repeat: "This unit needs another pass. Its last week comes round once more, then you move on either way.", moveOn: "Some parts were short. You carry on, and they stay in your practice.",
+};
+/**
+ * A test. Answers stay unmarked until the end, and it can stop after any question.
+ * @param {{ parts: object[], title: string, whole?: boolean, onScore(results): string }} o
+ *   whole: it doesn't stop when time is up. onScore keeps the results and says what they mean.
+ */
+function test(el, ctx, block, { parts, title, whole = false, onScore }, { done, over, save }) {
+  const { store } = ctx, s = stage(el, ctx);
+  const run = (block.test ??= { seed: seedNow(`test ${title}`), done: [] }), list = testQuestions(parts, run.seed, store.state.saved.settings);
   const next = () => {
     if (run.done.length >= list.length) { finish(); return; }
-    if (run.done.length && over() && !retest) { s.end(); done("partial"); return; }
+    if (run.done.length && over() && !whole) { s.end(); done("partial"); return; }
     const t = list[run.done.length], before = list[run.done.length - 1], label = score([{ test: t.test }], [])[0].label;
     if (before?.test !== t.test) s.show((box) => { box.append(h("h3", null, say(label)), h("p", { text: t.limitSec ? `${t.limitSec} seconds for each one. You'll see how it went at the end.` : "Take the time you need. You'll see how it went at the end." }), h("div", { class: "actions" }, button("Start", () => ask(t), true))); });
     else ask(t);
@@ -179,28 +188,51 @@ function unitTest(el, ctx, block, unit, { retest, done, over, save }) {
     onAnswer(result, question) { keepAnswer(ctx, result, question); run.done.push({ test: t.test, right: result.right }); save(); },
     onDone: next,
   }));
-  const SAYS = {
-    passed: "Every part passed.", narrow: "One part was just short, so it gets extra practice for two weeks and you carry on.",
-    repeat: "This unit needs another pass. Its last week comes round once more, then you move on either way.", moveOn: "Some parts were short. You carry on, and they stay in your practice.",
-  };
   const finish = () => {
-    const results = score(parts, run.done), r = finishUnitTest(store.state.saved, unit, results, { at: Date.now(), retest });
-    store.patch("saved", r.patch);
-    if (r.next) block.next = r.next;
+    const results = score(parts, run.done), line = onScore(results);
     block.test = null;
     s.show((box) => {
-      box.append(h("h3", { text: retest ? `${unitOf(unit).name}, a week later` : `${unitOf(unit).name}` }),
+      box.append(h("h3", { text: title }),
         h("table", { class: "sd-table" }, h("thead", null, h("tr", null, h("th", { scope: "col", text: "Part" }), h("th", { scope: "col", text: "Right" }), h("th", { scope: "col", text: "To pass" }), h("th", { scope: "col", text: "Result" }))),
           h("tbody", null, results.map((x) => h("tr", null, h("th", { scope: "row" }, say(x.label)), h("td", { text: `${x.score} of ${x.count}` }), h("td", { text: String(x.need) }), h("td", { text: x.passed ? "Passed" : "Not yet" }))))),
-        h("p", { text: retest && r.verdict !== "passed" ? "What slipped goes back into your practice." : SAYS[r.verdict] }), h("div", { class: "actions end" }, button("Next", () => { s.end(); done(); }, true)));
+        h("p", { text: line }), h("div", { class: "actions end" }, button("Next", () => { s.end(); done(); }, true)));
     });
   };
   next();
   return () => s.end();
 }
+const KEPT = (results) => (results.every((r) => r.passed) ? SAYS.passed : "What slipped goes back into your practice.");
+/** A unit's pass test, or its retest a week later. */
+const unitTest = (el, ctx, block, unit, { retest, ...player }) => test(el, ctx, block, {
+  parts: unitParts(unit), title: retest ? `${unitOf(unit).name}, a week later` : unitOf(unit).name, whole: retest,
+  onScore(results) {
+    const { store } = ctx, r = finishUnitTest(store.state.saved, unit, results, { at: Date.now(), retest });
+    store.patch("saved", r.patch);
+    if (r.next) block.next = r.next;
+    return retest ? KEPT(results) : SAYS[r.verdict];
+  },
+}, player);
+/** Half of everything so far, or on the retest day the two parts that were repaired, in full. */
+function checkpoint(el, ctx, block, player) {
+  const { store } = ctx, again = block.which === "again", titles = { written: "On paper", ear: "By ear", again: "The two you repaired" };
+  return test(el, ctx, block, {
+    parts: again ? block.tests.map((id) => ({ test: id })) : checkpointParts(store.state.saved.position, block.which), title: titles[block.which],
+    onScore(results) {
+      store.patch("saved", keepScores(store.state.saved, results, Date.now(), { extra: again }));
+      return again ? KEPT(results) : results.every((r) => r.passed) ? SAYS.passed : "The next days go to what was weakest.";
+    },
+  }, player);
+}
+/** Nothing but the drill that went worst. */
+function repair(el, ctx, block, { done, over }) {
+  const { saved } = ctx.store.state, { drill, params } = practiceOf(block.test), box = h("div");
+  el.append(h("h3", null, say(itemOf(block.test).label)), box);
+  return questions(box, ctx, pickerFor(ctx, { drills: [{ drill, params: withInstrument(drill, params, saved.settings) }] }), { enough: () => over(), onEnd: done });
+}
+const MAIN = { lesson: lessonSteps, checkpoint, repair, passTest: (el, ctx, block, player) => unitTest(el, ctx, block, block.unit, { ...player, retest: false }) };
 function main(el, ctx, block, player) {
   let off = null;
-  const rest = () => { off?.(); clear(el); off = block.type === "lesson" ? lessonSteps(el, ctx, block, player) : block.type === "passTest" ? unitTest(el, ctx, block, block.unit, { ...player, retest: false }) : mixed(el, ctx, block, player); };
+  const rest = () => { off?.(); clear(el); off = (MAIN[block.type] ?? mixed)(el, ctx, block, player); };
   // An older unit's retest comes first, and keeps its own place in case it is left half way.
   if (block.retest) { const again = (block.again ??= {}); off = unitTest(el, ctx, again, block.retest, { ...player, retest: true, done: () => { block.retest = null; player.save(); rest(); } }); } else rest();
   return () => off?.();
@@ -255,4 +287,4 @@ function project(what) {
 const song = project("song"), write = project("write");
 const quiz = (el, ctx, block, player) => questions(el, ctx, pickerFor(ctx, { parts: ["ear", "written"] }), { enough: () => player.over(), onEnd: player.done });
 
-export const BLOCKS = { recall, ear, rhythm, main, play, exit, song, write, quiz };
+export const BLOCKS = { ref: refNotes, recall, ear, rhythm, main, play, exit, song, write, quiz };

@@ -18,7 +18,7 @@ export function currentOrNew(saved, now, minutes) {
   if (!plan) return { plan: null, resumed: false };
   // A test left half way yesterday goes on where it stopped.
   const old = c?.blocks.find((b) => b.id === "main"), main = plan.blocks.find((b) => b.id === "main");
-  if (old?.test && main?.type === old.type && main.unit === old.unit) main.test = old.test;
+  if (old?.test && main?.type === old.type && main.unit === old.unit && main.which === old.which) main.test = old.test;
   if (old?.again?.test && main?.retest === old.retest) main.again = old.again;
   return { plan: { on: today, at: 0, ...plan, blocks: plan.blocks.map((b) => ({ ...b, status: "waiting", spent: 0 })) }, resumed: false };
 }

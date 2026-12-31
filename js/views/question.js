@@ -5,28 +5,7 @@ import { say, playButton } from "./bits.js";
 import { inputFor } from "./inputs/index.js";
 import { createRun } from "../lib/session/run.js";
 import { drillInfo } from "../lib/drills/contract.js";
-import { staff } from "./draw/staff.js";
-
-
-/** What to do, in the words of the course, and whatever may be seen before the answer. */
-function prompt(pub, ctx) {
-  const { drillId, show } = pub, ask = drillInfo(drillId).ask;
-  const big = (text) => h("p", { class: "ask-big" }, say(text)), line = (text) => h("p", { class: "lead" }, say(text));
-  switch (drillId) {
-    case "sing-degree": return [line(ask), big(show.degree)];
-    case "fret-find": return [line(show.string ? "Find this note on the string named below." : "Find this note on the keys."), big(show.note)];
-    case "staff-read": return [line(ask), staff({ items: [{ notes: [show.note], beats: 4 }], clef: show.clef, label: "One note on a staff" })];
-    case "spell-scale": return [line(`Write the ${show.scale} scale on ${show.root}.`)];
-    case "key-signature": return show.ask === "key"
-      ? [line(`Which ${show.mode} key has this signature?`), staff({ items: [], clef: "treble", key: signatureKey(show.signature), label: `${show.signature.count} ${show.signature.sign === "#" ? "sharp" : "flat"}${show.signature.count === 1 ? "" : "s"}` })]
-      : [line(`What is in the key signature of ${show.key} ${show.mode}?`)];
-    case "echo": return [line(`${ask} It is in ${show.key} ${show.mode}.`)];
-    default: return [line(ask)];
-  }
-}
-// Any key with this signature draws it; the major one always exists.
-const SIGNED = { "#": ["C", "G", "D", "A", "E", "B", "F#"], b: ["C", "F", "Bb", "Eb", "Ab", "Db", "Gb"] };
-const signatureKey = ({ sign, count }) => `${SIGNED[sign][count]} major`;
+import { prompt } from "./prompts.js";
 
 /**
  * @param {HTMLElement} el
@@ -37,13 +16,22 @@ const signatureKey = ({ sign, count }) => `${SIGNED[sign][count]} major`;
  * @returns clean-up
  */
 export function askQuestion(el, ctx, question, { mic, limitSec = null, feedback = true, shown = false, onAnswer = () => {}, onDone }) {
-  const { sound, store } = ctx, run = createRun(question, { limitSec }), { pub } = run;
+  const { sound, store } = ctx, run = createRun(question, { limitSec }), { pub } = run, chart = pub.input.kind === "chart", { family, targetMs } = drillInfo(pub.drillId);
   let alive = true, handle = null, timer = 0;
   const after = h("div", { class: "stack", "aria-live": "polite" });
-  const replay = pub.sounds ? playButton({ label: "Play again", start: () => play() }) : null;
+  const replay = pub.sounds && !chart ? playButton({ label: "Play again", start: () => play() }) : null;
   const { settings } = store.state.saved;
 
+  /** A stretch of a long question, slower if asked for. The notes stay where they are in pitch. */
+  async function playPart(from, to, { speed = 1, loop = false } = {}) {
+    if (run.result) return null;
+    const events = run.sound().events.filter((e) => e.t >= from - 1e-6 && e.t < to - 1e-6).map((e) => ({ ...e, t: Math.max(0, e.t - from) / speed, dur: Math.min(e.dur, to - e.t) / speed }));
+    const got = await sound.play(events, { seconds: (to - from) / speed, loop });
+    if (!alive) { got?.stop(); return null; }
+    return (handle = got);
+  }
   const env = {
+    playPart,
     settings, sound, mic, latencyMs: settings.latency?.ms ?? 0,
     commit: (answer) => finish(answer),
     hearAnswer: () => new Promise((done) => { const events = run.hear(); if (!events) { done(); return; } sound.play(events, { onEnd: done }).then((got) => { if (!got) done(); }); }),
@@ -86,16 +74,16 @@ export function askQuestion(el, ctx, question, { mic, limitSec = null, feedback 
     const buttons = [hear(sounds.right, result.right || shown ? "Hear it" : "Hear the right one"), hear(sounds.given, "Hear yours")].filter(Boolean);
     for (const b of buttons) b.addEventListener("click", () => { for (const o of buttons) if (o !== b) o.quiet(); }, true);
     const next = h("button", { type: "button", class: "sd-btn sd-primary", text: "Next", on: { click: () => onDone() } });
-    const slow = result.right && drillInfo(pub.drillId).targetMs > 0 && result.ms > drillInfo(pub.drillId).targetMs;
+    const slow = result.right && targetMs > 0 && result.ms > targetMs;
     const word = result.right ? (slow ? "Right. Next time, trust the first thing you hear." : "Right.") : answer === undefined ? "Time's up." : result.spelling ? "" : "Not this time.";
     const line = h("div", null, h("p", null, h("b", { text: word }), word ? " " : null, say(result.explain)), question.title && !result.right ? null : question.title ? h("p", { text: question.title }) : null);
     after.append(shown ? h("p", null, say(result.explain)) : h("div", { class: "verdict", "data-verdict": result.right ? "right" : "wrong" }, icon(result.right ? "check" : "close"), line),
-      ...(!result.right && !shown && sounds.right ? [h("p", { class: "sd-note", text: "Sing the right one before you go on." })] : []),
+      ...(!result.right && !shown && sounds.right && family === "ear" ? [h("p", { class: "sd-note", text: "Sing the right one before you go on." })] : []),
       h("div", { class: "actions" }, buttons, next));
     next.focus({ preventScroll: true });
     next.scrollIntoView({ block: "nearest" });
     // The right sound, then theirs, without having to ask for it.
-    if (!result.right && !shown && buttons[0]) { handle?.stop(); buttons[0].click(); }
+    if (!result.right && !shown && buttons[0] && !chart) { handle?.stop(); buttons[0].click(); }
   }
 
   const keys = (e) => {
@@ -105,8 +93,8 @@ export function askQuestion(el, ctx, question, { mic, limitSec = null, feedback 
     replay.click();
   };
   document.addEventListener("keydown", keys);
-  el.append(h("div", { class: "ask" }, prompt(pub, ctx)), replay ? h("div", { class: "actions" }, replay) : "", input.el, after);
-  if (pub.sounds) replay.click();
+  el.append(h("div", { class: "ask" }, prompt(pub)), replay ? h("div", { class: "actions" }, replay) : "", input.el, after);
+  if (replay) replay.click();
   else { run.begin(performance.now()); input.start(null); watch(); if (shown) finish(undefined); }
   return () => { alive = false; clearTimeout(timer); document.removeEventListener("keydown", keys); input.destroy(); handle?.stop(); };
 }

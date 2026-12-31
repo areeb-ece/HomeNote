@@ -5,9 +5,10 @@ import rules from "../content/rules.js";
 import { createRng, hashSeed } from "../rng.js";
 import { dayOf } from "../date.js";
 import { SOUNDS } from "../synth/render.js";
-import { drillOf } from "../drills/index.js";
-import { paramsOf, keysFor, swapped } from "../drills/contract.js";
-import { weekDrills, lockedDrills, isEarOrPlayed } from "./course.js";
+import { DRILLS, drillOf } from "../drills/index.js";
+import { paramsOf, keysFor, swapped, drillInfo } from "../drills/contract.js";
+import { weekDrills, lockedDrills, isEarOrPlayed, withInstrument } from "./course.js";
+import { practiceOf } from "./tests.js";
 import { currentMixups, mixupItems } from "./items.js";
 import { dueItems } from "./review.js";
 
@@ -40,6 +41,7 @@ export function createPicker({ saved, now, seed, parts = ["ear"], plan = null, s
   // Every item that can be asked, under the newest week that asks for it.
   function catalogue() {
     const { position } = saved(), out = new Map(), lists = drills ? [drills] : Array.from({ length: position.week }, (_, i) => weekDrills(position.week - i, saved(), parts));
+    if (!drills) lists.unshift(extraDrills(saved(), parts));
     for (const list of lists) for (const d of list) {
       const params = paramsOf(d.drill, d.params), age = position.week - (d.week ?? position.week);
       const items = drillOf(d.drill).items(params);
@@ -138,6 +140,12 @@ export function createPicker({ saved, now, seed, parts = ["ear"], plan = null, s
     },
     get count() { return seen.length; },
   };
+}
+/** Skills a test found just short, asked as if they were this week's. */
+function extraDrills(saved, parts) {
+  const part = (drill) => (drillInfo(drill).family === "ear" ? "ear" : "written");
+  return saved.extra.filter((e) => e.untilWeek > saved.position.week).map((e) => practiceOf(e.test)).filter((d) => DRILLS.has(d.drill) && ["ear", "written", "instrument"].includes(drillInfo(d.drill).family) && parts.includes(part(d.drill)))
+    .map((d) => ({ drill: d.drill, params: withInstrument(d.drill, d.params, saved.settings), week: saved.position.week }));
 }
 /** The bass is played louder until the person hears it well without. */
 export function bassHeard(saved, drillId) {

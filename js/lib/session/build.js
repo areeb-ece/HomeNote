@@ -7,7 +7,8 @@ import { dayOf, daysBetween } from "../date.js";
 import { createRng, hashSeed } from "../rng.js";
 import { weekOf, unitAt, weekDrills, weekRhythms, finishedUnits, READY_WEEKS } from "./course.js";
 import { dueCards } from "./review.js";
-import { retestDue } from "./tests.js";
+import { retestDue, weakest } from "./tests.js";
+import { refPlan } from "./reference.js";
 
 const S = course.session, NAME = Object.fromEntries(S.blocks.map((b) => [b.id, b.name]));
 const LAST_DAY = 7;
@@ -61,6 +62,9 @@ function mainFor(info, position, minutes, saved, today) {
     return { type: "lesson", lesson, steps: ["hear", "sing", "play", "name", "write"].filter((s) => parts.includes(s)) };
   }
   if (info.kind === "mixed") return { type: "mixed" };
+  if (info.kind === "writtenTest" || info.kind === "earTest") return { type: "checkpoint", unit: u.unit, which: info.kind === "earTest" ? "ear" : "written" };
+  if (info.kind === "repair") return { type: "repair", test: weakest(saved)[info.rank - 1] };
+  if (info.kind === "retest") return { type: "checkpoint", unit: u.unit, which: "again", tests: weakest(saved), retest: retest };
   const kept = retest && retest !== u.unit ? retest : null;
   if (week === u.toWeek) return { type: "passTest", unit: u.unit, retest: kept };
   return { type: "selfTest", plan: selfTestPlan(info, saved), retest: kept };
@@ -80,7 +84,7 @@ function selfTestPlan(info, saved) {
 export function buildSession(saved, now, minutes = saved.settings.minutes) {
   const today = dayOf(now), { position } = saved, { week, day, part } = position, kind = dayKind(saved, today);
   if (kind === "later") return null;
-  const base = { week, day, part, minutes, moves: false };
+  const base = { week, day, part, minutes, moves: false }, refMin = refMinutes(saved, minutes);
   const block = (id, min, more = {}) => ({ id, name: NAME[id], minutes: min, ...more });
   const cards = dueCards(saved, today).length, memory = memoryTask(saved, today), recalls = cards > 0 || memory !== null;
   const ear = (min, more = {}) => block("ear", min, { split: earSplit(min, saved), ...more });
@@ -97,20 +101,22 @@ export function buildSession(saved, now, minutes = saved.settings.minutes) {
   if (kind === "off") return null;
   if (kind === "project") {
     const t = S.projectMinutes[minutes < 50 ? "short" : "full"];
-    return { ...base, kind, moves: true, blocks: [["song", "Song"], ["write", "Write"], ["quiz", "Quiz"]].map(([id, name]) => ({ id, name, minutes: t[id] })) };
+    return { ...base, kind, moves: true, blocks: [...(refMin ? [block("ref", refMin)] : []), ...[["song", "Song"], ["write", "Write"], ["quiz", "Quiz"]].map(([id, name]) => ({ id, name, minutes: t[id] }))] };
   }
 
   const info = dayInfo(week, day), t = { ...S.minutes[minutes] }, blocks = [];
   // Nothing to recall yet in the first days: the time goes to the new idea.
   if (!recalls) { t.main += t.recall; t.recall = 0; }
   const inside = S.rhythmInsideEar[minutes], patterns = weekRhythms(week, saved), pattern = patterns[(day - 1) % patterns.length];
+  // Straight after the cold check, while no key is in the ear.
+  if (refMin) blocks.push(block("ref", refMin, { check: day === rules.refPractice.checkDay }));
   if (t.recall) blocks.push(block("recall", t.recall, { memory }));
   const rhythmMin = inside?.days.includes(day) ? inside.minutes : 0;
   if (rhythmMin) blocks.push(block("rhythm", rhythmMin, { pattern }));
   blocks.push(ear(t.ear - rhythmMin, { firstQuiz: info.kind === "lesson" }));
   if (t.rhythm) blocks.push(block("rhythm", t.rhythm, { pattern }));
   const main = mainFor(info, position, minutes, saved, today);
-  if (main.type === "passTest") blocks.push(block("main", t.main + t.play, main));
+  if (main.type === "passTest" || main.type === "checkpoint") blocks.push(block("main", t.main + t.play, main));
   else {
     blocks.push(block("main", t.main, main));
     blocks.push(block("play", t.play, { lesson: main.type === "lesson" ? main.lesson : null }));
@@ -118,8 +124,10 @@ export function buildSession(saved, now, minutes = saved.settings.minutes) {
   if (t.exit) blocks.push(block("exit", t.exit));
   return { ...base, kind: "session", moves: true, blocks };
 }
+/** From the second stage on, part of the cold note's time goes to telling the notes apart. */
+const refMinutes = (saved, minutes) => (refPlan(saved) ? rules.refPractice.minutes[minutes] ?? 0 : 0);
 /** The cold note is a block of its own on the day's first session; its minutes are listed on top. */
-export const coldMinutes = (saved, minutes = saved.settings.minutes) => S.minutes[minutes]?.cold ?? 2;
+export const coldMinutes = (saved, minutes = saved.settings.minutes) => (S.minutes[minutes]?.cold ?? 2) - refMinutes(saved, minutes);
 export const totalMinutes = (session) => sum(session.blocks);
 
 /**

@@ -654,7 +654,7 @@ export default {
    "intro": "One note plays. Decide whether it is one of the notes you are learning or something else. Many are something else on purpose, some only a half step away. The soft noise between questions clears the last note from your ear.",
    "input": "choice",
    "stimulus": "One note, any octave, changing sound each time.",
-   "ask": "E, A, C or none of these?",
+   "ask": "Is it one of your notes, or none of them?",
    "answer": "The reference note, or none.",
    "grading": "Exact.",
    "itemKey": "ref:det:{note}",
@@ -875,7 +875,11 @@ export default {
     ],
     "pairs": null
    },
-   "targetMs": 10000
+   "targetMs": 10000,
+   "explain": {
+    "right": "{low} to {high}: {count} letters and {size}, a {name}.",
+    "wrong": "{low} to {high} is {count} letters and {size}: a {name}."
+   }
   },
   {
    "id": "interval-build",
@@ -902,7 +906,12 @@ export default {
      "up"
     ]
    },
-   "targetMs": 10000
+   "targetMs": 10000,
+   "explain": {
+    "right": "{answer} is a {name} {direction} {note}.",
+    "spelling": "Right sound, wrong name. Count {count} letters from {note}: it's {answer}.",
+    "wrong": "A {name} {direction} {note} is {answer}: {count} letters, {size}."
+   }
   },
   {
    "id": "spell-chord",
@@ -923,7 +932,12 @@ export default {
     "roots": "all12",
     "avoidDoubles": true
    },
-   "targetMs": 10000
+   "targetMs": 10000,
+   "explain": {
+    "right": "{root} {chord}: {notes}.",
+    "spelling": "Right sounds, wrong names. {root} {chord} is {notes}.",
+    "wrong": "{root} {chord} is {notes}."
+   }
   },
   {
    "id": "chords-of-key",
@@ -942,7 +956,12 @@ export default {
     ],
     "keys": null
    },
-   "targetMs": 90000
+   "targetMs": 90000,
+   "explain": {
+    "right": "All of {key} {mode}.",
+    "spelling": "Right sounds, wrong names. {key} {mode} is {chords}.",
+    "wrong": "{key} {mode} is {chords}."
+   }
   },
   {
    "id": "roman-label",
@@ -972,7 +991,11 @@ export default {
     "fixed": null,
     "key": null
    },
-   "targetMs": 15000
+   "targetMs": 15000,
+   "explain": {
+    "right": "Each root is counted up from {key}.",
+    "wrong": "Count each root up from {key}."
+   }
   },
   {
    "id": "chord-job",
@@ -990,7 +1013,13 @@ export default {
      "major"
     ]
    },
-   "targetMs": 6000
+   "targetMs": 6000,
+   "explain": {
+    "home": "{numeral} is a home chord: it rests.",
+    "away": "{numeral} is an away chord: it moves off.",
+    "tension": "{numeral} is a tension chord: it wants to go back.",
+    "both": "{numeral} can be {job} or {other}. Either is right."
+   }
   },
   {
    "id": "telling-note",
@@ -1011,7 +1040,11 @@ export default {
      "mixolydian"
     ]
    },
-   "targetMs": 5000
+   "targetMs": 5000,
+   "explain": {
+    "right": "{name} is {base} with {note}.",
+    "wrong": "{name} is {base} with {note}."
+   }
   },
   {
    "id": "voice-lead",
@@ -1028,7 +1061,13 @@ export default {
     "progression": "any",
     "maxSpan": 3
    },
-   "targetMs": 20000
+   "targetMs": 20000,
+   "explain": {
+    "right": "That's {to}, as close as it gets.",
+    "notes": "Those frets don't make {to}.",
+    "span": "Keep the shape within {span} frets.",
+    "far": "That moves {moved}. It can be done in {best}."
+   }
   },
   {
    "id": "explain",

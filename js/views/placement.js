@@ -3,13 +3,16 @@ import { h, clear } from "../ui.js";
 import { placementSteps, testQuestions, score, finishPlacement } from "../lib/session/tests.js";
 import { drillOf } from "../lib/drills/index.js";
 import { createRng } from "../lib/rng.js";
-import { unitOf } from "../lib/session/course.js";
+import { unitOf, READY_WEEKS, unitAt } from "../lib/session/course.js";
 import { say } from "./bits.js";
 import { askQuestion } from "./question.js";
 import { openMic } from "./mic.js";
 
+/** The last unit whose tests can be run so far. */
+const READY_UNIT = Math.max(...Array.from({ length: READY_WEEKS }, (_, i) => unitAt(i + 1).unit).filter(Number.isInteger));
+
 export function placement(el, ctx, { onDone }) {
-  const { store } = ctx, steps = placementSteps(2), passed = [];
+  const { store } = ctx, steps = placementSteps(READY_UNIT), passed = [];
   let off = null, mic = null, alive = true;
   const show = (fill) => { off?.(); off = null; ctx.sound.stopAll(); clear(el); off = fill() ?? null; };
   const button = (text, run) => h("button", { type: "button", class: "sd-btn sd-primary", text, on: { click: run } });

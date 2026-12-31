@@ -2,13 +2,14 @@
 import tests from "../content/tests.js";
 import { createRng, hashSeed } from "../rng.js";
 import { drillOf } from "../drills/index.js";
-import { paramsOf } from "../drills/contract.js";
+import { paramsOf, drillInfo } from "../drills/contract.js";
 import { addDays, dayOf } from "../date.js";
-import { unitOf, withInstrument } from "./course.js";
+import { unitOf, withInstrument, finishedUnits } from "./course.js";
+import rules from "../content/rules.js";
 
 const { retestAfterDays, narrowMargin, extraPracticeWeeks, unitRepeats } = tests.rules.numbers;
 export const testOf = (unit) => tests.tests.find((t) => t.unit === unit);
-const itemOf = (id) => tests.tests.flatMap((t) => t.items).find((i) => i.id === id);
+export const itemOf = (id) => tests.tests.flatMap((t) => t.items).find((i) => i.id === id);
 
 /** Different items for as long as there are any, so a test doesn't ask one thing twice. */
 function series(drillId, params, rng, count) {
@@ -62,6 +63,29 @@ export function finishUnitTest(saved, unit, results, { at, retest = false }) {
     next: again ? { week: u.toWeek, day: 1, part: 1 } : { week: u.toWeek, day: 6, part: 1 },
   };
 }
+/** Keeps scores that move nothing on by themselves, and gives what is still short extra practice. */
+export function keepScores(saved, results, at, { extra = false } = {}) {
+  const kept = { ...saved.tests };
+  for (const r of results) kept[r.test] = [...(kept[r.test] ?? []), { at, score: r.score, count: r.count, passed: r.passed, retest: true }];
+  const short = extra ? results.filter((r) => !r.passed) : [], rest = saved.extra.filter((e) => !short.some((r) => r.test === e.test));
+  return { tests: kept, extra: [...rest, ...short.map((r) => ({ test: r.test, untilWeek: saved.position.week + extraPracticeWeeks }))] };
+}
+/* ── checkpoints: everything so far, in half the questions ── */
+const HEARD = new Set(["ear", "sing", "rhythm", "song"]), WRITTEN = new Set(["written", "instrument"]);
+const checked = (position) => finishedUnits(position).flatMap((u) => testOf(u.unit).items).filter((i) => i.drill && !i.retestUnits);
+/** @param {"written"|"ear"} which */
+export function checkpointParts(position, which) {
+  const { share } = rules.checkpoint, families = which === "ear" ? HEARD : WRITTEN;
+  return checked(position).filter((i) => families.has(drillInfo(i.drill).family)).map((i) => { const count = Math.ceil(i.count * share); return { test: i.id, count, pass: Math.floor((count * i.pass) / i.count) }; });
+}
+/** The test items that went worst last time, furthest from their mark first. */
+export function weakest(saved, n = rules.checkpoint.repairs) {
+  const far = (i) => { const last = saved.tests[i.id]?.at(-1); return last ? last.score / last.count - i.pass / i.count : -1; };
+  return checked(saved.position).filter((i) => HEARD.has(drillInfo(i.drill).family) || WRITTEN.has(drillInfo(i.drill).family)).map((i) => [far(i), i.id]).sort((a, b) => a[0] - b[0]).slice(0, n).map(([, id]) => id);
+}
+/** What a test item practises, as a picker wants it. */
+export const practiceOf = (test) => { const { drill, params } = itemOf(test); return { drill, params }; };
+
 /** The unit whose retest is due, the oldest first. */
 export const retestDue = (saved, today) => { const due = Object.entries(saved.units).filter(([, u]) => u.retestOn && u.retestOn <= today).sort(([, a], [, b]) => (a.retestOn < b.retestOn ? -1 : 1)); return due.length ? +due[0][0] : null; };
 

@@ -3,14 +3,15 @@ import { h, clear } from "../ui.js";
 import rules from "../lib/content/rules.js";
 import { SESSION_MINUTES } from "../lib/state/schema.js";
 import { settled, nextWeek, dayKind, coldMinutes } from "../lib/session/build.js";
-import { unitAt, lessonOf } from "../lib/session/course.js";
+import { unitAt, lessonOf, READY_WEEKS } from "../lib/session/course.js";
+import { itemOf } from "../lib/session/tests.js";
 import { extraCheck } from "../lib/session/reference.js";
 import { dayOf } from "../lib/date.js";
 import { say } from "./bits.js";
 import { coldCheck, coldDue } from "./cold.js";
 import { currentOrNew } from "./session.js";
 
-const MAIN = { lesson: (b) => ["New: ", say(lessonOf(b.lesson).title)], mixed: () => "Mixed problems", selfTest: () => "Self-test", passTest: () => "Unit test" };
+const MAIN = { lesson: (b) => ["New: ", say(lessonOf(b.lesson).title)], mixed: () => "Mixed problems", selfTest: () => "Self-test", passTest: () => "Unit test", checkpoint: (b) => ({ written: "Mixed test on paper", ear: "Mixed test by ear", again: "Both repaired parts again" })[b.which], repair: (b) => ["Repair: ", say(itemOf(b.test).label)] };
 
 export default {
   id: "today",
@@ -34,7 +35,7 @@ export default {
       const { saved } = store.state, { week, day } = saved.position, kind = dayKind(saved, today);
       clear(plan);
       if (kind === "later") {
-        plan.append(h("h2", { text: `Week ${week}` }), h("p", { text: "Home Note is built as far as week 5 so far. Everything up to here stays open in Practice." }), h("div", { class: "actions" }, h("a", { class: "sd-btn sd-primary", href: "#/practice", text: "Open Practice" })));
+        plan.append(h("h2", { text: `Week ${week}` }), h("p", { text: `Home Note is built as far as week ${READY_WEEKS} so far. Everything up to here stays open in Practice.` }), h("div", { class: "actions" }, h("a", { class: "sd-btn sd-primary", href: "#/practice", text: "Open Practice" })));
         return;
       }
       if (kind === "off") {

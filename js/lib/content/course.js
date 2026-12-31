@@ -96,6 +96,11 @@ export default {
     "what": "Reference pitch, before any other sound."
    },
    {
+    "id": "ref",
+    "name": "Your notes",
+    "what": "From reference stage 2: one note at a time, is it one of yours, or which is it. Part of the cold note's minutes."
+   },
+   {
     "id": "recall",
     "name": "Recall",
     "what": "Due cards, then one older thing written from memory."

@@ -25,11 +25,20 @@ import * as lineFollow from "./line-follow.js";
 import * as dictation from "./dictation.js";
 import * as refDetect from "./ref-detect.js";
 import * as refName from "./ref-name.js";
+import * as intervalName from "./interval-name.js";
+import * as intervalBuild from "./interval-build.js";
+import * as spellChord from "./spell-chord.js";
+import * as chordsOfKey from "./chords-of-key.js";
+import * as romanLabel from "./roman-label.js";
+import * as chordJob from "./chord-job.js";
+import * as tellingNote from "./telling-note.js";
+import * as voiceLead from "./voice-lead.js";
 import { createRng } from "../rng.js";
 import { paramsOf } from "./contract.js";
 
 const LIST = [homeNote, endsHome, degreeId, degreeSeq, singDegree, singPattern, echo, refCold, rhythmTap, fretFind, staffRead, spellScale, keySignature,
-  stepLeap, intervalKey, intervalFree, chordQuality, inversionId, bassMove, progressionId, cadenceId, modeId, lineFollow, dictation, refDetect, refName];
+  stepLeap, intervalKey, intervalFree, chordQuality, inversionId, bassMove, progressionId, cadenceId, modeId, lineFollow, dictation, refDetect, refName,
+  intervalName, intervalBuild, spellChord, chordsOfKey, romanLabel, chordJob, tellingNote, voiceLead];
 export const DRILLS = new Map(LIST.map((d) => [d.id, d]));
 export const drillOf = (id) => {
   const d = DRILLS.get(id);

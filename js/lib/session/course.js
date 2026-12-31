@@ -6,7 +6,7 @@ import { DRILLS } from "../drills/index.js";
 import { drillInfo } from "../drills/contract.js";
 
 /** The last week whose drills are built. Sessions stop here until the rest are. */
-export const READY_WEEKS = 5;
+export const READY_WEEKS = 21;
 
 export const weekOf = (n) => course.weeks.find((w) => w.week === n);
 export const unitOf = (id) => course.units.find((u) => u.unit === id);

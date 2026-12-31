@@ -27,7 +27,7 @@ test("lessons and drills carry their id", () => {
 });
 
 test("anything unknown is Today", () => {
-  for (const hash of ["#/nope", "#/lesson", "#/lesson/", "#/song/x", "#/practice/a/b", "#/constructor", "#/constructor/x", "#/__proto__", "#/lesson/%E0%A4%A", "#view"]) {
+  for (const hash of ["#/nope", "#/lesson", "#/lesson/", "#/course/x", "#/practice/a/b", "#/constructor", "#/constructor/x", "#/__proto__", "#/lesson/%E0%A4%A", "#view"]) {
     assert.deepEqual(parseRoute(hash), route("today"), hash);
   }
   assert.equal(routeTo("nope"), "#/");

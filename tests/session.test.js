@@ -5,7 +5,7 @@ import { buildSession, finishSession, settled, nextWeek, dayKind, totalMinutes, 
 import { createPicker, dayKeys } from "../js/lib/session/choose.js";
 import { createRun } from "../js/lib/session/run.js";
 import { recordAnswer, addCard, dueCards, gradeCard } from "../js/lib/session/review.js";
-import { testQuestions, unitParts, score, finishUnitTest, retestDue, placementSteps, finishPlacement } from "../js/lib/session/tests.js";
+import { testQuestions, unitParts, score, finishUnitTest, checkpointParts, keepScores, weakest, practiceOf, itemOf, retestDue, placementSteps, finishPlacement } from "../js/lib/session/tests.js";
 import { lessonDone, weekDrills, lessonOf, READY_WEEKS } from "../js/lib/session/course.js";
 import { drillOf } from "../js/lib/drills/index.js";
 import { drillInfo, paramsOf } from "../js/lib/drills/contract.js";
@@ -17,7 +17,7 @@ import testsData from "../js/lib/content/tests.js";
 const DAY = 864e5, T0 = new Date(2026, 11, 1, 9).getTime();
 const at = (week, day, minutes = 50, part = 1) => { const s = newState(); s.position = { week, day, part }; s.settings.minutes = minutes; return s; };
 
-test("every day of weeks 1 to 5 at every length adds up and asks nothing before its lesson", () => {
+test("every day of the course at every length adds up and asks nothing before its lesson", () => {
   for (let week = 1; week <= READY_WEEKS; week++) for (let day = 1; day <= 6; day++) for (const minutes of SESSION_MINUTES) for (const part of minutes === 20 ? [1, 2] : [1]) {
     const s = at(week, day, minutes, part), b = buildSession(s, T0);
     const where = `week ${week} day ${day}, ${minutes} minutes`;
@@ -65,6 +65,30 @@ test("only a finished Main block moves the course on; five minutes and review ne
   s = { ...s, ...finishSession(s, back, { main: "done" }, T0 + 21 * DAY) };
   assert.deepEqual(s.position, { week: 2, day: 2, part: 1 }, "three weeks away changes nothing");
   assert.equal(dayKind(s, dayOf(T0 + 21 * DAY)), "session", "and one review is enough");
+});
+test("from the second reference stage on, a few of the cold note's minutes go to telling the notes apart", () => {
+  const s = at(12, 2); s.ref.stage = 3;
+  assert.deepEqual(buildSession(s, T0).blocks[0], { id: "ref", name: "Your notes", minutes: 3, check: false });
+  assert.equal(totalMinutes(buildSession(s, T0)) + coldMinutes(s), 50);
+  assert.equal(buildSession(at(12, 2), T0).blocks[0].id, "recall");
+  assert.equal(buildSession({ ...s, position: { week: 12, day: 5, part: 1 } }, T0).blocks[0].check, true);
+});
+test("a checkpoint week: two tests, two repairs, and the repaired parts again", () => {
+  let s = at(9, 1);
+  const items = (ids) => ids.map((p) => itemOf(p.test).drill), paper = checkpointParts(s.position, "written"), byEar = checkpointParts(s.position, "ear");
+  assert.ok(!items(paper).some((d) => items(byEar).includes(d)));
+  const auto = testsData.tests.filter((t) => t.unit <= 3).flatMap((t) => t.items);
+  assert.equal(paper.length + byEar.length, auto.length, "every part of the first three units is in one of them");
+  for (const p of [...paper, ...byEar]) assert.ok(p.pass > 0 && p.pass <= p.count, p.test);
+  assert.deepEqual(buildSession(s, T0).blocks.map((b) => [b.id, b.type]).filter(([, t]) => t), [["main", "checkpoint"]]);
+  const bad = ["u2-1", "u3-1"], done = [...paper, ...byEar].flatMap((p) => Array.from({ length: p.count }, () => ({ test: p.test, right: !bad.includes(p.test) })));
+  s = { ...s, ...keepScores(s, score([...paper, ...byEar], done), T0) };
+  assert.deepEqual([...weakest(s)].sort(), bad); assert.deepEqual(s.extra, [], "nothing more until they have been repaired");
+  const on = (day) => buildSession({ ...s, position: { week: 9, day, part: 1 } }, T0).blocks.find((b) => b.id === "main");
+  assert.deepEqual([on(3).test, on(4).test].sort(), bad); assert.deepEqual(on(5).tests.sort(), bad);
+  assert.ok(drillOf(practiceOf(on(3).test).drill));
+  const again = { ...s, ...keepScores(s, score(bad.map((test) => ({ test })), []), T0, { extra: true }) };
+  assert.deepEqual(again.extra.map((e) => e.untilWeek), [11, 11]); assert.equal(problemWith(again), "");
 });
 test("the day off passes by itself, or when the person wants", () => {
   let s = at(1, 6);
@@ -178,15 +202,16 @@ test("placement starts at the first unit that isn't passed", () => {
   assert.deepEqual(finishPlacement([1, 2], null, T0).position, { week: 6, day: 1, part: 1 });
 });
 
-/** A whole course to the end of week 5 with a fake clock and a student who is right `skill` of the time. */
+/** The course to the last week that is built, with a fake clock and a student who is right `skill` of the time. */
 const CORRECT = { "sing-degree": () => ({ self: "matched" }), "sing-pattern": () => ({ self: "matched" }), echo: () => ({ self: "matched" }), "fret-find": () => ({ self: "matched" }), "staff-read": (q) => [q.wanted] };
 function student({ skill, minutes, gapAfter = null }) {
   let s = newState(), now = T0, sessions = 0;
   s.settings.minutes = minutes;
   const rng = createRng(Math.round(skill * 100) + minutes);
   const reply = (q) => (rng.chance(skill) ? (CORRECT[q.drillId]?.(q) ?? q.wanted) : undefined);
+  const take = (parts) => testQuestions(parts, sessions, s.settings).map((t) => { const q = drillOf(t.drillId).make(t.params, createRng(t.seed)); return { test: t.test, right: drillOf(t.drillId).grade(q, reply(q)).right }; });
   while (s.position.week <= READY_WEEKS) {
-    assert.ok(++sessions < 200, `stuck at week ${s.position.week}, day ${s.position.day}`);
+    assert.ok(++sessions < 700, `stuck at week ${s.position.week}, day ${s.position.day}`);
     s.position = settled(s, dayOf(now));
     if (s.position.week > READY_WEEKS) break;
     const plan = buildSession(s, now);
@@ -196,8 +221,8 @@ function student({ skill, minutes, gapAfter = null }) {
     for (const b of plan.blocks) {
       status[b.id] = "done";
       if (b.id === "recall") for (const c of dueCards(s, dayOf(now)).slice(0, 12)) s = { ...s, ...gradeCard(s, c.id, rng.chance(skill) ? "fast" : "missed", dayOf(now)) };
-      if (b.id === "ear" || (b.id === "main" && ["mixed", "selfTest"].includes(b.type))) {
-        const p = createPicker({ saved: () => s, now: () => now, seed: rng.int(1, 1e9), parts: b.id === "ear" ? ["ear"] : ["ear", "written"], plan: b.plan });
+      if (b.id === "ear" || (b.id === "main" && ["mixed", "selfTest", "repair"].includes(b.type))) {
+        const p = createPicker({ saved: () => s, now: () => now, seed: rng.int(1, 1e9), parts: b.id === "ear" ? ["ear"] : ["ear", "written"], plan: b.plan, ...(b.type === "repair" && { drills: [practiceOf(b.test)] }) });
         for (let i = 0; i < Math.max(3, b.minutes); i++) {
           const q = p.next(), result = drillOf(q.drillId).grade(q, reply(q));
           s = { ...s, ...recordAnswer(s, { drillId: q.drillId, seed: q.seed, result, ms: 2000, targetMs: drillInfo(q.drillId).targetMs, at: now }) };
@@ -207,11 +232,12 @@ function student({ skill, minutes, gapAfter = null }) {
       }
       if (b.type === "lesson") s = { ...s, ...addCard(s, { ...lessonOf(b.lesson).card, from: b.lesson }, dayOf(now)) };
       for (const [unit, retest] of [[b.retest, true], [b.type === "passTest" ? b.unit : null, false]]) if (unit) {
-        const done = testQuestions(unitParts(unit), sessions, s.settings).map((t) => { const q = drillOf(t.drillId).make(t.params, createRng(t.seed)); return { test: t.test, right: drillOf(t.drillId).grade(q, reply(q)).right }; });
+        const done = take(unitParts(unit));
         const r = finishUnitTest(s, unit, score(unitParts(unit), done), { at: now, retest });
         s = { ...s, ...r.patch };
         next = r.next ?? next;
       }
+      if (b.type === "checkpoint") { const parts = b.which === "again" ? b.tests.map((test) => ({ test })) : checkpointParts(s.position, b.which); s = { ...s, ...keepScores(s, score(parts, take(parts)), now, { extra: b.which === "again" }) }; }
     }
     s = { ...s, ...finishSession(s, plan, status, now, next) };
     assert.equal(problemWith(s), "");
@@ -219,14 +245,17 @@ function student({ skill, minutes, gapAfter = null }) {
   }
   return { s, sessions };
 }
-test("students reach the end of week 5: always right, always wrong, 70% right, and one gone for three weeks", () => {
-  const best = student({ skill: 1, minutes: 50 });
-  assert.ok(best.sessions <= 36, `${best.sessions} sessions and days off`);
-  assert.equal(best.s.tests["u1-1"].length, 2, "tested, and tested again a week later");
-  const worst = student({ skill: 0, minutes: 50 });
-  assert.equal(worst.s.units[1].repeated && worst.s.units[2].repeated, true, "each unit's last week once more, then on");
-  assert.ok(worst.sessions < 60);
-  assert.ok(student({ skill: 0.7, minutes: 20 }).sessions > 40, "twenty minutes a day takes longer");
-  const away = student({ skill: 0.9, minutes: 30, gapAfter: 9 });
-  assert.ok(away.s.sessions.length > 30);
+const WEEKS = READY_WEEKS, UNITS = course.units.filter((u) => typeof u.unit === "number" && u.toWeek <= WEEKS).map((u) => u.unit);
+test("a student who is always right finishes", () => {
+  const { s, sessions } = student({ skill: 1, minutes: 50 });
+  assert.ok(sessions <= 7 * WEEKS + 1, `${sessions} sessions and days off`);
+  for (const u of UNITS) assert.ok(s.tests[`u${u}-1`].length >= 2, `unit ${u} was tested, and tested again a week later`);
+  assert.deepEqual(s.extra, []);
 });
+test("a student who is always wrong gets through too, with each unit's last week once more", () => {
+  const { s, sessions } = student({ skill: 0, minutes: 50 });
+  for (const u of UNITS) assert.equal(s.units[u].repeated, true, `unit ${u}`);
+  assert.ok(sessions < 9 * WEEKS, `${sessions}`);
+});
+test("seven right of ten, at twenty minutes a day, takes longer and gets there", () => { assert.ok(student({ skill: 0.7, minutes: 20 }).sessions > 8 * WEEKS); });
+test("three weeks away loses nothing", () => { assert.ok(student({ skill: 0.9, minutes: 30, gapAfter: 9 }).s.sessions.length > 6 * WEEKS); });

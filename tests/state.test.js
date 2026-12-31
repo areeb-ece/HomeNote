@@ -64,5 +64,5 @@ test("weeks start on Monday", () => {
   assert.equal(mondayOf(new Date(2027, 0, 4, 0, 1).getTime()), "2027-01-04");
 });
 test("the outline has what a person compares", () => {
-  assert.deepEqual(outline(used()), { week: 4, day: 2, sessions: 1, cards: 1, items: 1, charts: 0, pieces: 0, lastAt: 9 });
+  assert.deepEqual(outline(used()), { week: 4, day: 2, sessions: 1, cards: 1, items: 1, charts: 0, pieces: 1, lastAt: 9 });
 });
