@@ -30,7 +30,7 @@ export default {
    "title": "The names of the notes",
    "text": [
     "Music uses seven letters: A B C D E F G. After G it starts again at A, higher up. That repeat is called an octave, and the two As sound like the same note at different heights.",
-    "Between most letters there is one more note, named with a sharp (#, a little higher) or a flat (b, a little lower). That makes 12 notes in all.",
+    "Between most letters there is one more note, named with a sharp (♯, a little higher) or a flat (♭, a little lower). That makes 12 notes in all.",
     "The number after a letter says which octave it is in. C4 is the C in the middle of a piano, and E2 is the lowest string on a guitar."
    ],
    "hear": {

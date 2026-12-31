@@ -100,7 +100,7 @@ export default {
   },
   {
    "term": "flat",
-   "meaning": "A sign (b) that lowers a note by a half step."
+   "meaning": "A sign (♭) that lowers a note by a half step."
   },
   {
    "term": "half step",
@@ -276,7 +276,7 @@ export default {
   },
   {
    "term": "sharp",
-   "meaning": "A sign (#) that raises a note by a half step."
+   "meaning": "A sign (♯) that raises a note by a half step."
   },
   {
    "term": "slash chord",

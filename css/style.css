@@ -1,0 +1,168 @@
+/* HOME/NOTE: the family's datasheet on the night sky, as one column of sheet. Every
+   colour, size, space, duration and component comes from the master files at /design/
+   (tokens.css, ui.css: the sd- components); this file only lays the page out and styles
+   what the master has no component for (marked "local"). Type: Libre Franklin
+   (/design/fonts.css) for text, mononoki for the wordmark and figures. tests/css.test.js
+   holds this file to those rules. */
+
+@font-face { font-family: "mononoki"; src: url("../assets/fonts/mononoki-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "mononoki"; src: url("../assets/fonts/mononoki-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+/* fallback: the night and paper values, for the moment before js/theme.js links the
+   offline copy in assets/design/ (tests/css.test.js checks they match it) */
+:root {
+  --bg: #0F1114; --sheet: #14161A; --sheet-2: #17191E; --card: #1C1F25; --card-hover: #23272E;
+  --ink: #F1EDE5; --ink-2: #CAC5BB; --ink-3: #A29E96; --ink-4: #6E6B65; --rule: #2E323B; --rule-2: #23262D;
+  --grid: rgba(241, 237, 229, 0.03); --accent: #A3B8F0; --accent-ink: #0F1114; --focus-bg: #F3E8C9; --focus-ink: #24201A;
+  --danger: #EE9585; --warn: #EACB76; --ok: #9FD4AB; --scrim: rgba(6, 7, 9, 0.66);
+  --shadow-pop: 0 18px 50px -18px rgba(0, 0, 0, 0.85), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --c0: #92B1EE; --c1: #9FD4AB; --c2: #F0B68E; --c3: #C4A9F2; --c4: #EACB76; --c5: #7DCBC4; --c6: #EBA3C6; --c7: #F0A391;
+  --r-sm: 7px; --r: 10px; --r-lg: 16px;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #F3F0E9; --sheet: #FAF8F3; --sheet-2: #F6F3EC; --card: #FFFFFF; --card-hover: #FFFDF8;
+  --ink: #2F2D36; --ink-2: #5D5967; --ink-3: #6E6A76; --ink-4: #B5B0B9; --rule: #DDD7CB; --rule-2: #E8E3D9;
+  --grid: rgba(47, 45, 54, 0.035); --accent: #4F67C6; --accent-ink: #FFFFFF; --focus-bg: #FFE9A6; --focus-ink: #2F2D36;
+  --danger: #C2564A; --warn: #A9831B; --ok: #3F8D5B; --scrim: rgba(47, 45, 54, 0.32);
+  --shadow-pop: 0 20px 50px -20px rgba(47, 45, 54, 0.35), 0 2px 6px rgba(47, 45, 54, 0.08);
+  --c0: #4E6BC8; --c1: #3F8D5B; --c2: #C5713C; --c3: #7A58C4; --c4: #A9831B; --c5: #2B8A84; --c6: #B6508A; --c7: #C65A45;
+  color-scheme: light;
+}
+/* end fallback */
+
+/* The faces the master's --font-text and --font-mono read, and the column's width
+   (about 720px: local). */
+:root {
+  --f: "Libre Franklin", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --f-code: "mononoki", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --column: calc(var(--sp-8) * 11.25);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--bg); }
+body {
+  min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+  color: var(--ink); font: var(--fw-text) var(--fs-4)/var(--lh-text) var(--font-text);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: var(--ring-w) solid var(--ring); outline-offset: var(--ring-off); }
+::selection { background: var(--accent); color: var(--accent-ink); }
+a { color: var(--accent); text-decoration: none; text-underline-offset: var(--sp-1); }
+@media (hover: hover) { a:hover { text-decoration: underline; } }
+h1, h2, h3, h4 { margin: 0; color: var(--ink); line-height: var(--lh-head); text-wrap: balance; }
+h1 { font-size: var(--fs-6); letter-spacing: var(--tr-head); }
+p { margin: 0; }
+* { scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+.ico { width: var(--sp-4); height: var(--sp-4); flex: none; }
+
+/* Heard, not seen (local). */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The drawn accidentals (local); ui.js sizes them in step with the text. */
+.note-text .acc { display: inline-block; vertical-align: -10%; }
+
+/* Skip link (local: the master has none). */
+.sd-btn.skip { position: fixed; left: var(--sp-3); top: var(--sp-3); z-index: var(--z-toast); transform: translateY(-200%); transition: transform var(--dur-2) var(--ease-out); }
+.sd-btn.skip:focus-visible { transform: none; }
+.noscript { position: relative; z-index: var(--z-page); margin: var(--sp-5); }
+
+/* ── the top bar, on the ground ── */
+.top.sd-bar { position: relative; z-index: var(--z-sticky); background: var(--bg); gap: var(--sp-2); }
+.top .sd-wordmark { min-height: var(--ctl-h); }
+a.sd-wordmark:hover { text-decoration: none; }
+.design-slot { display: contents; }
+.topnav { display: none; }
+.topnav .sd-nav { display: flex; }
+.topnav .sd-nav a { justify-content: center; padding-inline: var(--sp-1); font-size: var(--fs-1); white-space: nowrap; }
+/* the current page has an underline as well as a tint */
+.topnav .sd-nav a[aria-current="page"] { box-shadow: inset 0 calc(-1 * var(--ring-w)) 0 var(--accent); font-weight: var(--fw-strong); }
+
+/* ── the sheet: one column (local) ── */
+.view {
+  position: relative; z-index: var(--z-page); container-type: inline-size; flex: 1;
+  width: calc(100% - var(--sp-3) * 2); max-width: var(--column); margin: var(--sp-2) auto var(--sp-5); padding: var(--sp-5) var(--sp-4);
+  display: flex; flex-direction: column; gap: var(--sp-4);
+  border: 1px solid var(--rule-2); border-radius: var(--r-lg); background: var(--sheet); color: var(--ink-2);
+}
+.view:focus { outline: none; }
+.view:focus-visible { outline: var(--ring-w) solid var(--ring); outline-offset: var(--ring-off); }
+
+/* a row of buttons that wraps (local) */
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+
+/* a notice above the sheet (local placement) */
+.notice { position: relative; z-index: var(--z-page); width: calc(100% - var(--sp-3) * 2); max-width: var(--column); margin: var(--sp-2) auto 0; display: grid; gap: var(--sp-3); }
+
+/* ── the bottom bar on a narrow screen (local: the master has none) ── */
+.botnav {
+  position: fixed; inset: auto 0 0; z-index: var(--z-sticky); display: flex; gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-1) calc(var(--sp-1) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--rule); background: var(--sheet);
+}
+.botnav > * {
+  flex: 1; min-width: 0; min-height: var(--sp-7); display: flex; align-items: center; justify-content: center; padding: var(--sp-1);
+  margin: 0; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--ink-2);
+  font: var(--fw-ui) var(--fs-1)/var(--lh-ui) var(--font-text); text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.botnav a:hover { text-decoration: none; }
+.botnav > [aria-current] { background: var(--tint); color: var(--ink); font-weight: var(--fw-strong); box-shadow: inset 0 var(--ring-w) 0 var(--accent); }
+body { padding-bottom: calc(var(--sp-7) + var(--sp-3) + env(safe-area-inset-bottom)); }
+
+/* attachMenu's popover (local). */
+.menu { position: fixed; inset: auto; min-width: calc(var(--sp-10) + var(--sp-8)); margin: 0; padding: var(--sp-1); border: 1px solid var(--rule); border-radius: var(--r); background: var(--card); color: var(--ink); box-shadow: var(--shadow-pop); }
+.menu .sd-nav button { width: 100%; min-height: var(--sp-7); }
+.menu button[aria-checked="false"] .ico { visibility: hidden; }
+
+@media (min-width: 760px) {
+  .topnav { display: block; }
+  .botnav { display: none; }
+  body { padding-bottom: 0; }
+  .view { padding: var(--sp-6); margin-top: var(--sp-4); }
+}
+
+/* all eight destinations have to fit at 760px; from here there's room to breathe */
+@media (min-width: 960px) {
+  .topnav .sd-nav a { padding-inline: var(--sp-2); font-size: var(--fs-2); }
+}
+
+/* The session player: nothing to wander off to. */
+:root[data-focus-mode] :is(.topnav, .botnav) { display: none; }
+:root[data-focus-mode] body { padding-bottom: env(safe-area-inset-bottom); }
+
+/* ── a large answer button (local) ──
+   aria-pressed: chosen. data-verdict: marked, with a tick or a cross and a solid or
+   dashed edge, so colour is never the only cue. */
+.answer-key {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  min-width: var(--sp-8); min-height: var(--sp-7); padding: var(--sp-2) var(--sp-5); margin: 0;
+  border: var(--ring-w) solid var(--field-line); border-radius: var(--r); background: var(--card); color: var(--ink);
+  font: var(--fw-strong) var(--fs-5)/var(--lh-ui) var(--font-text); cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-1), border-color var(--dur-1), transform var(--dur-1) var(--ease-out);
+}
+.answer-key:active:not(:disabled, [aria-disabled="true"]) { transform: scale(.97); }
+.answer-key:focus-visible { outline: var(--ring-w) solid var(--ring); outline-offset: var(--ring-off); }
+@media (hover: hover) { .answer-key:hover:not(:disabled, [aria-disabled="true"], [data-verdict]) { background: var(--card-hover); } }
+.answer-key[aria-pressed="true"] { border-color: var(--accent); background: var(--tint); box-shadow: inset 0 0 0 var(--ring-w) var(--accent); }
+.answer-key[data-verdict="right"] { border-color: var(--ok-ink); background: var(--tint-ok); box-shadow: inset 0 0 0 var(--ring-w) var(--ok-ink); }
+.answer-key[data-verdict="wrong"] { border-style: dashed; border-color: var(--danger-ink); background: var(--tint-danger); box-shadow: none; }
+.answer-key[data-verdict]::after { content: ""; flex: none; }
+.answer-key[data-verdict="right"]::after { width: var(--sp-2); height: var(--sp-4); margin-bottom: var(--sp-1); border: solid var(--ok-ink); border-width: 0 var(--ring-w) var(--ring-w) 0; transform: rotate(45deg); }
+.answer-key[data-verdict="wrong"]::after {
+  width: var(--sp-4); height: var(--sp-4);
+  background:
+    linear-gradient(45deg, transparent calc(50% - 1px), var(--danger-ink) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(-45deg, transparent calc(50% - 1px), var(--danger-ink) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+}
+
+/* ── time left, as a thin bar (local); script sets --time, 0% to 100% ── */
+.time-bar { --time: 0%; height: var(--sp-2); overflow: hidden; border: 1px solid var(--field-line); border-radius: var(--r-pill); background: var(--field); }
+.time-bar::before { content: ""; display: block; width: var(--time); height: 100%; background: var(--accent); }
+
+/* ── a level meter (local); script sets --level, 0% to 100% ── */
+.meter { --level: 0%; position: relative; height: var(--sp-4); overflow: hidden; border: 1px solid var(--field-line); border-radius: var(--r-sm); background: var(--field); }
+.meter::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--level); background: var(--accent); }
+/* ticks at each tenth, so a level can be judged without colour */
+.meter::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), var(--sheet) calc(10% - 1px) 10%); }
