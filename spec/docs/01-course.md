@@ -1,6 +1,6 @@
 # The course
 
-This file is generated from `data/course.json`, `data/lessons.json` and `data/tests.json` so people can read it. **If they ever differ, the JSON is right.**
+This file is generated from `data/course.json`, `data/lessons.json`, `data/tests.json`, `data/drills.json` and `data/rhythms.json` so people can read it. **If they ever differ, the JSON is right.** Run `node spec/tools/build-course-doc.mjs` after changing the data.
 
 ## Shape
 
@@ -38,7 +38,7 @@ This file is generated from `data/course.json`, `data/lessons.json` and `data/te
 
 Project day: cold note 5, song lab 30, writing 30, mixed quiz 10. The short version (for 20- and 30-minute users) is 3, 18, 18 and 6.
 
-On 30 minutes a day, the week's rhythm pattern replaces the first 2 minutes of the ear block on days 2, 4 and 5. On 20 minutes a day, each new lesson takes two sessions (learn, then play and write), so a teaching week has 8 sessions instead of 5 and the course takes about a year. The project stays, in its short version.
+On 30 minutes a day, the week's rhythm pattern replaces the first 2 minutes of the ear block on days 2, 4 and 5. On 20 minutes a day, each new lesson takes two sessions (learn, then play and write), so a teaching week has 8 sessions instead of 5 and the course takes about a year. The week's rhythm pattern replaces the first 2 minutes of the ear block on days 2 and 5. The project stays, in its short version.
 
 ## The week
 
@@ -52,6 +52,8 @@ On 30 minutes a day, the week's rhythm pattern replaces the first 2 minutes of t
 
 Checkpoint weeks run: mixed written test, mixed ear test, repair weakest skill, repair second weakest skill, retest, project, off.
 
+Capstone weeks 31 and 32 run: week 31 (retest unit 2, retest unit 3, transcribe, retest unit 4, transcribe, project, off); week 32 (retest unit 5, retest unit 6, transcribe, transcribe, pass test, project, off).
+
 ## Reference pitch track
 
 Runs beside the units at its own pace. The weeks are a guide; a stage opens when the one before it is passed.
@@ -61,7 +63,7 @@ Runs beside the units at its own pace. The weeks are a guide; a stage opens when
 | 1. Own one note | 1–6 | E | Cold note check | First check of the day within 50 cents on 8 of 10 days. |
 | 2. Add A | 7–10 | E, A | Cold note check, Is it one of yours? | First check within 50 cents on 8 of 10 days, notes in random order. |
 | 3. Add C | 11–14 | E, A, C | Cold note check, Is it one of yours? | First check within 50 cents on 8 of 10 days, notes in random order. |
-| 4. Name any note | 15–24 | E, A, C | Cold note check, Name any note | 18 of 24 random notes within 5 seconds each, no feedback, more than an octave between neighbours. |
+| 4. Name any note | 15–24 | E, A, C | Cold note check, Name any note | 18 of 24 random notes within 5 seconds each, no feedback, more than an octave between neighbours. Spread over three sessions of 8. |
 | 5. Use it in songs | 25–32 | E, A, C | Cold note check, Name any note, Find the home note | None. Name the key of each song before checking, and keep the 30-second cold check after the course. |
 
 ## Unit 1: Beat, notes and the home note (weeks 1–2)
@@ -73,7 +75,7 @@ Keep steady time, find any note on the instrument, and hear which note feels lik
 - **Lessons:** Beat, bar and 4/4 time (`w01-1`) · Whole, half, quarter and eighth notes (`w01-2`) · The 12 notes, half steps and whole steps (`w01-3`)
 - **Sing:** Sing a number (degrees: 1)
 - **Ear:** Find the home note
-- **Written:** Find the note (strings: 6 5)
+- **Written:** Find the note (strings: 6 5) (after `w01-3`)
 - **Rhythm:** quarters and eighths (`r01a`, `r01b`, `r01c`)
 - **Play and write:** Name and play every note on the two lowest strings.
 - **Song lab:** Hum the home note of three songs you know, then find it on the neck.
@@ -84,7 +86,7 @@ Keep steady time, find any note on the instrument, and hear which note feels lik
 - **Lessons:** Sixteenth notes and rests (`w02-1`) · Sharps, flats and octaves (`w02-2`) · Reading a staff and a piano roll (`w02-3`)
 - **Sing:** Sing a number (degrees: 1)
 - **Ear:** Home or away; Find the home note
-- **Written:** Find the note (strings: 6 5 4 3 2 1); Read the note (from: E4; to: F5)
+- **Written:** Find the note (strings: 6 5 4 3 2 1) (after `w02-2`); Read the note (from: E4; to: F5) (after `w02-3`)
 - **Rhythm:** sixteenths and rests (`r02a`, `r02b`, `r02c`)
 - **Play and write:** Name and play notes on all strings up to fret 12.
 - **Song lab:** Find the home note of five songs.
@@ -105,9 +107,9 @@ Build any major scale from memory and hear notes as numbers from 1 to 7.
 ### Week 3
 
 - **Lessons:** The major scale pattern (`w03-1`) · Scale degrees 1 to 7 (`w03-2`) · One movable scale shape (`w03-3`)
-- **Sing:** Sing the pattern (pattern: 1 3 5 3 1; mode: major)
-- **Ear:** Name the scale note (degrees: 1 3 5; keys: one-per-day)
-- **Written:** Write the scale (roots: C G F D A)
+- **Sing:** Sing the pattern (pattern: 1 3 5 3 1; mode: major) (after `w03-2`)
+- **Ear:** Name the scale note (degrees: 1 3 5; keys: one-per-day) (after `w03-2`)
+- **Written:** Write the scale (roots: C G F D A) (after `w03-1`)
 - **Rhythm:** ties (`r03a`, `r03b`)
 - **Play and write:** Play one scale shape from five roots, saying the numbers aloud.
 - **Song lab:** Find home, then sing 1 3 5 over the song.
@@ -116,9 +118,9 @@ Build any major scale from memory and hear notes as numbers from 1 to 7.
 ### Week 4
 
 - **Lessons:** Stable notes and leaning notes (`w04-1`) · Key signatures with sharps (`w04-2`) · Key signatures with flats (`w04-3`)
-- **Sing:** Sing the pattern (pattern: 1 2 3 4 5 4 3 2 1; mode: major); Sing the pattern (pattern: 5 4 3; mode: major); Sing the pattern (pattern: 7 1; mode: major)
+- **Sing:** Sing the pattern (pattern: 1 2 3 4 5 4 3 2 1; mode: major); Sing the pattern (pattern: 5 4 3; mode: major) (after `w04-1`); Sing the pattern (pattern: 7 1; mode: major) (after `w04-1`)
 - **Ear:** Name the scale note (degrees: 1 2 3 4 5; keys: two-per-day); Play it back (degrees: 1 2 3 4 5; length: 3)
-- **Written:** Key signatures; Write the scale
+- **Written:** Key signatures (signs: sharps) (after `w04-2`); Key signatures (after `w04-3`); Write the scale
 - **Rhythm:** dotted notes (`r04a`, `r04b`)
 - **Play and write:** Write phrases that end on a leaning note, then resolve them.
 - **Song lab:** Play back 3-note phrases on one string.
@@ -128,7 +130,7 @@ Build any major scale from memory and hear notes as numbers from 1 to 7.
 
 - **Lessons:** The circle of fifths (`w05-1`) · Moving a melody to another key (`w05-2`) · Writing a tune down as numbers (`w05-3`)
 - **Sing:** Sing the pattern (pattern: 1 2 3 4 5 6 7 1'; mode: major)
-- **Ear:** Name the scale note (degrees: 1 2 3 4 5 6 7; keys: random; octaves: 2); Write the melody in numbers (length: 4)
+- **Ear:** Name the scale note (degrees: 1 2 3 4 5 6 7; keys: random; octaves: 2); Write the melody in numbers (length: 4) (after `w05-3`)
 - **Written:** Write the scale; Key signatures
 - **Rhythm:** mixed lengths (`r05a`, `r05b`)
 - **Play and write:** Work out a tune by ear and play it in three keys.
@@ -151,8 +153,8 @@ Name, build and hear the distance between any two notes inside a key.
 
 - **Lessons:** Interval size (`w06-1`) · Major and perfect intervals (`w06-2`) · Minor intervals (`w06-3`)
 - **Sing:** Sing a number (degrees: 1 2 3 4 5 6 7)
-- **Ear:** Step or leap; Name the interval in a key (set: M2 m2 M3 m3; directions: up)
-- **Written:** Name the written interval; Build the interval
+- **Ear:** Step or leap; Name the interval in a key (set: M2 m2 M3 m3; directions: up) (after `w06-3`)
+- **Written:** Name the written interval (after `w06-2`); Build the interval (after `w06-2`)
 - **Rhythm:** triplets (`r06a`, `r06b`)
 - **Play and write:** Learn the shapes for thirds on every pair of strings.
 - **Song lab:** Transcribe four bars of a riff or melody.
@@ -162,8 +164,8 @@ Name, build and hear the distance between any two notes inside a key.
 
 - **Lessons:** Fourths, fifths and power chords (`w07-1`) · The tritone, augmented and diminished (`w07-2`) · Stable and tense intervals (`w07-3`)
 - **Sing:** Sing the pattern (pattern: 1 5 1 4 1; mode: major); Sing the pattern (pattern: 4 7 1'; mode: major)
-- **Ear:** Name the interval in a key (set: P4 P5 A4 m2 M2 m3 M3; directions: up down)
-- **Written:** Name the written interval (set: m2 M2 m3 M3 P4 A4 d5 P5 m6 M6 m7 M7 P8)
+- **Ear:** Name the interval in a key (set: P4 P5 A4 m2 M2 m3 M3; directions: up down) (after `w07-2`)
+- **Written:** Name the written interval (set: m2 M2 m3 M3 P4 A4 d5 P5 m6 M6 m7 M7 P8) (after `w07-2`)
 - **Rhythm:** triplets against eighths (`r07a`, `r07b`)
 - **Play and write:** Harmonize a riff in fifths, then in fourths.
 - **Song lab:** Play back 5-note phrases from a song.
@@ -174,7 +176,7 @@ Name, build and hear the distance between any two notes inside a key.
 - **Lessons:** Flipping an interval (`w08-1`) · Intervals larger than an octave (`w08-2`) · Steps and leaps in melodies (`w08-3`)
 - **Sing:** Sing the pattern (pattern: 1 6 1 7 1; mode: major)
 - **Ear:** Name the interval in a key (set: m2 M2 m3 M3 P4 A4 P5 m6 M6 m7 M7 P8; directions: up down)
-- **Written:** Build the interval (set: m2 M2 m3 M3 P4 A4 d5 P5 m6 M6 m7 M7 P8; directions: up down)
+- **Written:** Build the interval (set: m2 M2 m3 M3 P4 A4 d5 P5 m6 M6 m7 M7 P8; directions: up down) (after `w08-1`)
 - **Rhythm:** 6/8 time (`r08a`, `r08b`, `r08c`)
 - **Play and write:** Harmonize a melody in thirds that stay in the key.
 - **Song lab:** Transcribe a riff or melody with wide leaps.
@@ -205,9 +207,9 @@ Build any basic chord, know the seven chords of a major key, and follow a bass l
 ### Week 10
 
 - **Lessons:** Major and minor triads (`w10-1`) · Diminished and augmented triads (`w10-2`) · Triad shapes on three strings (`w10-3`)
-- **Sing:** Sing the pattern (pattern: 1 3 5 3 1; mode: major); Sing the pattern (pattern: 1 b3 5 b3 1; mode: minor)
-- **Ear:** Name the chord type (set: maj min); Name the chord type (set: maj min dim aug); Name the interval, no key (set: m2 M2 m3 M3 P4 A4 P5 P8; directions: up down)
-- **Written:** Spell the chord (set: maj min dim aug)
+- **Sing:** Sing the pattern (pattern: 1 3 5 3 1; mode: major); Sing the pattern (pattern: 1 b3 5 b3 1; mode: minor) (after `w10-1`)
+- **Ear:** Name the chord type (set: maj min) (after `w10-1`); Name the chord type (set: maj min dim aug) (after `w10-2`); Name the interval, no key (set: m2 M2 m3 M3 P4 A4 P5 P8; directions: up down)
+- **Written:** Spell the chord (set: maj min) (after `w10-1`); Spell the chord (set: maj min dim aug) (after `w10-2`)
 - **Rhythm:** offbeat eighths (`r10a`, `r10b`)
 - **Play and write:** Build major and minor triads from all 12 notes.
 - **Song lab:** Label every chord in one song major or minor.
@@ -217,8 +219,8 @@ Build any basic chord, know the seven chords of a major key, and follow a bass l
 
 - **Lessons:** A chord on each scale note (`w11-1`) · Roman numerals (`w11-2`) · I, IV and V (`w11-3`)
 - **Sing:** Sing the pattern (pattern: 1 4 5 1; mode: major)
-- **Ear:** Follow the bass (degrees: 1 4 5); Name the interval, no key (set: m2 M2 m3 M3 P4 A4 P5 m6 M6 m7 M7 P8; directions: up down)
-- **Written:** Chords in the key; Label the chords
+- **Ear:** Follow the bass (degrees: 1 4 5) (after `w11-3`); Name the interval, no key (set: m2 M2 m3 M3 P4 A4 P5 m6 M6 m7 M7 P8; directions: up down)
+- **Written:** Chords in the key (after `w11-1`); Label the chords (after `w11-2`)
 - **Rhythm:** syncopated strumming (`r11a`, `r11b`)
 - **Play and write:** Play I, IV and V in five keys.
 - **Song lab:** Chart one three-chord song in numerals.
@@ -228,7 +230,7 @@ Build any basic chord, know the seven chords of a major key, and follow a bass l
 
 - **Lessons:** The vi and ii chords (`w12-1`) · The iii and vii° chords (`w12-2`) · What power chords leave out (`w12-3`)
 - **Sing:** Sing the pattern (pattern: 1 6, 4 5; mode: major)
-- **Ear:** Follow the bass (degrees: 1 2 4 5 6); Name the chords (chords: I IV V vi)
+- **Ear:** Follow the bass (degrees: 1 2 4 5 6) (after `w12-1`); Name the chords (chords: I IV V vi) (after `w12-1`)
 - **Written:** Label the chords; Chords in the key
 - **Rhythm:** sixteenth syncopation (`r12a`, `r12b`)
 - **Play and write:** Reduce three songs you play to numerals.
@@ -239,7 +241,7 @@ Build any basic chord, know the seven chords of a major key, and follow a bass l
 
 - **Lessons:** Inversions (`w13-1`) · Slash chords (`w13-2`) · Bass line versus chord root (`w13-3`)
 - **Sing:** Sing the pattern (pattern: 1 7, 6, 5,; mode: major)
-- **Ear:** Which note is lowest? (inversions: 0 1); Name the interval, no key (set: m2 M2 m3 M3 P4 A4 P5 m6 M6 m7 M7 P8; play: harmonic)
+- **Ear:** Which note is lowest? (inversions: 0 1) (after `w13-1`); Name the interval, no key (set: m2 M2 m3 M3 P4 A4 P5 m6 M6 m7 M7 P8; play: harmonic)
 - **Written:** Spell the chord (set: maj min dim aug); Label the chords
 - **Rhythm:** palm-muted sixteenths (`r13a`, `r13b`)
 - **Play and write:** Rewrite a progression so the bass moves mostly by step.
@@ -262,9 +264,9 @@ Move freely between major and minor, and recognize each mode by its telling note
 ### Week 14
 
 - **Lessons:** Natural minor, relative and parallel (`w14-1`) · Chords in a minor key (`w14-2`) · Harmonic minor and the major V chord (`w14-3`)
-- **Sing:** Sing the pattern (pattern: 1 2 b3 4 5 b6 b7 1'; mode: minor)
-- **Ear:** Name the scale note (mode: minor; degrees: 1 2 b3 4 5 b6 b7; octaves: 2; keys: random)
-- **Written:** Write the scale (scales: naturalMinor harmonicMinor; roots: drillKeysMinor); Chords in the key (modes: minor)
+- **Sing:** Sing the pattern (pattern: 1 2 b3 4 5 b6 b7 1'; mode: minor) (after `w14-1`)
+- **Ear:** Name the scale note (mode: minor; degrees: 1 2 b3 4 5 b6 b7; octaves: 2; keys: random) (after `w14-1`)
+- **Written:** Write the scale (scales: naturalMinor; roots: drillKeysMinor) (after `w14-1`); Chords in the key (modes: minor) (after `w14-2`); Write the scale (scales: naturalMinor harmonicMinor; roots: drillKeysMinor) (after `w14-3`)
 - **Rhythm:** gallops (`r14a`, `r14b`)
 - **Play and write:** Turn a major riff into minor by changing three notes.
 - **Song lab:** Work out one minor-key riff.
@@ -273,9 +275,9 @@ Move freely between major and minor, and recognize each mode by its telling note
 ### Week 15
 
 - **Lessons:** Melodic minor (`w15-1`) · Major and minor pentatonic (`w15-2`) · The blues scale (`w15-3`)
-- **Sing:** Sing the pattern (pattern: 1 b3 4 5 b7 1'; mode: minor)
-- **Ear:** Name the scale note (mode: minor; degrees: 5 b6 6 b7 7; octaves: 1; keys: random); Write the melody in numbers (mode: minor; degrees: 1 2 b3 4 5 b6 b7; length: 4)
-- **Written:** Write the scale (scales: melodicMinor majorPentatonic minorPentatonic blues; roots: drillKeysMinor)
+- **Sing:** Sing the pattern (pattern: 1 b3 4 5 b7 1'; mode: minor) (after `w15-2`)
+- **Ear:** Name the scale note (mode: minor; degrees: 5 b6 6 b7 7; octaves: 1; keys: random) (after `w15-1`); Write the melody in numbers (mode: minor; degrees: 1 2 b3 4 5 b6 b7; length: 4)
+- **Written:** Write the scale (scales: melodicMinor; roots: drillKeysMinor) (after `w15-1`); Write the scale (scales: majorPentatonic; roots: drillKeysMajor) (after `w15-2`); Write the scale (scales: minorPentatonic; roots: drillKeysMinor) (after `w15-2`); Write the scale (scales: blues; roots: drillKeysMinor) (after `w15-3`)
 - **Rhythm:** shuffle (`r15a`, `r15b`)
 - **Play and write:** Improvise for two minutes using only five notes.
 - **Song lab:** Work out a blues or pentatonic riff.
@@ -284,9 +286,9 @@ Move freely between major and minor, and recognize each mode by its telling note
 ### Week 16
 
 - **Lessons:** Dorian and Phrygian (`w16-1`) · Mixolydian and its bVII chord (`w16-2`) · Lydian (`w16-3`)
-- **Sing:** Sing the pattern (pattern: 1 b2 1; mode: minor); Sing the pattern (pattern: 5 6 5; mode: minor)
-- **Ear:** Name the mode
-- **Written:** Write the scale (scales: dorian phrygian lydian mixolydian; roots: drillKeysMinor)
+- **Sing:** Sing the pattern (pattern: 1 b2 1; mode: minor) (after `w16-1`); Sing the pattern (pattern: 5 6 5; mode: minor) (after `w16-1`)
+- **Ear:** Name the mode (set: naturalMinor dorian phrygian) (after `w16-1`); Name the mode (after `w16-3`)
+- **Written:** Write the scale (scales: dorian phrygian; roots: drillKeysMinor) (after `w16-1`); Write the scale (scales: mixolydian; roots: drillKeysMajor) (after `w16-2`); Write the scale (scales: lydian; roots: drillKeysMajor) (after `w16-3`); Name the telling note (after `w16-3`)
 - **Rhythm:** shuffle and straight (`r16a`)
 - **Play and write:** Play each mode over a low E drone, leaning on its telling note.
 - **Song lab:** Find a song in Dorian, Phrygian or Mixolydian and name its telling note.
@@ -309,8 +311,8 @@ Explain why a progression works, connect chords smoothly, and write a melody ove
 
 - **Lessons:** Home, away and tension (`w17-1`) · Endings that close (`w17-2`) · Endings that stay open or surprise (`w17-3`)
 - **Sing:** Sing the pattern (pattern: 7, 1; mode: major); Sing the pattern (pattern: 4 3; mode: major)
-- **Ear:** Name the ending (level: open-closed); Name the ending (level: four)
-- **Written:** What is its job?; What is its job? (modes: major minor)
+- **Ear:** Name the ending (level: open-closed) (after `w17-2`); Name the ending (level: four) (after `w17-3`)
+- **Written:** What is its job? (after `w17-1`); What is its job? (modes: major minor) (after `w17-3`)
 - **Rhythm:** anticipation (`r17a`, `r17b`)
 - **Play and write:** Write four different endings for one phrase.
 - **Song lab:** Label the end of each phrase in one song.
@@ -319,8 +321,8 @@ Explain why a progression works, connect chords smoothly, and write a melody ove
 ### Week 18
 
 - **Lessons:** I-V-vi-IV and its rotations (`w18-1`) · Twelve-bar blues (`w18-2`) · Minor loops (`w18-3`)
-- **Sing:** Sing the pattern (pattern: 1 5, 6, 4,; mode: major); Sing the pattern (pattern: 1 b7, b6, 5,; mode: minor)
-- **Ear:** Name the chords (chords: I ii iii IV V vi); Name the chords (mode: minor; chords: i iv v V bIII bVI bVII)
+- **Sing:** Sing the pattern (pattern: 1 5, 6, 4,; mode: major); Sing the pattern (pattern: 1 b7, b6, 5,; mode: minor) (after `w18-3`)
+- **Ear:** Name the chords (chords: I ii iii IV V vi) (after `w18-1`); Name the chords (mode: minor; chords: i iv v V bIII bVI bVII) (after `w18-3`)
 - **Written:** Label the chords (modes: major minor)
 - **Rhythm:** half-time feel (`r18a`, `r18b`)
 - **Play and write:** Play three loops in four keys.
@@ -331,8 +333,8 @@ Explain why a progression works, connect chords smoothly, and write a melody ove
 
 - **Lessons:** Shared notes and smooth moves (`w19-1`) · Lines moving in opposite directions (`w19-2`) · Parallel fifths (`w19-3`)
 - **Sing:** Sing a number (degrees: 1 2 3 4 5 6 7)
-- **Ear:** Follow one line (line: top); Follow one line (line: bass)
-- **Written:** Move to the nearest shape
+- **Ear:** Follow one line (line: top) (after `w19-1`); Follow one line (line: bass)
+- **Written:** Move to the nearest shape (after `w19-1`)
 - **Rhythm:** accents across the bar line (`r19a`, `r19b`)
 - **Play and write:** Play a whole loop with triads inside three frets.
 - **Song lab:** Work out the top line and the bass of one section.
@@ -375,9 +377,9 @@ Read, build and hear richer chords, and know what the extra note does.
 ### Week 22
 
 - **Lessons:** Major, dominant and minor sevenths (`w22-1`) · Half-diminished and diminished sevenths (`w22-2`) · Seventh chords in a major key (`w22-3`)
-- **Sing:** Sing the pattern (pattern: 1 3 5 7; mode: major); Sing the pattern (pattern: 1 3 5 b7; mode: major)
-- **Ear:** Name the chord type (set: maj min maj7 7 m7); Name the chord type (set: maj7 7 m7)
-- **Written:** Spell the chord (set: maj7 7 m7 m7b5 dim7)
+- **Sing:** Sing the pattern (pattern: 1 3 5 7; mode: major) (after `w22-1`); Sing the pattern (pattern: 1 3 5 b7; mode: major) (after `w22-1`)
+- **Ear:** Name the chord type (set: maj min maj7 7 m7) (after `w22-1`); Name the chord type (set: maj7 7 m7) (after `w22-1`)
+- **Written:** Spell the chord (set: maj7 7 m7) (after `w22-1`); Spell the chord (set: maj7 7 m7 m7b5 dim7) (after `w22-2`)
 - **Rhythm:** ghost notes and sixteenth grooves (`r22a`, `r22b`)
 - **Play and write:** Turn a triad loop into a seventh-chord loop.
 - **Song lab:** Find the seventh chords in one song.
@@ -387,8 +389,8 @@ Read, build and hear richer chords, and know what the extra note does.
 
 - **Lessons:** Why V7 pulls to I (`w23-1`) · sus2, sus4 and add9 (`w23-2`) · Ninths, elevenths and thirteenths (`w23-3`)
 - **Sing:** Sing the pattern (pattern: 5 4 3; mode: major); Sing the pattern (pattern: 7, 1; mode: major)
-- **Ear:** Name the chord type (set: maj min dim aug sus4 maj7 7 m7 m7b5 dim7); Name the chord type (set: maj sus2 sus4 add9)
-- **Written:** Spell the chord (set: sus2 sus4 add9 9 maj9 m9)
+- **Ear:** Name the chord type (set: maj min dim aug sus4 maj7 7 m7 m7b5 dim7) (after `w23-2`); Name the chord type (set: maj sus2 sus4 add9) (after `w23-2`)
+- **Written:** Spell the chord (set: sus2 sus4 add9) (after `w23-2`); Spell the chord (set: sus2 sus4 add9 9 maj9 m9) (after `w23-3`)
 - **Rhythm:** two-bar grooves (`r23a`, `r23b`)
 - **Play and write:** Write the same progression plain, then rich.
 - **Song lab:** Find a sus or add9 chord in a real song.
@@ -409,9 +411,9 @@ Spot a note from outside the key, explain it, and use the same trick yourself.
 ### Week 24
 
 - **Lessons:** Borrowing the V of another chord (`w24-1`) · V of V (`w24-2`) · V of vi and V of ii (`w24-3`)
-- **Sing:** Sing the pattern (pattern: 4 #4 5; mode: major); Sing the pattern (pattern: 5 #5 6; mode: major)
-- **Ear:** Catch the outside note (labels: V/V V/vi V/ii)
-- **Written:** Label the chords (chords: I ii IV V vi V/V V/vi V/ii; length: 5)
+- **Sing:** Sing the pattern (pattern: 4 #4 5; mode: major) (after `w24-2`); Sing the pattern (pattern: 5 #5 6; mode: major) (after `w24-3`)
+- **Ear:** Catch the outside note (labels: V/V) (after `w24-2`); Catch the outside note (labels: V/V V/vi V/ii) (after `w24-3`)
+- **Written:** Label the chords (chords: I ii IV V vi V/V V/vi V/ii; length: 5) (after `w24-3`)
 - **Rhythm:** 3/4 grooves (`r24a`, `r24b`, `r24c`)
 - **Play and write:** Put one borrowed V into an old progression.
 - **Song lab:** Find a real song with a borrowed V and explain it in two sentences.
@@ -420,9 +422,9 @@ Spot a note from outside the key, explain it, and use the same trick yourself.
 ### Week 25
 
 - **Lessons:** Minor iv in a major key (`w25-1`) · bVI and bVII in a major key (`w25-2`) · Ending a minor piece on a major chord (`w25-3`)
-- **Sing:** Sing the pattern (pattern: 6 b6 5; mode: major); Sing the pattern (pattern: b6 b7 1'; mode: major)
-- **Ear:** Name the outside note (degrees: b3 b6 b7); Catch the outside note (labels: iv bVI bVII V/V)
-- **Written:** Label the chords (chords: I IV V vi iv bVI bVII bIII; length: 5)
+- **Sing:** Sing the pattern (pattern: 6 b6 5; mode: major) (after `w25-1`); Sing the pattern (pattern: b6 b7 1'; mode: major) (after `w25-2`)
+- **Ear:** Name the outside note (degrees: b3 b6 b7) (after `w25-2`); Catch the outside note (labels: iv bVI bVII V/V) (after `w25-2`)
+- **Written:** Label the chords (chords: I IV V vi iv bVI bVII bIII; length: 5) (after `w25-2`)
 - **Rhythm:** 12/8 feel (`r25a`, `r25b`)
 - **Play and write:** Write a major chorus with one chord from minor.
 - **Song lab:** Find a real song with a chord from the parallel key and explain it.
@@ -432,7 +434,7 @@ Spot a note from outside the key, explain it, and use the same trick yourself.
 
 - **Lessons:** Changing key through a shared chord (`w26-1`) · Jumping straight to a new key (`w26-2`) · Moving between relative major and minor (`w26-3`)
 - **Sing:** Sing a number (degrees: 1 5)
-- **Ear:** Find the new home
+- **Ear:** Find the new home (targets: stay 5 4) (after `w26-1`); Find the new home (after `w26-3`)
 - **Written:** Key signatures (modes: major minor)
 - **Rhythm:** tempo changes (`r26a`)
 - **Play and write:** Write eight bars that move to a nearby key and return.
@@ -442,9 +444,9 @@ Spot a note from outside the key, explain it, and use the same trick yourself.
 ### Week 27
 
 - **Lessons:** bII and chromatic riffs (`w27-1`) · Tritone movement and substitution (`w27-2`) · Diminished and whole-tone scales (`w27-3`)
-- **Sing:** Sing the pattern (pattern: 1 b2 1; mode: minor)
-- **Ear:** Name the outside note (degrees: b2 b3 #4 b6 b7); Name the mode
-- **Written:** Write the scale (scales: wholeTone diminishedWH; roots: C D E F G A)
+- **Sing:** Sing the pattern (pattern: 1 b2 1; mode: minor) (after `w27-1`)
+- **Ear:** Name the outside note (degrees: b2 b3 #4 b6 b7) (after `w27-1`); Name the mode
+- **Written:** Write the scale (scales: wholeTone diminishedWH; roots: C D E F G A) (after `w27-3`)
 - **Rhythm:** accents over steady chugs (`r27a`, `r27b`)
 - **Play and write:** Write a riff that uses b2 or the tritone on purpose.
 - **Song lab:** Work out a chromatic riff.
@@ -468,7 +470,7 @@ Turn two-bar ideas into full sections, and keep time when the meter is not 4/4.
 - **Lessons:** Motifs and ways to vary them (`w28-1`) · Question and answer phrases (`w28-2`) · Phrase lengths (`w28-3`)
 - **Sing:** Sing a number (degrees: 1 2 3 4 5 6 7)
 - **Ear:** Remember the phrase (bars: 2)
-- **Written:** Explain it; Which rhythm was it?
+- **Written:** Explain it (after `w28-1`); Which rhythm was it?
 - **Rhythm:** 5/4 (`r28a`, `r28b`)
 - **Play and write:** Develop one motif three different ways.
 - **Song lab:** Transcribe a melody and mark its motif each time it returns.
@@ -478,8 +480,8 @@ Turn two-bar ideas into full sections, and keep time when the meter is not 4/4.
 
 - **Lessons:** Verse, chorus and bridge (`w29-1`) · Riff-based and through-composed songs (`w29-2`) · Building and releasing energy (`w29-3`)
 - **Sing:** Sing a number (mode: minor; degrees: 1 2 b3 4 5 b6 b7)
-- **Ear:** Map the sections (sections: 3; bars: 32)
-- **Written:** Explain it
+- **Ear:** Map the sections (sections: 3; bars: 32) (after `w29-1`)
+- **Written:** Explain it (after `w29-1`)
 - **Rhythm:** 7/8 (`r29a`, `r29b`)
 - **Play and write:** Lay out a full song with empty sections.
 - **Song lab:** Map the form of three songs with bar counts.
@@ -509,19 +511,19 @@ Use everything without prompts.
 
 ### Week 31
 
-- **Ear:** Transcribe the song (bars: 8; level: 3)
+- **Main:** Transcribe the song (bars: 8; level: 3)
 - **Rhythm:** ghost notes and sixteenth grooves (`r22a`); two-bar grooves (`r23a`); 3/4 grooves (`r24b`); 5/4 (`r28a`)
 - **Play and write:** Work on the two-minute piece.
-- **Song lab:** Retest units 2 to 4 without preparation.
+- **Song lab:** Work out the verse and chorus of one song you have never charted: key, form, bass, chords and melody.
 - **Project writing:** A finished two-minute piece: two sections, one outside chord or mode change, melody over chords.
 
 ### Week 32
 
-- **Ear:** Transcribe the song (bars: 16; level: 3)
+- **Main:** Transcribe the song (bars: 16; level: 3)
 - **Rhythm:** 12/8 feel (`r25a`); accents over steady chugs (`r27a`); 7/8 (`r29a`); 3 against 2 (`r30a`)
 - **Play and write:** Finish and annotate the piece.
-- **Song lab:** Analyse a song you have never studied, from recording to full chart, in 60 minutes.
-- **Project writing:** One page: the key, the numerals, and the reason for three choices.
+- **Song lab:** Analyse a song you have never studied, from recording to full chart. It takes the whole project, song and writing time together.
+- **Project writing:** One page, in the exit note or on paper: the key, the numerals, and the reason for three choices.
 
 ### Pass test, unit 10
 
@@ -539,6 +541,7 @@ Use everything without prompts.
 - Two targets missed, or one missed badly: repeat the unit's last week once, then move on either way.
 - A unit whose test is passed at placement is skipped and its items go into mixed review.
 - Passed the written tasks but not the ear ones: start at the later unit and run the ear drills from Unit 2 alongside it.
+- A test that outlasts its block stops at the end of a question and carries on in the next session. The position moves when it is finished.
 
 ## Placement
 
@@ -553,3 +556,5 @@ Run in order and stop at the first task not done comfortably. Start at the unit 
 | Say which note separates Dorian from natural minor. | u5-2 (Dorian) and u5-3 (5 questions) | Unit 5 |
 | Work out the bass and chords of a four-chord loop by ear. | u6-1 with 4 bars | Unit 6 |
 | Explain why a D major chord works in the key of C. | u8-1 with I V/V V I | Unit 7 |
+
+Passing everything starts you at Unit 8.

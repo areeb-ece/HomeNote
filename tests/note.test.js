@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import * as N from "../js/lib/note.js";
 import { createRng, hashSeed } from "../js/lib/rng.js";
 import { dayOf, addDays, daysBetween, isDay } from "../js/lib/date.js";
@@ -63,4 +65,9 @@ test("the generated content matches the data files", () => {
   const dir = new URL("../js/lib/content/", import.meta.url), all = modules();
   assert.deepEqual(fs.readdirSync(dir).sort(), Object.keys(all).sort(), "run npm run build:data");
   for (const [f, text] of Object.entries(all)) assert.equal(fs.readFileSync(new URL(f, dir), "utf8"), text, `${f} is out of date: run npm run build:data`);
+});
+test("the readable course matches the data files", () => {
+  const root = new URL("../", import.meta.url);
+  const text = execFileSync(process.execPath, [fileURLToPath(new URL("spec/tools/build-course-doc.mjs", root)), "--print"], { encoding: "utf8" });
+  assert.ok(fs.readFileSync(new URL("spec/docs/01-course.md", root), "utf8") === text, "out of date: run node spec/tools/build-course-doc.mjs");
 });
