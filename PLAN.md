@@ -545,12 +545,22 @@ Nothing here happens without your say-so.
 | `degree-id` places its note in a window that doesn't move with the key | Otherwise the note is always above home and counting up works |
 | `home-note` offers the first and last note of the phrase every time, never the relative key's home | Remembering where it started or stopped scores no better than guessing |
 | Drill explanations are in `drills.json` (`explain`) | They are course content |
-| The app offers weeks 1 to 5 for now (`READY_WEEKS` in `session/course.js`). After that Today says so, and Practice stays open | Milestone 3 has the drills for units 1 and 2 only |
 | Without a mic the cold note is played before you say how close you were, and it is the one pitched sound allowed before the check is saved | You can't judge a note you haven't heard. With a mic it is saved first |
 | Skipping Main means the day comes round again. Skipping anything else doesn't | Main is where the new idea is |
 | A pass test that runs out of time goes on from the same question next time | A long test shouldn't be answered in a hurry, or twice |
 | Tests show no answers until the end | Otherwise the later questions are easier than the earlier ones |
 | Drills not reached yet can be tried from Practice, with a note saying when the course gets there | You may already know some of it |
 | "In two keys" is asked from week 3, when keys have been taught, and only where a lesson has a home note | In week 1 the words mean nothing yet |
-| Project day has the task, a home note to hold, a metronome, the library tunes from week 4 on, and a notes box. The notes show in the Sketchpad | As planned, until milestone 4 |
+| Project day has the task, a home note to hold, a metronome, the library tunes from week 4 on, a notes box, and a way into the Song lab and the Sketchpad. The session waits where it was | Leaving a session half way was already safe |
 | Singing along is marked by you unless you use headphones | The held home note reaches the mic, and it is often one of the notes you sing |
+| "Your notes" (`ref-detect`, `ref-name`) is a block of its own after the cold check, 1 minute of a 20 or 30 minute session and 3 of a longer one, taken from the cold note's minutes (`refPractice` in `rules.json`) | The spec wants it right after the cold check and names no minutes |
+| On day 5 of stage 4 that block is the stage's own test: 8 notes, 5 seconds each, no feedback | The pass rule needs answers without feedback from several days |
+| Checkpoint tests ask half of each finished unit's questions, on paper one day and by ear the next (`checkpoint` in `rules.json`). The repair days take the two parts furthest below their mark | The spec says "mixed test" without a size. In full they would take two hours |
+| A chord counts as right on a chart whatever its bass note. The bass has a row of its own | Otherwise one mistake would count twice |
+| `dictation` with no `maxMistakes` is right only without mistakes | It has a number only in the tests |
+| The bass is 3 dB louder in `bass-move` and `inversion-id` until 80% of the last 20 are right | The spec gives both numbers |
+| `voice-lead` in practice accepts only the smallest movement. Two shapes of one chord always differ by an even number of half steps, so "within 1 half step" lets nothing more in | Kept as written. Say so if you'd like it to allow 2 |
+| `interval-name` leaves out B#, E#, Cb and Fb as given notes | Right on paper, confusing in week 6 |
+| The chord-shape question draws three short necks on a phone instead of one long one | Nothing has to scroll sideways |
+| The Song lab keeps one half-finished practice song at a time, and own-file charts for good | Practice songs are made fresh |
+| Sketchpad: tabs instead of stacked tracks, and the tab view is read-only | The roll needs the room on a phone |

@@ -239,8 +239,11 @@ function main(el, ctx, block, player) {
 }
 
 /* ── play and write, exit, and the project day ── */
+/** Out of the session, which waits where it is. */
+const tool = (what) => h("a", { class: "sd-btn", href: what === "song" ? "#/song" : "#/sketch", text: what === "song" ? "Open the Song lab" : "Open the Sketchpad" });
+const COMEBACK = "This part waits for you on Today.";
 function tasks(el, ctx, list, { done, home = null }) {
-  el.append(...list.flatMap(([title, text]) => [h("h3", { text: title }), h("p", null, say(text))]), h("div", { class: "actions" }, home ? droneButton(ctx.sound, home, "Hold the home note") : null, clickButton(ctx.sound)), h("div", { class: "actions end" }, button("Done", () => done(), true)));
+  el.append(...list.flatMap(([title, text]) => [h("h3", { text: title }), h("p", null, say(text))]), h("div", { class: "actions" }, tool("write"), home ? droneButton(ctx.sound, home, "Hold the home note") : null, clickButton(ctx.sound)), h("p", { class: "sd-note", text: COMEBACK }), h("div", { class: "actions end" }, button("Done", () => done(), true)));
   return () => {};
 }
 function play(el, ctx, block, player) {
@@ -279,8 +282,8 @@ function tuneList(ctx, week) {
 function project(what) {
   return (el, ctx, block, { done }) => {
     const { week } = ctx.store.state.saved.position;
-    el.append(h("p", { class: "lead" }, say(weekOf(week)[what])), ...(what === "song" ? [h("p", { text: "Use songs you know well, from wherever you usually play them." }), tuneList(ctx, week)] : []),
-      drones(ctx), clickButton(ctx.sound), notesBox(ctx), h("div", { class: "actions end" }, button("Done", () => done(), true)));
+    el.append(h("p", { class: "lead" }, say(weekOf(week)[what])), ...(what === "song" ? [h("p", { text: "Use a song you know well. The Song lab can loop and slow a file you have, or write a practice song for you." }), tuneList(ctx, week)] : []),
+      h("div", { class: "actions" }, tool(what)), h("p", { class: "sd-note", text: COMEBACK }), drones(ctx), clickButton(ctx.sound), notesBox(ctx), h("div", { class: "actions end" }, button("Done", () => done(), true)));
     return () => {};
   };
 }
