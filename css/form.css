@@ -1,0 +1,32 @@
+/* Map the sections (js/views/inputs/sections.js). Tokens only. A section start has a letter and
+   a thick edge; the playhead is filled; right and wrong carry a tick or a cross. */
+
+.form-new { width: 100%; font-size: var(--fs-4); }
+.input .sd-btn.form-new { min-height: var(--sp-9); }
+.input .sd-btn.form-new:not([aria-disabled="true"]) { border: var(--ring-w) solid var(--accent); }
+
+.form-strip { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--sp-1); }
+@media (min-width: 1000px) { .form-strip { grid-template-columns: repeat(16, minmax(0, 1fr)); } }
+.form-bar { display: grid; grid-template-rows: auto 1fr; justify-items: center; min-width: 0; min-height: var(--sp-7); margin: 0; padding: 0; border: 1px solid var(--field-line); border-radius: var(--r-sm); background: var(--field); color: var(--ink); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+span.form-bar { cursor: default; }
+.form-num { color: var(--ink-3); font: var(--fs-1)/var(--lh-ui) var(--font-mono); visibility: hidden; }
+.form-bar[data-edge] .form-num, span.form-bar .form-num { visibility: visible; }
+.form-letter { display: inline-flex; align-items: center; gap: 0; font: var(--fw-strong) var(--fs-4)/var(--lh-ui) var(--font-text); }
+.form-letter .ico { width: var(--sp-3); height: var(--sp-3); }
+.form-bar[data-start] { border-color: var(--accent); border-inline-start-width: var(--sp-1); background: var(--tint); }
+.form-bar[aria-current] { border: var(--ring-w) solid var(--accent); background: var(--accent); color: var(--accent-ink); }
+.form-bar[aria-current] .form-num { color: var(--accent-ink); visibility: visible; }
+.form-bar[aria-disabled="true"] { cursor: default; }
+.input .form-bar[data-mark="right"] { border: var(--ring-w) solid var(--ok-ink); background: var(--tint-ok); }
+.input .form-bar[data-mark="wrong"] { border: var(--ring-w) dashed var(--danger-ink); background: var(--tint-danger); }
+
+.form-rows, .form-lines { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 1000px) { .form-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.form-row { display: grid; gap: var(--sp-1); padding: var(--sp-2); border: 1px solid var(--rule); border-radius: var(--r); background: var(--card); }
+.form-row-head { display: flex; align-items: center; justify-content: space-between; min-height: var(--sp-7); color: var(--ink); font-weight: var(--fw-strong); }
+.form-row .sd-seg { justify-self: start; }
+.form-row .sd-seg button { min-width: var(--sp-7); height: var(--sp-7); padding: 0; font-size: var(--fs-3); }
+.form-moves { display: flex; gap: var(--sp-1); }
+.input .form-row .form-small { width: var(--sp-7); min-height: var(--sp-7); padding: 0; }
+
+.input .form-line { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); font: var(--fs-3)/var(--lh-ui) var(--font-text); }

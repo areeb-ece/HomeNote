@@ -82,3 +82,34 @@
 .input-taps:empty { display: none; }
 .input-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--sp-8), 1fr)); gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
 .input-chip { display: grid; justify-items: center; gap: var(--sp-1); padding: var(--sp-1); border-radius: var(--r-sm); color: var(--ink); font: var(--fs-1)/var(--lh-ui) var(--font-text); }
+
+/* drawn rhythms to choose between: one to a row, two when there is room */
+.input-choices[data-rhythm] { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .input-choices[data-rhythm] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.input-choices[data-rhythm] > .answer-key { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); min-width: 0; padding: var(--sp-2); }
+.input-choices[data-rhythm] > .answer-key > .input-hint { justify-self: start; }
+.input-choices[data-rhythm] .draw { min-width: 0; }
+
+/* two hands */
+.input-hands { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+.input-hands .input-pad { font-size: var(--fs-4); touch-action: none; }
+
+/* your taps along the sound, with nothing marked on it */
+.input-strip { position: relative; height: var(--sp-5); margin-inline: var(--sp-2); }
+.input-strip-dots { position: absolute; inset: 0; border-bottom: 1px solid var(--rule); }
+.input-strip .input-dot { position: absolute; left: var(--at); bottom: var(--sp-1); translate: -50% 0; }
+
+/* the bars afterwards: outside chords have a heavy edge and the word */
+.input-row { display: grid; gap: var(--sp-1); }
+.input-ticks { position: relative; height: var(--sp-5); }
+.input-tick { position: absolute; left: var(--at); bottom: 0; translate: -50% 0; display: grid; place-items: center; min-width: var(--ring-w); height: var(--sp-4); }
+.input-tick[data-mark="right"] { width: var(--ring-w); background: var(--ink); }
+.input .input-tick[data-mark="wrong"] > .ico { color: var(--danger-ink); }
+.input-bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+.input-bar { display: grid; justify-items: center; align-content: start; gap: var(--sp-1); min-height: var(--sp-8); padding: var(--sp-2) 0; border: 1px solid var(--field-line); border-radius: var(--r-sm); color: var(--ink); font: var(--fw-strong) var(--fs-4)/var(--lh-ui) var(--font-text); }
+.input .input-bar[data-mark="right"] { border: var(--ring-w) solid var(--ok-ink); background: var(--tint-ok); }
+.input .input-bar[data-mark="wrong"] { border: var(--ring-w) dashed var(--danger-ink); background: var(--tint-danger); }
+.input-outside { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-1); font: var(--fs-1)/var(--lh-ui) var(--font-text); }
+
+/* keys that aren't open yet */
+.input-keypad[data-waiting] .answer-key { border-style: dashed; color: var(--ink-3); cursor: default; }

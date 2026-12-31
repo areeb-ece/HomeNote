@@ -1,13 +1,14 @@
-// Taps from Space, Enter or a press on the pad, as audio times. The event's own time stamp is
+// Taps from Space, Enter (or the keys given) or a press on the pad, as audio times. The event's own time stamp is
 // used, so a busy page doesn't make anyone look late.
 
 const KEYS = new Set([" ", "Enter"]);
 
 /**
  * @param {{ target: Element, toAudioTime: (ms: number) => number|null, latencyMs?: number }} opts
- *   toAudioTime is createSound's; latencyMs comes from calibration.
+ *   toAudioTime is createSound's; latencyMs comes from calibration. keys: the keys that tap.
  */
-export function createTaps({ target, toAudioTime, latencyMs = 0 }) {
+export function createTaps({ target, toAudioTime, latencyMs = 0, keys: own = KEYS }) {
+  const wanted = new Set(own);
   // Keys go to whatever has focus, so they are caught on the way down from the document.
   const keys = target.ownerDocument ?? target, subs = new Set(), down = new Set();
   let times = [], running = false;
@@ -21,8 +22,9 @@ export function createTaps({ target, toAudioTime, latencyMs = 0 }) {
   }
   // Holding back the default stops Space scrolling and either key pressing a focused button.
   function keydown(event) {
-    if (!running || !KEYS.has(event.key) || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (!running || !wanted.has(event.key) || event.ctrlKey || event.metaKey || event.altKey) return;
     event.preventDefault();
+    event.stopPropagation?.(); // the player takes Space as "play again"
     down.add(event.key);
     if (!event.repeat) tap(event);
   }

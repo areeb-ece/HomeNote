@@ -24,7 +24,8 @@
    "noMic": "Tap one of the three candidates.",
    "explain": {
     "right": "{home} is home. The phrase settles there.",
-    "wrong": "{home} is home. Play the two endings and listen for which one feels finished."
+    "wrong": "{home} is home. Play the two endings and listen for which one feels finished.",
+    "named": "{home} is home. Hum it first, then name it by the way there from the nearest note you know."
    }
   },
   {
@@ -443,7 +444,15 @@
      "V/ii"
     ]
    },
-   "targetMs": 0
+   "targetMs": 0,
+   "explain": {
+    "right": "You caught the outside note.",
+    "none": "Every chord stayed in the key.",
+    "missed": "You missed {label}, which brings in {note}.",
+    "extra": "You caught the outside note. Your other taps were on chords from the key.",
+    "both": "You missed {label}, which brings in {note}. Some of your taps were on chords from the key.",
+    "shown": "{label} brings in {note}, from outside the key."
+   }
   },
   {
    "id": "outside-name",
@@ -466,7 +475,11 @@
     "keys": "random"
    },
    "targetMs": 10000,
-   "notes": "Cue the key first: I IV V I in the drill key (i iv V i in minor), one chord per beat, then 400 ms of silence."
+   "notes": "Cue the key first: I IV V I in the drill key (i iv V i in minor), one chord per beat, then 400 ms of silence.",
+   "explain": {
+    "right": "{degree}, from {chord}: a half step {way} {plain}.",
+    "wrong": "It was {degree}, from {chord}: a half step {way} {plain}."
+   }
   },
   {
    "id": "key-change",
@@ -474,7 +487,7 @@
    "family": "ear",
    "intro": "Sometimes a song moves its home note partway through. Hum home at the start and keep hold of it. At the end, hum the note that feels like rest now. If they match, home stayed.",
    "input": "choice or mic",
-   "stimulus": "A 4-to-8-bar progression that may change key.",
+   "stimulus": "Nine chords: four that settle a key, then five that stay or make a new home.",
    "ask": "Did home move? If so, where is it now?",
    "answer": "stayed, or the distance from the old home as a degree.",
    "grading": "Exact.",
@@ -489,7 +502,14 @@
     ]
    },
    "targetMs": 12000,
-   "noMic": "Pick the new home from four candidates."
+   "noMic": "Pick the new home from four candidates.",
+   "explain": {
+    "stay": "Home stayed.",
+    "moved": "Home moved to {target}: {root} {mode}.",
+    "wrongStay": "Home stayed. Next time, hum the first chord's home note and check it at the end.",
+    "wrong": "Home moved to {target}: {root} {mode}.",
+    "shown": "Home stayed. The last chord rests on the note the first one did."
+   }
   },
   {
    "id": "line-follow",
@@ -571,7 +591,12 @@
     "bars": 2,
     "gapSec": 8
    },
-   "targetMs": 0
+   "targetMs": 0,
+   "explain": {
+    "right": "",
+    "wrong": "Sing the phrase to yourself while you wait, and notice the number it starts on and the one it ends on.",
+    "shown": "Hum the phrase through the silence, then look at its numbers."
+   }
   },
   {
    "id": "form-map",
@@ -589,7 +614,14 @@
     "bars": 32,
     "replays": 1
    },
-   "targetMs": 0
+   "targetMs": 0,
+   "explain": {
+    "right": "Every section starts where you marked it, and the letters match.",
+    "boundary": "You found {n} of {of} section starts, with {extra} extra.",
+    "letters": "The starts are right. A letter comes back only when its section does.",
+    "wrong": "You found {n} of {of} section starts, with {extra} extra. Hear the sections side by side.",
+    "shown": "A new section shows in the drums, the chords and how high the tune sits. The same letter means the same music came back."
+   }
   },
   {
    "id": "dictation",
@@ -732,7 +764,12 @@
    "params": {
     "choices": 4
    },
-   "targetMs": 8000
+   "targetMs": 8000,
+   "explain": {
+    "right": "",
+    "wrong": "Hear both again, and find the first count where they differ.",
+    "shown": "Count along as it plays, and find each hit on the grid."
+   }
   },
   {
    "id": "poly-tap",
@@ -748,7 +785,14 @@
    "params": {
     "toleranceMs": 70
    },
-   "targetMs": 0
+   "targetMs": 0,
+   "explain": {
+    "right": "",
+    "first": "Your right hand held steady and your left slipped. Tap the left alone a few times, then add the right.",
+    "second": "Your left hand held steady and your right slipped. Tap the right alone a few times, then add the left.",
+    "both": "Slow it down. Say one hand's count out loud, tap that hand alone, then add the other.",
+    "shown": "Hear the two hands as one combined rhythm first. Where do they land together?"
+   }
   },
   {
    "id": "fret-find",
@@ -1082,7 +1126,11 @@
    "params": {
     "checklist": null
    },
-   "targetMs": 0
+   "targetMs": 0,
+   "explain": {
+    "right": "You covered every point.",
+    "some": "You covered {n} of {of}. Say the missing part out loud once, in your own words."
+   }
   }
  ]
 }

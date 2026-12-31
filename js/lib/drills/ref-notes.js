@@ -7,6 +7,9 @@ export const HOLD = 1.5;
 /** The names the course uses for the twelve notes in this track. */
 export const TWELVE = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "G#", "A", "Bb", "B"];
 export const named = (pc) => TWELVE[pc];
+const OTHER = { "C#": "Db", Eb: "D#", "F#": "Gb", "G#": "Ab", Bb: "A#" };
+/** All twelve as choices, with both names where there are two. */
+export const noteChoices = () => TWELVE.map((n) => ({ id: n, label: OTHER[n] ? `${n} or ${OTHER[n]}` : n }));
 
 /** A place for this note more than an octave from the last one. Null when there is none, unless the note was asked for by name. */
 export function farAway(name, p, rng) {

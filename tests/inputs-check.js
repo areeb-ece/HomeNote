@@ -23,6 +23,8 @@ async function harness(base) {
   const load = (f) => import(base + "js/" + f);
   const [{ inputFor }, drills, contract, render, { detectPitch }, note] = await Promise.all(
     ["views/inputs/index.js", "lib/drills/index.js", "lib/drills/contract.js", "lib/synth/render.js", "lib/listen/pitch.js", "lib/note.js"].map(load));
+  // drills that drills/index.js may not list yet
+  for (const id of ["rhythm-id", "poly-tap", "phrase-memory"]) if (!drills.DRILLS.has(id)) drills.DRILLS.set(id, await load(`lib/drills/${id}.js`));
   const link = document.getElementById("view");
   const SR = 48000, HOP = 1104, SIZE = 4096;
   const T = (window.T = { clock: 0, listeners: new Set(), commits: [], played: [], keysSeen: 0 });
@@ -135,6 +137,13 @@ const SHAPE_PUB = { drillId: "voice-lead", input: { kind: "shape", maxFret: 15, 
 const marked = (chords) => ({ notes: chords.map((given, i) => ({ wanted: CHORDS[i], given, right: given === CHORDS[i] })) });
 const WIDE_NUMERALS = ["I", "ii", "V7", "vi", "I@5", "bVII", "V/vi", "V/V"];
 const SEQ = { pattern: ["1", "3", "5", "3", "1"], bpm: 72 };
+const POLY = { patterns: ["r30a"] }, POLY_LONG = { patterns: ["r30c"] };
+// a catch-the-outside-note question and its result, by hand: eight chords of two seconds after a cue
+const LISTEN_PUB = { drillId: "outside-detect", input: { kind: "listenTap", from: 3, seconds: 19 }, show: {} };
+const HEARD = {
+  bars: 8, each: 2, chords: ["I", "vi", "V/V", "V", "I", "V/vi", "vi", "I"], wrong: [9.6],
+  regions: [{ from: 7, to: 9, labels: ["V/V"], tapped: true }, { from: 13, to: 15, labels: ["V/vi"], tapped: false }],
+};
 try {
   const { page, context, clean } = await open({ width: 360, height: 800 }, "dark", { hasTouch: true });
   const run = (fn, arg) => page.evaluate(fn, arg);
@@ -545,6 +554,149 @@ try {
     await clean("tap");
   }
 
+  // drawn rhythms to choose between: by number and by touch, with the counts read out
+  {
+    const q = await mount("rhythm-id", {}, 5);
+    assert.equal(await page.locator(".input .draw-rhythm").count(), 4);
+    for (const [i, key] of (await page.locator(".input .answer-key").all()).entries()) assert.match(await key.locator("svg").getAttribute("aria-label"), new RegExp(`^Choice ${i + 1}: hits on (bar 1: )?\\d`));
+    const tops = await page.$$eval(".input .answer-key", (all) => all.map((b) => Math.round(b.getBoundingClientRect().top)));
+    assert.equal(new Set(tops).size, 4, "one to a row on a phone");
+    await press(q.wanted, "1");
+    await right("rhythm-id keys");
+    await run(() => T.reveal());
+    assert.equal(await page.locator('.input [data-mark="right"]').count(), 1);
+    await clean("rhythm-id");
+    await mount("rhythm-id", {}, 5);
+    await page.locator(".input .answer-key").nth(Number(q.wanted) % 4).tap();
+    await once("rhythm-id touch");
+    await run(() => T.reveal());
+    assert.equal(await page.locator('.input [data-mark="wrong"]').count(), 1);
+    await clean("rhythm-id wrong");
+  }
+
+  // numbers that have to wait: nothing can be entered until the silence is over
+  {
+    const q = await mount("phrase-memory", {}, 4);
+    const line = () => page.locator(".input [role=status]").textContent();
+    const filled = () => page.locator(".input-slot[data-filled]").count();
+    const keypad = page.locator(".input-keypad .answer-key");
+    await press(q.wanted[0]);
+    assert.equal(await filled(), 0, "not before the sound starts");
+    await run(() => T.input.start({ startTime: 10, seconds: T.q.sound.seconds }));
+    assert.equal(await line(), "Hold it in your head");
+    assert.equal(await page.locator(".input .time-bar").isVisible(), false, "no bar while it plays");
+    await run(() => { T.clock = 10 + T.q.input.waitSec - 4; });
+    await page.waitForFunction(() => document.querySelector(".input .time-bar").style.getPropertyValue("--time") === "50%");
+    assert.equal(await page.locator(".input .time-bar").isVisible(), true);
+    await press(q.wanted[0], "Enter");
+    await keypad.first().tap({ force: true });
+    await tapButton("Check").catch(() => {});
+    assert.equal(await filled(), 0);
+    assert.equal(await keypad.first().getAttribute("aria-disabled"), "true");
+    await run(() => { T.clock = 10 + T.q.input.waitSec + 0.1; });
+    await page.waitForFunction(() => document.querySelector(".input [role=status]").textContent === "Your turn");
+    assert.equal(await page.locator(".input .time-bar").isVisible(), false);
+    for (const d of q.wanted) for (const k of d) await press(k);
+    await press("Enter");
+    await right("phrase-memory");
+    await run(() => T.reveal());
+    assert.equal(await page.locator('.input-slot[data-mark="right"]').count(), q.wanted.length);
+    await clean("phrase-memory");
+  }
+
+  // tap when you hear it: every tap is a dot, and it commits by itself
+  {
+    const mountListen = () => run((p) => T.mountPub(p), LISTEN_PUB);
+    const at = (t) => run((t) => { T.clock = t; }, t);
+    await mountListen();
+    const first = await run(() => T.input.el.outerHTML);
+    await mountListen();
+    assert.equal(await run(() => T.input.el.outerHTML), first);
+    await run(() => T.input.start({ startTime: 10, seconds: 19 }));
+    await at(11);
+    await press("Space"); // during the cue
+    assert.equal(await page.locator(".input-dot").count(), 0);
+    const had = await seen();
+    await at(18);
+    await press("Space");
+    await at(19.6);
+    await press("Enter");
+    await at(22);
+    await page.locator(".input-pad").dispatchEvent("pointerdown");
+    assert.equal(await page.locator(".input-dot").count(), 3);
+    assert.match(await page.locator(".input-strip .sr-only").textContent(), /^3 taps$/);
+    assert.equal(await seen(), had, "Space and Enter don't reach the player");
+    assert.equal(await page.locator(".input-pad").getAttribute("data-flash"), "");
+    assert.equal(await page.locator(".input .numeral, .input-bar").count(), 0, "nothing about bars before the answer");
+    await at(10 + 19.3);
+    await page.waitForFunction(() => T.commits.length === 1);
+    await once("listenTap");
+    assert.deepEqual((await commits())[0].map((t) => +t.toFixed(3)), [8, 9.6, 12]);
+    await run((r) => T.input.reveal({ wanted: null, given: T.commits[0], result: r }), HEARD);
+    assert.equal(await page.locator(".input-bar").count(), 8);
+    assert.equal(await page.locator(".input-bar[data-outside]").count(), 2);
+    assert.equal(await page.locator('.input-bar[data-mark="right"]').count(), 1);
+    assert.equal(await page.locator('.input-tick[data-mark="right"]').count(), 2);
+    assert.equal(await page.locator('.input-tick[data-mark="wrong"] .ico').count(), 1);
+    assert.match(await page.locator(".input-bar[data-outside]").first().textContent(), /Bar 3: .*five of five.*outside, heard/);
+    await clean("listenTap");
+    // no taps is an answer too
+    await mountListen();
+    await run(() => T.input.start({ startTime: 0, seconds: 19 }));
+    await at(20);
+    await page.waitForFunction(() => T.commits.length === 1);
+    assert.deepEqual(await commits(), [[]]);
+    await clean("listenTap silent");
+  }
+
+  // two hands: a key or a pad each, and both at once
+  {
+    const q = await mount("poly-tap", POLY, 1, { latencyMs: 50 });
+    const { from, seconds } = q.input;
+    const at = (t) => run((t) => { T.clock = t; }, t);
+    await run(() => T.input.start({ startTime: 10, seconds: T.q.sound.seconds }));
+    await at(10.2);
+    await press("f", "j"); // during the model
+    const had = await seen();
+    await press("Space");
+    assert.equal(await seen(), had, "Space doesn't start the sound again");
+    const times = q.wanted.flatMap((list, hand) => list.map((w) => [w, hand])).sort((a, b) => a[0] - b[0]);
+    const count = [0, 0];
+    for (const [w, hand] of times) {
+      await at(10 + w + 0.05);
+      if (count[hand]++ % 2) await page.locator(".input-hands .input-pad").nth(hand).dispatchEvent("pointerdown");
+      else await press(hand ? "j" : "Shift+F");
+    }
+    await page.waitForFunction(() => document.querySelector(".input [role=status]").textContent === "Your turn");
+    assert.ok(await page.locator(".input [data-current]").count(), "the grid follows");
+    assert.ok(seconds > from);
+    await at(10 + seconds + 0.3);
+    await page.waitForFunction(() => T.commits.length === 1);
+    await right("poly-tap");
+    (await commits())[0].forEach((list, hand) => list.forEach((t, i) => assert.ok(Math.abs(t - q.wanted[hand][i]) < 1e-6)));
+    await run(() => T.reveal());
+    assert.equal(await page.locator(".input-chip").count(), q.wanted[0].length + q.wanted[1].length);
+    await clean("twoTaps");
+    // multi-touch: a finger on each pad at the same moment
+    await mount("poly-tap", POLY, 1);
+    await run(() => T.input.start({ startTime: 0, seconds: T.q.sound.seconds }));
+    await run(() => { T.clock = T.q.input.from; });
+    const cdp = await context.newCDPSession(page);
+    const points = await page.$$eval(".input-hands .input-pad", (all) => all.map((b, id) => { b.scrollIntoView({ block: "center" }); return id; }).map((id) => { const r = all[id].getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, id }; }));
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: points });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await run(() => { T.clock = T.q.sound.seconds + 1; });
+    await page.waitForFunction(() => T.commits.length === 1);
+    assert.deepEqual((await commits())[0].map((l) => l.length), [1, 1]);
+    // a long pattern gets a line for each hand
+    await mount("poly-tap", POLY_LONG, 1);
+    await run(() => T.reveal([T.q.wanted[0].slice(2).concat(0.5), T.q.wanted[1]]));
+    assert.equal(await page.locator(".input-chip").count(), 0);
+    assert.match(await page.locator(".input-taps [data-hand='0']").textContent(), /^\d+ of \d+ on time, 2 missed, 1 extra$/);
+    assert.match(await page.locator(".input-taps [data-hand='1']").textContent(), /^28 of 28 on time$/);
+    await clean("twoTaps long");
+  }
+
   // singing
   {
     let q = await mount("sing-degree", {}, 6, { mic: true });
@@ -605,7 +757,8 @@ try {
   {
     const cases = [["home-note", {}], ["ends-home", {}], ["degree-id", {}], ["degree-seq", {}], ["sing-degree", { degrees: ["3"] }], ["echo", { keys: ["C"] }],
       ["rhythm-tap", RHYTHM], ["fret-find", { item: "fret:5:D" }], ["fret-find", { instrument: "keyboard" }], ["sing-pattern", SEQ], ["staff-read", { accidentals: true }], ["spell-scale", { item: "scale:major:C" }],
-      ["interval-key", {}], ["ref-name", {}], ["chord-quality", {}], ["inversion-id", {}], ["progression-id", {}]];
+      ["interval-key", {}], ["ref-name", {}], ["chord-quality", {}], ["inversion-id", {}], ["progression-id", {}],
+      ["rhythm-id", { patterns: ["r29a"] }], ["poly-tap", POLY], ["phrase-memory", {}]];
     for (const [id, params] of cases) {
       for (const withMic of [false, true]) {
         const found = await run(({ id, params, withMic }) => {
@@ -628,7 +781,7 @@ try {
 
   // destroy() takes every listener with it
   {
-    for (const [id, params] of [["ends-home", {}], ["degree-seq", {}], ["spell-scale", {}], ["echo", {}], ["rhythm-tap", RHYTHM], ["sing-degree", {}], ["sing-pattern", SEQ], ["fret-find", {}], ["progression-id", {}]]) {
+    for (const [id, params] of [["ends-home", {}], ["degree-seq", {}], ["spell-scale", {}], ["echo", {}], ["rhythm-tap", RHYTHM], ["sing-degree", {}], ["sing-pattern", SEQ], ["fret-find", {}], ["progression-id", {}], ["rhythm-id", {}], ["poly-tap", POLY], ["phrase-memory", {}]]) {
       await mount(id, params, 1, { mic: true });
       await run(() => { T.input.start(T.q.sound ? { startTime: 0, seconds: 1 } : null); T.input.destroy(); T.clock = 100; });
       assert.equal(await run(() => T.listeners.size), 0, `${id}: mic`);
@@ -638,6 +791,10 @@ try {
       await page.waitForTimeout(80);
       assert.deepEqual(await commits(), [], id);
     }
+    await run((p) => { T.mountPub(p); T.input.start({ startTime: 0, seconds: 19 }); T.input.destroy(); T.clock = 100; }, LISTEN_PUB);
+    const had = await seen();
+    await press("Space", "Enter", "f");
+    assert.equal((await seen()) - had, 3, "listenTap: keys");
     await clean("destroyed");
   }
   await context.close();
@@ -656,11 +813,17 @@ try {
     singAlong: ["sing-pattern", SEQ, 2, {}, () => ({ notes: [null, null, null, null, null] })],
     columns: ["ref-name", {}, 4, {}, (q) => q.input.options.find((o) => o.id !== q.wanted).id],
     numerals: ["progression-id", {}, 3, {}, (q) => q.wanted.map((w, i) => (i === 1 ? q.input.options.find((o) => o !== w) : w))],
+    rhythms: ["rhythm-id", { patterns: ["r02a", "r02b", "r02c"] }, 4, {}, (q) => q.input.options.find((o) => o.id !== q.wanted).id],
+    "rhythms-long": ["rhythm-id", { patterns: ["r16a"] }, 2, {}, (q) => q.wanted],
+    memory: ["phrase-memory", {}, 4, {}, (q) => q.wanted.map((d, i) => (i === 1 ? "7" : d))],
+    twoTaps: ["poly-tap", POLY, 1, {}, (q) => [q.wanted[0].map((t, i) => t + (i === 1 ? 0.05 : 0)), q.wanted[1].slice(1)]],
+    "twoTaps-long": ["poly-tap", POLY_LONG, 1, {}, (q) => [q.wanted[0].slice(2), q.wanted[1]]],
   };
   // Inputs whose drills come later: a public part by hand, and what is pressed before the shot.
   const PUBS = {
     chordNames: [NAMES_PUB, ["a", "Shift+B", "m", "c", "#", "m", "d", "e", "f", "#", "m", "g", "#", "o"], [...CHORDS.slice(0, 3), "D", "Eb", "F#m", "G#°"], null],
     shape: [SHAPE_PUB, [], { frets: [5, 6, 3] }, { right: false, frets: [5, 5, 3] }],
+    listenTap: [LISTEN_PUB, [], [8, 9.6, 12], HEARD],
   };
   for (const [size, viewport] of [["360", { width: 360, height: 800 }], ["1440", { width: 1440, height: 900 }]]) {
     for (const [theme, name] of [["dark", "night"], ["light", "paper"]]) {

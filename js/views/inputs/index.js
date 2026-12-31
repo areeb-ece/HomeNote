@@ -7,16 +7,20 @@ import { fretboardInput } from "./fretboard.js";
 import { pianoInput } from "./piano.js";
 import { play } from "./play.js";
 import { tap } from "./tap.js";
+import { listenTap } from "./listen-tap.js";
+import { twoTaps } from "./two-taps.js";
 import { sing } from "./sing.js";
 import { singAlong } from "./sing-along.js";
 import { numerals } from "./numerals.js";
 import { chordNames } from "./chord-names.js";
 import { shape } from "./shape.js";
 import { chart } from "./chart.js";
+import { sections } from "./sections.js";
+import { explain } from "./explain.js";
 
 export { selfMark, micLevel } from "./shared.js";
 
-const KINDS = { choices, degrees, notes, fretboard: fretboardInput, piano: pianoInput, play, tap, sing, singAlong, numerals, chordNames, shape, chart };
+const KINDS = { choices, degrees, notes, fretboard: fretboardInput, piano: pianoInput, play, tap, listenTap, twoTaps, sing, singAlong, numerals, chordNames, shape, chart, sections, explain };
 
 /**
  * @param {{ drillId: string, input: { kind: string }, show: object }} pub publicPart(question)

@@ -1,4 +1,4 @@
-// Every drill the app can run so far.
+// Every drill the app can run.
 import * as degreeId from "./degree-id.js";
 import * as degreeSeq from "./degree-seq.js";
 import * as homeNote from "./home-note.js";
@@ -33,12 +33,21 @@ import * as romanLabel from "./roman-label.js";
 import * as chordJob from "./chord-job.js";
 import * as tellingNote from "./telling-note.js";
 import * as voiceLead from "./voice-lead.js";
+import * as outsideDetect from "./outside-detect.js";
+import * as outsideName from "./outside-name.js";
+import * as keyChange from "./key-change.js";
+import * as phraseMemory from "./phrase-memory.js";
+import * as formMap from "./form-map.js";
+import * as rhythmId from "./rhythm-id.js";
+import * as polyTap from "./poly-tap.js";
+import * as explain from "./explain.js";
 import { createRng } from "../rng.js";
 import { paramsOf } from "./contract.js";
 
 const LIST = [homeNote, endsHome, degreeId, degreeSeq, singDegree, singPattern, echo, refCold, rhythmTap, fretFind, staffRead, spellScale, keySignature,
   stepLeap, intervalKey, intervalFree, chordQuality, inversionId, bassMove, progressionId, cadenceId, modeId, lineFollow, dictation, refDetect, refName,
-  intervalName, intervalBuild, spellChord, chordsOfKey, romanLabel, chordJob, tellingNote, voiceLead];
+  intervalName, intervalBuild, spellChord, chordsOfKey, romanLabel, chordJob, tellingNote, voiceLead,
+  outsideDetect, outsideName, keyChange, phraseMemory, formMap, rhythmId, polyTap, explain];
 export const DRILLS = new Map(LIST.map((d) => [d.id, d]));
 export const drillOf = (id) => {
   const d = DRILLS.get(id);
