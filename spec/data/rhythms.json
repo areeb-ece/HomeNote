@@ -1,0 +1,601 @@
+{
+ "note": "One character per step. X accented hit, x hit, g ghost (soft) hit, - the last hit keeps sounding, . silence. Weeks 9, 20, 21, 31 and 32 reuse earlier patterns.",
+ "patterns": [
+  {
+   "id": "r01a",
+   "week": 1,
+   "focus": "quarters and eighths",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 2,
+   "bars": 1,
+   "steps": "x-x-x-x-"
+  },
+  {
+   "id": "r01b",
+   "week": 1,
+   "focus": "quarters and eighths",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 2,
+   "bars": 1,
+   "steps": "x-x-xxx-"
+  },
+  {
+   "id": "r01c",
+   "week": 1,
+   "focus": "quarters and eighths",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 2,
+   "bars": 1,
+   "steps": "x-xxx-xx"
+  },
+  {
+   "id": "r02a",
+   "week": 2,
+   "focus": "sixteenths and rests",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 4,
+   "bars": 1,
+   "steps": "x---xxxxx---x-x-"
+  },
+  {
+   "id": "r02b",
+   "week": 2,
+   "focus": "sixteenths and rests",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 4,
+   "bars": 1,
+   "steps": "x-xxx---x.x.x---"
+  },
+  {
+   "id": "r02c",
+   "week": 2,
+   "focus": "sixteenths and rests",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 4,
+   "bars": 1,
+   "steps": "xx.xxx.xx---x---"
+  },
+  {
+   "id": "r03a",
+   "week": 3,
+   "focus": "ties",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 2,
+   "bars": 2,
+   "steps": "x-x-x-xx--x-x-x-"
+  },
+  {
+   "id": "r03b",
+   "week": 3,
+   "focus": "ties",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 2,
+   "bars": 2,
+   "steps": "x-xx--x-x---x---"
+  },
+  {
+   "id": "r04a",
+   "week": 4,
+   "focus": "dotted notes",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 4,
+   "bars": 1,
+   "steps": "x-----x-x---x---"
+  },
+  {
+   "id": "r04b",
+   "week": 4,
+   "focus": "dotted notes",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 4,
+   "bars": 1,
+   "steps": "x--xx---x--xx---"
+  },
+  {
+   "id": "r05a",
+   "week": 5,
+   "focus": "mixed lengths",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 4,
+   "bars": 1,
+   "steps": "x---x-xxx-----x-"
+  },
+  {
+   "id": "r05b",
+   "week": 5,
+   "focus": "mixed lengths",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 4,
+   "bars": 1,
+   "steps": "x-xxx---x--xx-x-"
+  },
+  {
+   "id": "r06a",
+   "week": 6,
+   "focus": "triplets",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 3,
+   "bars": 1,
+   "steps": "xxxx--xxxx--"
+  },
+  {
+   "id": "r06b",
+   "week": 6,
+   "focus": "triplets",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 3,
+   "bars": 1,
+   "steps": "x--xxxx--xxx"
+  },
+  {
+   "id": "r07a",
+   "week": 7,
+   "focus": "triplets against eighths",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 6,
+   "bars": 1,
+   "steps": "x--x--x-x-x-x--x--x-x-x-"
+  },
+  {
+   "id": "r07b",
+   "week": 7,
+   "focus": "triplets against eighths",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 6,
+   "bars": 1,
+   "steps": "x-----x-x-x-x--x--x-----"
+  },
+  {
+   "id": "r08a",
+   "week": 8,
+   "focus": "6/8 time",
+   "meter": "6/8",
+   "beatsPerBar": 6,
+   "stepsPerBeat": 1,
+   "bars": 1,
+   "steps": "x-xx-x"
+  },
+  {
+   "id": "r08b",
+   "week": 8,
+   "focus": "6/8 time",
+   "meter": "6/8",
+   "beatsPerBar": 6,
+   "stepsPerBeat": 1,
+   "bars": 1,
+   "steps": "xxxx--"
+  },
+  {
+   "id": "r08c",
+   "week": 8,
+   "focus": "6/8 time",
+   "meter": "6/8",
+   "beatsPerBar": 6,
+   "stepsPerBeat": 1,
+   "bars": 1,
+   "steps": "x--xxx"
+  },
+  {
+   "id": "r10a",
+   "week": 10,
+   "focus": "offbeat eighths",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 2,
+   "bars": 1,
+   "steps": ".x.x.x.x"
+  },
+  {
+   "id": "r10b",
+   "week": 10,
+   "focus": "offbeat eighths",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 2,
+   "bars": 1,
+   "steps": "x-.x.xx-"
+  },
+  {
+   "id": "r11a",
+   "week": 11,
+   "focus": "syncopated strumming",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 2,
+   "bars": 1,
+   "steps": "x-xx.xxx"
+  },
+  {
+   "id": "r11b",
+   "week": 11,
+   "focus": "syncopated strumming",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 2,
+   "bars": 1,
+   "steps": "x--x--x-"
+  },
+  {
+   "id": "r12a",
+   "week": 12,
+   "focus": "sixteenth syncopation",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 4,
+   "bars": 1,
+   "steps": "x--x--x---x-x---"
+  },
+  {
+   "id": "r12b",
+   "week": 12,
+   "focus": "sixteenth syncopation",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 4,
+   "bars": 1,
+   "steps": "x.xx.xx.x..x..x."
+  },
+  {
+   "id": "r13a",
+   "week": 13,
+   "focus": "palm-muted sixteenths",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 4,
+   "bars": 1,
+   "steps": "xxxxx-x-xxxxx-x-"
+  },
+  {
+   "id": "r13b",
+   "week": 13,
+   "focus": "palm-muted sixteenths",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 4,
+   "bars": 1,
+   "steps": "XxxxXxxxXxxxX---"
+  },
+  {
+   "id": "r14a",
+   "week": 14,
+   "focus": "gallops",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 4,
+   "bars": 1,
+   "steps": "x-xxx-xxx-xxx-xx"
+  },
+  {
+   "id": "r14b",
+   "week": 14,
+   "focus": "gallops",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 4,
+   "bars": 1,
+   "steps": "xxx-xxx-xxx-xxx-"
+  },
+  {
+   "id": "r15a",
+   "week": 15,
+   "focus": "shuffle",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 3,
+   "bars": 1,
+   "steps": "x-xx-xx-xx-x"
+  },
+  {
+   "id": "r15b",
+   "week": 15,
+   "focus": "shuffle",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 3,
+   "bars": 1,
+   "steps": "x--x-xx--x-x"
+  },
+  {
+   "id": "r16a",
+   "week": 16,
+   "focus": "shuffle and straight",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 6,
+   "bars": 2,
+   "steps": "x--x--x--x--x--x--x--x--x---x-x---x-x---x-x---x-"
+  },
+  {
+   "id": "r17a",
+   "week": 17,
+   "focus": "anticipation",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 2,
+   "bars": 2,
+   "steps": "x---x--x----x---"
+  },
+  {
+   "id": "r17b",
+   "week": 17,
+   "focus": "anticipation",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 2,
+   "bars": 2,
+   "steps": "x-x-x-xx--x-x-x-"
+  },
+  {
+   "id": "r18a",
+   "week": 18,
+   "focus": "half-time feel",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 2,
+   "bars": 1,
+   "steps": "x...X..."
+  },
+  {
+   "id": "r18b",
+   "week": 18,
+   "focus": "half-time feel",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 2,
+   "bars": 1,
+   "steps": "x..xX.x."
+  },
+  {
+   "id": "r19a",
+   "week": 19,
+   "focus": "accents across the bar line",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 4,
+   "bars": 2,
+   "steps": "XxxXxxXxxXxxXxxXxxXxxXxxXxxXxxXx"
+  },
+  {
+   "id": "r19b",
+   "week": 19,
+   "focus": "accents across the bar line",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 2,
+   "bars": 2,
+   "steps": "X--X--X--X--X-X-"
+  },
+  {
+   "id": "r22a",
+   "week": 22,
+   "focus": "ghost notes and sixteenth grooves",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 4,
+   "bars": 1,
+   "steps": "X.gxX..gX.gxX.g."
+  },
+  {
+   "id": "r22b",
+   "week": 22,
+   "focus": "ghost notes and sixteenth grooves",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 4,
+   "bars": 1,
+   "steps": "x-.xX-g.x.x-X-gg"
+  },
+  {
+   "id": "r23a",
+   "week": 23,
+   "focus": "two-bar grooves",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 2,
+   "bars": 2,
+   "steps": "x-xx.xx-x-.x.xx-"
+  },
+  {
+   "id": "r23b",
+   "week": 23,
+   "focus": "two-bar grooves",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 2,
+   "bars": 2,
+   "steps": "x--x--x-.xx-x---"
+  },
+  {
+   "id": "r24a",
+   "week": 24,
+   "focus": "3/4 grooves",
+   "meter": "3/4",
+   "beatsPerBar": 3,
+   "stepsPerBeat": 2,
+   "bars": 1,
+   "steps": "x-x-x-"
+  },
+  {
+   "id": "r24b",
+   "week": 24,
+   "focus": "3/4 grooves",
+   "meter": "3/4",
+   "beatsPerBar": 3,
+   "stepsPerBeat": 2,
+   "bars": 1,
+   "steps": "x--xx-"
+  },
+  {
+   "id": "r24c",
+   "week": 24,
+   "focus": "3/4 grooves",
+   "meter": "3/4",
+   "beatsPerBar": 3,
+   "stepsPerBeat": 2,
+   "bars": 1,
+   "steps": "x-xxxx"
+  },
+  {
+   "id": "r25a",
+   "week": 25,
+   "focus": "12/8 feel",
+   "meter": "12/8",
+   "beatsPerBar": 12,
+   "stepsPerBeat": 1,
+   "bars": 1,
+   "steps": "x-xx-xx-xx-x"
+  },
+  {
+   "id": "r25b",
+   "week": 25,
+   "focus": "12/8 feel",
+   "meter": "12/8",
+   "beatsPerBar": 12,
+   "stepsPerBeat": 1,
+   "bars": 1,
+   "steps": "x--x-xxxxx--"
+  },
+  {
+   "id": "r26a",
+   "week": 26,
+   "focus": "tempo changes",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 2,
+   "bars": 4,
+   "steps": "x-x-xxx-x-x-xxx-x-x-xxx-x-x-xxx-",
+   "tempoMap": [
+    90,
+    90,
+    112,
+    112
+   ]
+  },
+  {
+   "id": "r27a",
+   "week": 27,
+   "focus": "accents over steady chugs",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 4,
+   "bars": 1,
+   "steps": "XxxXxxXxXxxXxxXx"
+  },
+  {
+   "id": "r27b",
+   "week": 27,
+   "focus": "accents over steady chugs",
+   "meter": "4/4",
+   "beatsPerBar": 4,
+   "stepsPerBeat": 4,
+   "bars": 1,
+   "steps": "XxxxxXxxxxXxxxxX"
+  },
+  {
+   "id": "r28a",
+   "week": 28,
+   "focus": "5/4",
+   "meter": "5/4",
+   "beatsPerBar": 5,
+   "stepsPerBeat": 2,
+   "bars": 1,
+   "steps": "X-x-x-X-x-",
+   "grouping": [
+    3,
+    2
+   ]
+  },
+  {
+   "id": "r28b",
+   "week": 28,
+   "focus": "5/4",
+   "meter": "5/4",
+   "beatsPerBar": 5,
+   "stepsPerBeat": 2,
+   "bars": 1,
+   "steps": "X-xxx-X-xx",
+   "grouping": [
+    3,
+    2
+   ]
+  },
+  {
+   "id": "r29a",
+   "week": 29,
+   "focus": "7/8",
+   "meter": "7/8",
+   "beatsPerBar": 7,
+   "stepsPerBeat": 1,
+   "bars": 1,
+   "steps": "XxXxXxx",
+   "grouping": [
+    2,
+    2,
+    3
+   ]
+  },
+  {
+   "id": "r29b",
+   "week": 29,
+   "focus": "7/8",
+   "meter": "7/8",
+   "beatsPerBar": 7,
+   "stepsPerBeat": 1,
+   "bars": 1,
+   "steps": "XxxXxXx",
+   "grouping": [
+    3,
+    2,
+    2
+   ]
+  }
+ ],
+ "polyrhythms": [
+  {
+   "id": "r30a",
+   "week": 30,
+   "focus": "3 against 2",
+   "grid": 6,
+   "layers": [
+    "x-x-x-",
+    "x--x--"
+   ]
+  },
+  {
+   "id": "r30b",
+   "week": 30,
+   "focus": "4 against 3",
+   "grid": 12,
+   "layers": [
+    "x--x--x--x--",
+    "x---x---x---"
+   ]
+  },
+  {
+   "id": "r30c",
+   "week": 30,
+   "focus": "7/8 riff over a 4/4 beat",
+   "grid": 56,
+   "layers": [
+    "X.x.x.xX.x.x.xX.x.x.xX.x.x.xX.x.x.xX.x.x.xX.x.x.xX.x.x.x",
+    "x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x."
+   ]
+  }
+ ]
+}
