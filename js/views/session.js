@@ -26,7 +26,9 @@ export default {
     const pause = tool("Pause", "pause", () => hold()), skip = tool("Skip this part", "skip", () => finish("skipped")), quit = tool("Quit and come back later", "close", () => leave());
     const lid = h("div", { class: "stack", hidden: true });
     el.append(h("header", { class: "player-bar" }, name, h("div", { class: "actions" }, pause, skip, quit)), bar, body, lid);
-    const context = { ...ctx, mic: () => mic };
+    const holding = new Set();
+    // onHold(fn): fn(true) when the person pauses, before the sound stops, and fn(false) when they go on.
+    const context = { ...ctx, mic: () => mic, onHold: (fn) => { holding.add(fn); return () => holding.delete(fn); } };
 
     const save = () => store.patch("saved", { current: { ...plan, blocks: plan.blocks.map((b) => ({ ...b })) } });
     const elapsed = () => spent + (paused || !since ? 0 : (performance.now() - since) / 1000);
@@ -35,12 +37,12 @@ export default {
 
     function hold(on = !paused) {
       if (on === paused) return;
-      if (on) { spent = elapsed(); ctx.sound.stopAll(); }
+      if (on) { spent = elapsed(); for (const fn of [...holding]) fn(true); ctx.sound.stopAll(); }
       paused = on;
       since = performance.now();
       body.hidden = on;
       lid.hidden = !on;
-      if (on) { const go = h("button", { type: "button", class: "sd-btn sd-primary", text: "Go on", on: { click: () => hold(false) } }); clear(lid).append(h("p", { class: "lead", text: "Paused." }), h("div", { class: "actions" }, go)); go.focus(); } else body.focus({ preventScroll: true });
+      if (on) { const go = h("button", { type: "button", class: "sd-btn sd-primary", text: "Go on", on: { click: () => hold(false) } }); clear(lid).append(h("p", { class: "lead", text: "Paused." }), h("div", { class: "actions" }, go)); go.focus(); } else { body.focus({ preventScroll: true }); for (const fn of [...holding]) fn(false); }
     }
     function mount(title, fill) {
       off?.(); off = null;

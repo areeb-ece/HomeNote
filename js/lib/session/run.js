@@ -31,6 +31,8 @@ export function createRun(question, { limitSec = null } = {}) {
     get result() { return result; },
     /** Only after the answer is in, or for a self-marked question once the person has sung. */
     reveal: () => ({ wanted: question.wanted, given, question, sounds: drill.hear?.(question, given) ?? { right: null, given: null } }),
+    /** What a self-marked question is compared with, once the person has had a go. */
+    open: () => drill.open?.(question) ?? null,
     hear: () => drill.hear?.(question, undefined)?.right ?? null,
   };
 }

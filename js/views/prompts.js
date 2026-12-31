@@ -30,6 +30,8 @@ const PROMPTS = {
   "roman-label": (s) => [line(`These chords are in ${s.key} ${s.mode}. What are their numerals?`), h("ol", { class: "chord-row" }, s.symbols.map((c) => h("li", null, say(c))))],
   "chord-job": (s) => [line(`In ${s.key} ${s.mode}, what is the job of the marked chord?`), h("ol", { class: "chord-row" }, s.chain.map((c, i) => h("li", { "aria-current": i === s.at ? "true" : null }, numeral(c))))],
   "telling-note": (s) => [line(`Which note makes ${s.scale} what it is?`)],
+  "home-note": (s, ask) => [line(s.nameIt ? "Find home, then name the note." : ask)],
+  explain: (s, ask) => (s.point ? [h("h3", { text: s.title }), line(s.task), h("p", { class: "sd-note" }, say(s.model)), h("div", { class: "sd-callout" }, h("span", { class: "sd-callout-title", text: "Can you tick this?" }), h("p", null, say(s.point)))] : [line(ask), h("p", { class: "lead" }, h("b", null, say(s.title)))]),
   "voice-lead": (s) => [line("The marks show one chord. Place the next one with the least movement."), big(say(s.from.symbol), " to ", say(s.to.symbol))],
 };
 export function prompt({ drillId, show }) {

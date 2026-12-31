@@ -5,13 +5,13 @@ import lessons from "../content/lessons.js";
 import rules from "../content/rules.js";
 import { dayOf, daysBetween } from "../date.js";
 import { createRng, hashSeed } from "../rng.js";
-import { weekOf, unitAt, weekDrills, weekRhythms, finishedUnits, READY_WEEKS } from "./course.js";
+import { weekOf, unitAt, weekDrills, weekRhythms, finishedUnits } from "./course.js";
 import { dueCards } from "./review.js";
 import { retestDue, weakest } from "./tests.js";
 import { refPlan } from "./reference.js";
 
 const S = course.session, NAME = Object.fromEntries(S.blocks.map((b) => [b.id, b.name]));
-const LAST_DAY = 7;
+const LAST_DAY = 7, LAST_WEEK = course.weeksTotal;
 const sum = (list) => list.reduce((a, b) => a + b.minutes, 0);
 
 const dayInfo = (week, day) => {
@@ -26,15 +26,15 @@ const splits = (minutes, info) => S.splitLessons.minutes.includes(String(minutes
 /** The day off passes by itself: once a full day has gone by, the next week is up. */
 export function settled(saved, today) {
   const { position } = saved, last = lastSessionDay(saved);
-  if (position.day !== LAST_DAY || (last && daysBetween(last, today) < 2)) return position;
+  if (position.day !== LAST_DAY || position.week === LAST_WEEK || (last && daysBetween(last, today) < 2)) return position;
   return nextWeek(position);
 }
-export const nextWeek = ({ week }) => ({ week: Math.min(32, week + 1), day: 1, part: 1 });
+export const nextWeek = ({ week }) => ({ week: Math.min(LAST_WEEK, week + 1), day: 1, part: 1 });
 
-/** What today is: "session", "project", "off", "review" after a week away, or "later" where the course isn't built yet. */
+/** What today is: "session", "project", "off", "review" after a week away, or "done" once the course is behind the person. */
 export function dayKind(saved, today) {
   const { week, day } = saved.position;
-  if (week > READY_WEEKS) return "later";
+  if (week === LAST_WEEK && day === LAST_DAY) return "done";
   const last = lastSessionDay(saved);
   if (last && daysBetween(last, today) >= rules.session.gapDaysForReview) return "review";
   const { kind } = dayInfo(week, day);
@@ -65,6 +65,8 @@ function mainFor(info, position, minutes, saved, today) {
   if (info.kind === "writtenTest" || info.kind === "earTest") return { type: "checkpoint", unit: u.unit, which: info.kind === "earTest" ? "ear" : "written" };
   if (info.kind === "repair") return { type: "repair", test: weakest(saved)[info.rank - 1] };
   if (info.kind === "retest") return { type: "checkpoint", unit: u.unit, which: "again", tests: weakest(saved), retest: retest };
+  if (info.kind === "unitRetest") return { type: "unitRetest", unit: info.unit };
+  if (info.kind === "transcribe") return { type: "transcribe", week };
   const kept = retest && retest !== u.unit ? retest : null;
   if (week === u.toWeek) return { type: "passTest", unit: u.unit, retest: kept };
   return { type: "selfTest", plan: selfTestPlan(info, saved), retest: kept };
@@ -83,7 +85,6 @@ function selfTestPlan(info, saved) {
  */
 export function buildSession(saved, now, minutes = saved.settings.minutes) {
   const today = dayOf(now), { position } = saved, { week, day, part } = position, kind = dayKind(saved, today);
-  if (kind === "later") return null;
   const base = { week, day, part, minutes, moves: false }, refMin = refMinutes(saved, minutes);
   const block = (id, min, more = {}) => ({ id, name: NAME[id], minutes: min, ...more });
   const cards = dueCards(saved, today).length, memory = memoryTask(saved, today), recalls = cards > 0 || memory !== null;
@@ -93,15 +94,17 @@ export function buildSession(saved, now, minutes = saved.settings.minutes) {
     const t = S.minutes[5];
     return { ...base, kind: "five", blocks: recalls ? [block("recall", t.recall, { memory: null }), ear(t.ear)] : [ear(t.recall + t.ear)] };
   }
-  if (kind === "review") {
-    const t = S.minutes[minutes], left = minutes - (recalls ? t.recall * 2 : 0);
+  // After the course, any session is a mix of all of it.
+  if (kind === "review" || kind === "done") {
+    const t = S.minutes[minutes], own = kind === "done" ? refMin : 0, left = minutes - own - (recalls ? t.recall * 2 : 0);
     const half = Math.round(left / 2);
-    return { ...base, kind, blocks: [...(recalls ? [block("recall", t.recall * 2, { memory })] : []), ear(half, { review: true }), block("main", left - half, { type: "mixed", review: true })] };
+    return { ...base, kind, blocks: [...(own ? [block("ref", own)] : []), ...(recalls ? [block("recall", t.recall * 2, { memory })] : []), ear(half, { review: true }), block("main", left - half, { type: "mixed", review: true })] };
   }
   if (kind === "off") return null;
   if (kind === "project") {
-    const t = S.projectMinutes[minutes < 50 ? "short" : "full"];
-    return { ...base, kind, moves: true, blocks: [...(refMin ? [block("ref", refMin)] : []), ...[["song", "Song"], ["write", "Write"], ["quiz", "Quiz"]].map(([id, name]) => ({ id, name, minutes: t[id] }))] };
+    const t = S.projectMinutes[minutes < 50 ? "short" : "full"], all = dayInfo(week, day).songTakesAll;
+    const parts = all ? [{ id: "song", name: "Song", minutes: t.song + t.write, all }, { id: "quiz", name: "Quiz", minutes: t.quiz }] : [["song", "Song"], ["write", "Write"], ["quiz", "Quiz"]].map(([id, name]) => ({ id, name, minutes: t[id] }));
+    return { ...base, kind, moves: true, blocks: [...(refMin ? [block("ref", refMin)] : []), ...parts] };
   }
 
   const info = dayInfo(week, day), t = { ...S.minutes[minutes] }, blocks = [];
@@ -116,7 +119,7 @@ export function buildSession(saved, now, minutes = saved.settings.minutes) {
   blocks.push(ear(t.ear - rhythmMin, { firstQuiz: info.kind === "lesson" }));
   if (t.rhythm) blocks.push(block("rhythm", t.rhythm, { pattern }));
   const main = mainFor(info, position, minutes, saved, today);
-  if (main.type === "passTest" || main.type === "checkpoint") blocks.push(block("main", t.main + t.play, main));
+  if (["passTest", "unitRetest", "checkpoint"].includes(main.type)) blocks.push(block("main", t.main + t.play, main));
   else {
     blocks.push(block("main", t.main, main));
     blocks.push(block("play", t.play, { lesson: main.type === "lesson" ? main.lesson : null }));

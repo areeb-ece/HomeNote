@@ -4,22 +4,24 @@ import drills from "../lib/content/drills.js";
 import { DRILLS } from "../lib/drills/index.js";
 import { drillInfo } from "../lib/drills/contract.js";
 import { createPicker } from "../lib/session/choose.js";
-import { weekDrills, weekRhythms, firstWeek, READY_WEEKS, withInstrument } from "../lib/session/course.js";
+import { weekDrills, weekRhythms, firstWeek, withInstrument } from "../lib/session/course.js";
+import { isPoly, patternOf } from "../lib/rhythm.js";
 import { say } from "./bits.js";
 import { questions } from "./blocks.js";
 import { openMic } from "./mic.js";
 
 const GROUPS = [["ear", "Ear"], ["sing", "Sing"], ["rhythm", "Rhythm"], ["instrument", "Instrument"], ["written", "Written"]];
-/** Rhythm has no list of its own in the weeks; it opens with week 1. */
+/** These have no list of their own in the weeks: they come with the patterns of the rhythm block. */
+const BY_RHYTHM = new Set(["rhythm-tap", "poly-tap"]);
 const opens = (id) => (id === "rhythm-tap" ? 1 : firstWeek(id));
 /** The newest version of a drill the person has reached, or the first one there is. */
 function paramsNow(id, saved) {
-  if (id === "rhythm-tap") return { patterns: Array.from({ length: Math.min(saved.position.week, READY_WEEKS) }, (_, i) => weekRhythms(i + 1, saved)).flat() };
+  if (id === "rhythm-tap") return { patterns: [...new Set(Array.from({ length: saved.position.week }, (_, i) => weekRhythms(i + 1, saved)).flat())].filter((r) => !isPoly(patternOf(r))) };
   for (let w = saved.position.week; w > 0; w--) { const d = weekDrills(w, saved).find((x) => x.drill === id); if (d) return d.params; }
   return withInstrument(id, {}, saved.settings);
 }
 const when = (id, saved) => (opens(id) > saved.position.week ? `From week ${opens(id)}` : "Later this week");
-const reached = (id, saved) => id === "rhythm-tap" || saved.unlocked.includes(id) || Array.from({ length: saved.position.week }, (_, i) => i + 1).some((w) => weekDrills(w, saved).some((d) => d.drill === id));
+const reached = (id, saved) => (BY_RHYTHM.has(id) && opens(id) <= saved.position.week) || saved.unlocked.includes(id) || Array.from({ length: saved.position.week }, (_, i) => i + 1).some((w) => weekDrills(w, saved).some((d) => d.drill === id));
 
 export default {
   id: "practice",

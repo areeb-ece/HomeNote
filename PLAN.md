@@ -564,3 +564,17 @@ Nothing here happens without your say-so.
 | The chord-shape question draws three short necks on a phone instead of one long one | Nothing has to scroll sideways |
 | The Song lab keeps one half-finished practice song at a time, and own-file charts for good | Practice songs are made fresh |
 | Sketchpad: tabs instead of stacked tracks, and the tab view is read-only | The roll needs the room on a phone |
+| Weeks 31 and 32: each unit retest takes Main and Play, and stops and carries on like any test. The song is a practice song at the week's level, kept in the Song lab, with a "That's all for today" at any point. The second of the two days goes on with it, or starts a new one if it was marked | From `capstoneDays` and Q7 |
+| The last test's "Retest units 2 to 6" is scored from those five days, not asked again. Missing only that part puts what slipped into practice | Asked again in full it would take about two hours |
+| After the last project the course ends on Today. Any session after that is a mixed review with "Your notes" first. Unit 10 has no retest a week later | The spec stops at week 32 |
+| In stage 5, `ref-name` takes turns with `home-note`: hear a tune, find home and name it out of all twelve notes | The spec gives `nameIt` without saying how |
+| Placement goes on past a unit whose written part is right and whose ear part isn't, from Unit 2 on, and brings those ear drills along until the end of the unit it starts at | From "Passed the written tasks but not the ear ones". Unit 1 has to pass in full |
+| `key-change`: nine chords, half the questions stay, and half of those that stay use a borrowed chord. "I heard an outside note" is then no proof of a move | Every move to 5, 6 or 2 brings in an outside note |
+| `rhythm-id`: the wrong choices are other rhythms of the course, or copies with one hit moved, added or left out. The right one is hardly closer to the rest than any other (picking the closest wins 30%, against 25% by chance) | Otherwise "the middle one" would be right |
+| `form-map`: sections of 4, 8 or 12 bars that differ in chords and in two of drums, range and rhythm. "Play again" once, as the spec says | |
+| `explain` in weeks 28 to 30 asks about one of the last four lessons. The lesson's own words and three points appear only after yours, which aren't kept. In a test each point of the checklist is one question | |
+| Two-hand rhythms are marked one hand at a time, within 70 ms or 40% of the gap | As for other rhythms |
+| A drill with fewer than four items may ask the same one twice running. `02-app-spec.md` says never | With two items, "not that one again" is the answer. Answers not leaking is the harder rule |
+| Which answers are offered comes from one list of the course at a time, and that list is used whole | Where a week has a short and a long list, the long one was only used for its new items, so seeing five choices meant one of the two new ones |
+| A question that is paused half way starts over, except a chart or a map of sections, which keep what is written | Silence was marked as the answer |
+| In weeks 31 and 32 a unit retest that is due waits for the course's own five | Those days are full |

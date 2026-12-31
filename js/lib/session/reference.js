@@ -46,13 +46,15 @@ export function recordCold(saved, { note, cents, how, quiet }, now) {
   return { ref };
 }
 
-/** The drill that comes after today's cold check. Null in the first stage. */
+/** The drill, or the two that take turns, that comes after today's cold check. Null in the first stage. */
 export function refPlan(saved, { check = false } = {}) {
   const { drills, pass } = stageOf(saved), found = drills.find((d) => d.drill === "ref-detect" || d.drill === "ref-name");
   if (!found) return null;
   // The stage's own test: the same notes, faster, and nothing said about them until the end.
   if (check && pass?.kind === "name") return { drill: found.drill, params: { ...found.params, limitSec: pass.withinSec, minJump: pass.minJump }, check: true, count: pass.perSession };
-  return { ...found, check: false, count: Infinity };
+  // The last stage goes further: hear a tune, find home and name it.
+  const then = drills.find((d) => d.params?.nameIt);
+  return { ...found, ...(then && { then }), check: false, count: Infinity };
 }
 /** Keeps one note named in the stage's test. The last ones count, and they have to come from several days. */
 export function recordNamed(saved, right, now) {

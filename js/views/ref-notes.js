@@ -18,6 +18,8 @@ export function refNotes(el, ctx, block, { done, over }) {
   if (!plan) { done(); return () => {}; }
   const box = h("div", { class: "stack", tabindex: "-1" }), info = drillInfo(plan.drill), sounds = soundsFor(store.state.saved.settings);
   let off = null, asked = 0, right = 0, before = null, alive = true;
+  /** The drill for this turn: in the last stage two of them alternate. */
+  const turn = () => (plan.then && asked % 2 ? plan.then : plan);
   const button = (text, run) => h("button", { type: "button", class: "sd-btn sd-primary", text, on: { click: run } });
   const show = (fill) => { if (!alive) return; off?.(); off = null; sound.stopAll(); clear(box); box.focus({ preventScroll: true }); off = fill() ?? null; };
 
@@ -30,16 +32,16 @@ export function refNotes(el, ctx, block, { done, over }) {
     });
   }
   function ask() {
-    const seed = hashSeed(`${Date.now()} ref ${asked}`), params = paramsOf(plan.drill, { ...plan.params, sounds, ...(before !== null && { before }) });
-    const q = drillOf(plan.drill).make(params, createRng(seed));
+    const seed = hashSeed(`${Date.now()} ref ${asked}`), use = turn(), params = paramsOf(use.drill, { ...use.params, sounds, ...(before !== null && { before }) });
+    const q = drillOf(use.drill).make(params, createRng(seed));
     before = q.carry;
     show(() => askQuestion(box, ctx, q, {
-      mic: null, limitSec: plan.params.limitSec ?? null, feedback: !plan.check,
+      mic: null, limitSec: use.params.limitSec ?? null, feedback: !plan.check,
       onAnswer(result) {
         asked++;
         if (result.right) right++;
-        const now = Date.now(), { targetMs } = info;
-        store.patch("saved", recordAnswer(store.state.saved, { drillId: plan.drill, seed, result, ms: result.ms, targetMs, at: now }));
+        const now = Date.now(), { targetMs } = drillInfo(use.drill);
+        store.patch("saved", recordAnswer(store.state.saved, { drillId: use.drill, seed, result, ms: result.ms, targetMs, at: now }));
         if (plan.check) store.patch("saved", recordNamed(store.state.saved, result.right, now));
       },
       // A test is always asked in full: with the noise between, eight notes take longer than a short block.

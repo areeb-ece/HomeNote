@@ -29,7 +29,7 @@ function chartsOf(ctx) {
     save(chart) { this.set(charts().some((c) => c.id === chart.id) ? charts().map((c) => (c.id === chart.id ? chart : c)) : [...charts(), chart]); },
   };
 }
-const blank = (ctx, more) => ({ id: newId(), title: "", at: Date.now(), week: ctx.store.state.saved.position.week, key: "", mode: "major", routine: [], sections: NEW_SECTIONS.map((s) => ({ ...s })), bars: emptyBars(8), file: null, grid: null, song: null, ...more });
+const blank = (saved, more) => ({ id: newId(), title: "", at: Date.now(), week: saved.position.week, key: "", mode: "major", routine: [], sections: NEW_SECTIONS.map((s) => ({ ...s })), bars: emptyBars(8), file: null, grid: null, song: null, ...more });
 const back = () => h("a", { class: "sd-btn sd-small sd-ghost song-back", href: "#/song" }, icon("prev"), "Song lab");
 
 /* ── the front of the lab ── */
@@ -75,13 +75,7 @@ function front(el, ctx) {
     picked = { id, file, isNew: !known };
     ctx.go("song", { id });
   }
-  function start(params) {
-    const seed = Math.floor(Math.random() * 2 ** 31), q = makeQuestion("dictation", params, seed);
-    const made = blank(ctx, { title: "Practice song", key: q.key.root, mode: q.key.mode, sections: q.input.sections.map((s) => ({ ...s })), bars: emptyBars(q.input.bars), song: { params, seed } });
-    // Practice songs already marked, or never written in, have nothing left to keep.
-    db.set([...db.charts().filter((c) => !c.song || (!c.checked && written(c))), made]);
-    ctx.go("song", { id: made.id });
-  }
+  const start = (params) => another(ctx, params);
 
   function chartList(list, name, meta) {
     return h("ul", { class: "song-list" }, list.map((c) => h("li", null,
@@ -135,7 +129,19 @@ function front(el, ctx) {
 }
 
 /* ── a practice song ── */
-function practice(el, ctx, saved) {
+/** A new song to write down, as an empty chart. more: anything to keep with its seed. */
+export function practiceChart(saved, params, more = {}) {
+  const seed = Math.floor(Math.random() * 2 ** 31), q = makeQuestion("dictation", params, seed);
+  return blank(saved, { title: "Practice song", key: q.key.root, mode: q.key.mode, sections: q.input.sections.map((s) => ({ ...s })), bars: emptyBars(q.input.bars), song: { params, seed, ...more } });
+}
+function another(ctx, params) {
+  const db = chartsOf(ctx), made = practiceChart(ctx.store.state.saved, params);
+  // Practice songs already marked, or never written in, have nothing left to keep.
+  db.set([...db.charts().filter((c) => !c.song || (!c.checked && written(c))), made]);
+  ctx.go("song", { id: made.id });
+}
+/** @param {{ more?: boolean, onMarked?(): void }} o more: offer another one after it is marked */
+export function practiceSong(el, ctx, saved, { more = false, onMarked = () => {} } = {}) {
   const db = chartsOf(ctx), { sound } = ctx;
   let chart = saved, alive = true;
   const q = makeQuestion("dictation", chart.song.params, chart.song.seed), began = performance.now();
@@ -163,24 +169,25 @@ function practice(el, ctx, saved) {
       b.addEventListener("click", () => sound.play(drillOf("dictation").partEvents(q, [part]).events));
       return b;
     };
-    const again = h("button", { type: "button", class: "sd-btn sd-primary", text: "Try another", on: { click: () => {
-      const seed = Math.floor(Math.random() * 2 ** 31), next = makeQuestion("dictation", chart.song.params, seed);
-      const made = blank(ctx, { title: "Practice song", key: next.key.root, mode: next.key.mode, sections: next.input.sections.map((s) => ({ ...s })), bars: emptyBars(next.input.bars), song: { params: chart.song.params, seed } });
-      db.set([...db.charts().filter((c) => !c.song || (!c.checked && written(c))), made]);
-      ctx.go("song", { id: made.id });
-    } } });
+    onMarked();
+    const again = more && h("button", { type: "button", class: "sd-btn sd-primary", text: "Try another", on: { click: () => another(ctx, chart.song.params) } });
     after.replaceChildren(
       h("div", { class: "verdict", "data-verdict": result.right ? "right" : "wrong" }, icon(result.right ? "check" : "close"), h("div", null, h("p", null, say(result.explain)))),
       h("h2", { text: "Hear one part by itself" }),
       h("div", { class: "actions" }, q.parts.map(alone), h("button", { type: "button", class: "sd-btn", on: { click: () => sound.stopAll() } }, "Stop")),
-      h("div", { class: "actions" }, again));
+      ...(again ? [h("div", { class: "actions" }, again)] : []));
     if (alive) after.scrollIntoView({ block: "nearest" });
   }
 
-  el.append(back(), h("h1", { text: "Practice song" }), input.input.el, after);
+  el.append(input.input.el, after);
   // A chart already checked opens marked, and isn't counted a second time.
   if (chart.checked) marked(chart.bars, drillOf("dictation").grade(q, chart.bars));
   return () => { alive = false; input.input.destroy(); };
+}
+
+function practice(el, ctx, saved) {
+  el.append(back(), h("h1", { text: "Practice song" }));
+  return practiceSong(el, ctx, saved, { more: true });
 }
 
 /* ── the person's own song ── */
@@ -259,7 +266,7 @@ export default {
     picked = null;
     let found = chartsOf(ctx).get(id);
     // A new file's chart is saved once the file has been opened.
-    if (!found && choice) found = blank(ctx, { id, title: choice.file.name.replace(/\.[^.]+$/, "") || choice.file.name });
+    if (!found && choice) found = blank(ctx.store.state.saved, { id, title: choice.file.name.replace(/\.[^.]+$/, "") || choice.file.name });
     if (!found) { el.append(back(), h("h1", { text: "Song lab" }), h("p", { text: "That chart isn't saved here. It may have been removed." })); return () => {}; }
     return found.song ? practice(el, ctx, found) : own(el, ctx, found, choice);
   },

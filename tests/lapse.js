@@ -97,6 +97,17 @@ export async function student({ skill = 1, full = false, until = "end" }) {
       for (const n of out) { key(n[0] === "B" ? "B" : n[0].toLowerCase()); for (const c of n.slice(1)) key(c); }
       return () => press("Check");
     },
+    sections(q, right) {
+      for (const { start } of right ? q.wanted.slice(1) : [{ start: 1 }]) document.querySelector(`.input [data-bar="${start}"]`).click();
+      if (right) q.wanted.forEach((s, i) => { [...document.querySelectorAll(".input .form-row")][i].querySelector(`[data-id^="${s.letter}-"]`).click(); });
+      return () => press("Check");
+    },
+    explain(q, right) {
+      if (q.show.point) return press(right ? /^Yes/ : "Not yet") && null;
+      press("Compare");
+      if (right) for (const t of document.querySelectorAll('.input input[type="checkbox"]')) t.click();
+      return () => press("Done");
+    },
     sing: () => (press(/^I've sung it/), () => press(/^Matched/)),
     singAlong: () => () => press(/^Matched/),
   };
@@ -117,13 +128,15 @@ export async function student({ skill = 1, full = false, until = "end" }) {
       asked = q;
       const right = Math.random() < skill;
       log.push(q.drillId);
-      if (q.input.kind === "tap") {
+      if (["tap", "twoTaps", "listenTap"].includes(q.input.kind)) {
         // A frame is half a second at this speed, so each tap carries the moment it is meant for.
         // The app reads that moment, so that a busy page doesn't make anyone look late.
-        const taps = right ? q.wanted : q.wanted.filter((_, i) => i % 2);
-        while (at() < taps[0] - 0.4) await wait(1);
-        for (const w of taps) {
-          const e = new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true });
+        const hands = q.input.kind === "twoTaps" ? q.wanted.map((list, i) => list.map((w) => [w, "fj"[i]])).flat().sort((a, b) => a[0] - b[0])
+          : q.input.kind === "tap" ? q.wanted.map((w) => [w, " "]) : right === q.wanted.length > 0 ? (q.wanted.length ? q.wanted : [{ from: 1 }]).map((r) => [r.from + 0.4, " "]) : [];
+        const taps = right || q.input.kind === "listenTap" ? hands : hands.filter((_, i) => i % 2);
+        while (taps.length && at() < taps[0][0] - 0.4) await wait(1);
+        for (const [w, k] of taps) {
+          const e = new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true });
           Object.defineProperty(e, "timeStamp", { value: window.__begun + w * 1000 });
           document.activeElement.dispatchEvent(e);
         }
@@ -139,13 +152,17 @@ export async function student({ skill = 1, full = false, until = "end" }) {
         await wait(4); press("Check");
         continue;
       }
+      // Some keypads stay shut until the silence is over.
+      for (let i = 0; i < 500 && input.querySelector(".input-keypad [aria-disabled]"); i++) await wait(2);
+      // Played with its answer, there is nothing to answer.
+      if (!document.querySelector(".verdict") && find("Next") && !input.querySelector("button:not([aria-disabled])")) continue;
       const then = answers[q.input.kind](q, right);
       if (then) for (let i = 0; i < 4000 && !then(); i++) await wait(4);
       continue;
     }
     // Enough of a mixed day: its time runs out while an answer is on the page. Tests show none.
     if (!full && title === "Main" && document.querySelector(".verdict") && ++marked === 4) window.__jump(36e5);
-    if (press("Next") || press("Next note") || press("Start") || press(/^Next: /) || press("Finish the lesson") || press("Done") || press("Finish without a card") || press(/^Show the answer$/) || press("Knew it")) { idle = 0; continue; }
+    if (press("That's all for today") || press("Next") || press("Next note") || press("Start") || press(/^Next: /) || press("Finish the lesson") || press("Done") || press("Finish without a card") || press(/^Show the answer$/) || press("Knew it")) { idle = 0; continue; }
     if (++idle > 4000) return { log, stuck: document.querySelector("#view").innerText.slice(0, 600), cells: window.__cells };
   }
   return { log, stuck: "too long" };

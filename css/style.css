@@ -238,6 +238,8 @@ figcaption { font: var(--fw-strong) var(--fs-3)/var(--lh-ui) var(--font-text); c
 .one-word { white-space: nowrap; }
 .card-back { display: grid; gap: var(--sp-4); padding-top: var(--sp-4); border-top: 1px solid var(--rule); }
 .panel { display: grid; gap: var(--sp-3); padding: var(--sp-4); border: 1px solid var(--rule); border-radius: var(--r); background: var(--card); }
+/* what a row is about, plainer than the head of a column */
+table.sd-table tbody th { padding-block: var(--sp-2); border-bottom: 1px solid var(--row-line); color: var(--ink); font: var(--fs-2)/var(--lh-text) var(--font-text); vertical-align: top; }
 .plan td:last-child { text-align: right; white-space: nowrap; }
 /* somewhere for a message to appear, taking no room until it does */
 [role="status"]:empty { position: absolute; }
