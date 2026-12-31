@@ -14,7 +14,8 @@ const used = () => Object.assign(newState(), {
   cards: [{ id: "w04-1", front: "a", back: "b", from: "w04-1", box: 1, due: "2027-01-01", misses: 0, fast: 0, made: "2026-12-31" }],
   answers: [{ itemKey: "deg:major:3", drillId: "degree-id", right: true, ms: 1800, given: "3", wanted: "3", seed: 4, at: 8 }],
   tests: { "u1-1": [{ at: 3, score: 9, count: 10, passed: true, retest: false }] }, units: { 1: { repeated: false, retestOn: "2027-01-06" } },
-  ref: { stage: 1, skippedOn: null, checks: [{ at: 1, note: "E3", cents: -20, how: "mic", firstOfDay: true, valid: true }] },
+  ref: { stage: 1, skippedOn: null, checks: [{ at: 1, note: "E3", cents: -20, how: "mic", firstOfDay: true, valid: true }], named: [{ at: 4, right: true }], cues: [{ title: "A song", note: "E" }] },
+  pieces: [{ id: "project-w3", kind: "notes", week: 3, at: 5, text: "Two bars." }],
 });
 
 test("a new document and a used one are both sound", () => {
@@ -24,13 +25,16 @@ test("a new document and a used one are both sound", () => {
 test("the first version of the document still loads", () => {
   const got = readState(fs.readFileSync(new URL("fixtures/state-1.json", import.meta.url), "utf8"));
   assert.ok(got.state, got.message); assert.equal(got.state.schema, SCHEMA); assert.equal(got.state.position.week, 4);
+  assert.deepEqual([got.state.ref.named, got.state.ref.cues, got.state.ref.checks.length > 0], [[], [], true]);
+  const doc = JSON.parse(fs.readFileSync(new URL("fixtures/state-1.json", import.meta.url), "utf8")), note = { id: "project-w4", kind: "notes", week: 4, at: 1, text: "Home is D." };
+  assert.deepEqual(readState(JSON.stringify({ ...doc, pieces: [note] })).state.pieces, [note], "project notes are kept");
 });
 test("damage is refused and says where", () => {
   const bad = (change) => { const s = used(); change(s); return readState(JSON.stringify(s)); };
   for (const [change, words] of [
     [(s) => { delete s.items; }, "items is missing"], [(s) => { s.position.week = 40; }, "position week"],
     [(s) => { s.items["deg:major:3"].due = "soon"; }, 'items "deg:major:3" due'], [(s) => { s.cards = {}; }, "cards should be a list"],
-    [(s) => { s.settings.minutes = 17; }, "settings minutes"], [(s) => { s.answers[0].right = "yes"; }, "answers [0] right"],
+    [(s) => { s.pieces = [{ id: "x", kind: "tune" }]; }, "pieces [0] kind should be one of"], [(s) => { s.settings.minutes = 17; }, "settings minutes"], [(s) => { s.answers[0].right = "yes"; }, "answers [0] right"],
   ]) { const r = bad(change); assert.equal(r.error, "broken"); assert.ok(r.message.includes(words), r.message); }
   for (const text of ["", "{", "null", "[]", "5", "{}", '{"schema":0}', '{"schema":"1"}']) assert.equal(readState(text).error, "broken", text);
 });
