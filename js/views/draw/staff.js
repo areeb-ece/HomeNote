@@ -146,8 +146,8 @@ function drawSystem(tokens, { clef, sig, meter, width: W, startX, last, highligh
   }
   // the last barline closes the staff; a last line that wasn't spread out stops there too
   const end = tokens[tokens.length - 1];
-  if (end.bar && (!last || stretch)) end.x = W - 0.75;
-  const right = last && !stretch ? Math.min(W, end.bar ? end.x + 0.75 : at + 4) : W;
+  if (end?.bar && (!last || stretch)) end.x = W - 0.75;
+  const right = last && !stretch ? Math.min(W, end?.bar ? end.x + 0.75 : at + 4) : W;
   for (let i = 0; i < 5; i++) lines.append(line(0, i * 10, right, i * 10, "d-staffline"));
 
   for (const t of tokens) {

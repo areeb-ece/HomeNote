@@ -32,7 +32,7 @@ export function createMic({ audio, mediaDevices = globalThis.navigator?.mediaDev
     if (!listeners.size || t === heard) return;
     heard = t;
     analyser.getFloatTimeDomainData(samples);
-    const frame = { t, ...detectPitch(samples, audio.context.sampleRate), samples };
+    const frame = { t, ...detectPitch(samples, audio.context.sampleRate), samples, sampleRate: audio.context.sampleRate };
     for (const fn of listeners) fn(frame);
   }
 
