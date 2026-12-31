@@ -1,30 +1,18 @@
 // A phrase to play back on the instrument, or on the one drawn on screen.
-import tunes from "../content/tunes.js";
 import { question, explain, keysFor } from "./contract.js";
 import { cueEvents, CUE_SECONDS } from "../gen/cue.js";
+import { lineOf, tunesBy } from "../gen/tune.js";
 import { degreesOf, stepDegree, placeHome } from "../gen/melody.js";
 import { degreeHalfSteps, degreeNote } from "../theory.js";
 import { pitchClass, midi } from "../note.js";
 
 export const id = "echo";
-const BPM = 90, OPENING = 16; // beats of a tune: its first four bars of 4/4
+const BPM = 90, OPENING = 16; // beats of a tune: its first four bars of 4/4, to the end of the note that fills them
 const CHROMATIC = ["1", "b2", "2", "b3", "3", "4", "b5", "5", "b6", "6", "b7", "7"];
 
 export const items = (p) => (p.source === "tunes" ? tunesFor(p).map((t) => `echo:${t.id}`) : [`echo:${p.length}`]);
-const tunesFor = (p) => tunes.tunes.filter((t) => t.fromWeek <= (p.week ?? 5) && t.mode === p.mode);
+const tunesFor = (p) => tunesBy(p.week ?? 5).filter((t) => t.mode === p.mode);
 
-/** The start of a tune, stopping at the end of the note that fills its fourth bar. */
-export function opening(tune) {
-  const out = [];
-  let beat = 0;
-  for (const word of tune.notes.split(" ")) {
-    const [degree, beats] = word.split(":");
-    if (beat >= OPENING + tune.pickupBeats) break;
-    out.push({ degree, beat, beats: +beats });
-    beat += +beats;
-  }
-  return out;
-}
 function generated(p, rng) {
   const degrees = degreesOf(p.mode), allowed = Array.from({ length: 8 }, (_, i) => i).filter((s) => p.degrees.includes(degrees[s % 7]));
   const steps = [rng.pick(allowed.filter((s) => s < 5))];
@@ -38,7 +26,7 @@ function generated(p, rng) {
 export function make(p, rng) {
   const key = rng.pick(keysFor(p, p.mode)), choice = p.source === "tunes" ? tunesFor(p) : null;
   const tune = choice && (p.item ? choice.find((t) => `echo:${t.id}` === p.item) : rng.pick(choice));
-  const line = tune ? opening(tune) : generated(p, rng), home = placeHome(key, line.map((n) => degreeHalfSteps(n.degree)), 52, 81);
+  const line = tune ? lineOf(tune, OPENING + tune.pickupBeats) : generated(p, rng), home = placeHome(key, line.map((n) => degreeHalfSteps(n.degree)), 52, 81);
   const beat = 60 / BPM, end = line[line.length - 1];
   const melody = line.map((n) => ({ t: CUE_SECONDS + n.beat * beat, dur: n.beats * beat, notes: [degreeNote(home, n.degree)], sound: p.sound ?? "keys" }));
   return question(id, rng, {
