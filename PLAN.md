@@ -2,13 +2,13 @@
 
 Status: **approved on 2026-12-31**, with every recommendation below. Milestone 1 is being built. Section 12 lists what changed while building.
 
-
 Contents: [1 Orchestration](#1-how-the-work-is-split-between-agents) ·
 [2 What I found](#2-what-i-found-in-the-sibling-repos) · [3 Module map](#3-module-map) ·
 [4 Data flow](#4-data-flow-from-make-to-saved-state) · [5 Screens](#5-screens) ·
 [6 Problems in the spec](#6-problems-in-the-spec) · [7 Decisions](#7-decisions) ·
 [8 Milestones](#8-milestones) · [9 Checking](#9-how-the-work-is-checked) ·
-[10 Small choices](#10-small-choices) · [11 Outside this repo](#11-outside-this-repo)
+[10 Small choices](#10-small-choices) · [11 Outside this repo](#11-outside-this-repo) ·
+[12 While building](#12-while-building)
 
 ---
 
@@ -517,3 +517,25 @@ Nothing here happens without your say-so.
   Home Note in the lists of sibling sites. The reserved slug is worth adding sooner, since nothing
   stops a page taking that address today.
 - **CubeTrace:** its `PLAN.md` calls `sd-sw` a switch. Harmless, and I've left it.
+
+## 12. While building
+
+**Background for beginners (your request on approval).** The course now assumes no theory at all:
+
+- `lessons.json`: two paragraphs of `background` on all 84 lessons, about 8,000 words, on why the
+  idea matters and how to think about it. Shown in the Name step, after the idea.
+- `primer.json`: six cards before week 1. What pitch, notes, chords, rhythm and home are, and how to
+  practise.
+- `glossary.json`: every term the course uses, in plain words. Text in the app links to it.
+- `drills.json`: an `intro` for all 42 drills. `rhythms.json`: `focuses`, which says what each of the
+  29 rhythm types is and how to count it. Most were never explained anywhere.
+
+**Decided along the way**
+
+| Choice | Why |
+| --- | --- |
+| `opensAfter` for weeks 6 to 32 is in `course.json`, and the checker refuses a drill on something new without it | You asked me to use my judgment instead of sending you the table |
+| The self-marked cold check has three choices: matched, a little off, far off | "A bit high" and "a bit low" can't be judged reliably by the person who is learning to hear it |
+| `bpm` counts `beatsPerBar`, so eighth notes in 6/8 | Matches how the patterns are already written |
+| Two tabs open: the one that saved last wins, and the other takes its version | Otherwise an old tab could put old progress back |
+| Progress that can't be read is never overwritten. The app offers it as a download first | It may be the only copy |
