@@ -17,6 +17,9 @@
 /* three to a row: labels may take two lines, and a lone last one sits in the middle */
 .input-choices[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
 .input-choices[data-columns="3"] > .answer-key { min-width: 0; padding-inline: var(--sp-1); font-size: var(--fs-3); text-align: center; }
+/* the tick or cross sits in the corner, so the words don't move */
+.input-choices[data-columns="3"] > .answer-key[data-verdict] { position: relative; }
+.input-choices[data-columns="3"] > .answer-key[data-verdict]::after { position: absolute; top: var(--sp-1); right: var(--sp-1); scale: .7; }
 .input-choices[data-columns="3"] > :last-child:nth-child(odd) { grid-column: auto; }
 .input-choices[data-columns="3"] > :last-child:nth-child(3n + 1) { grid-column: 2; }
 

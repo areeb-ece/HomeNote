@@ -101,7 +101,7 @@ export function chartEditor({ bars, sections, parts, mode = "major", value = [],
     if (now === drawnKeys) return;
     drawnKeys = now;
     keys.dataset.kind = chords ? "chords" : "numbers";
-    const key = (part, v, props = {}) => press(entryText(part, v), () => add(v), { class: "answer-key", "data-key": v, ...props });
+    const key = (part, v) => press(entryText(part, v), () => add(v), { class: "answer-key", "data-key": v });
     if (!chords) {
       keys.replaceChildren(...NUMBERS.map((n) => key(sel.part, n)),
         press(drawn("♭"), () => bend("b"), { class: "answer-key", "data-key": "b", "aria-label": "Flat the last number" }),
@@ -112,6 +112,8 @@ export function chartEditor({ bars, sections, parts, mode = "major", value = [],
     const extra = list.length ? press("More", () => { more = !more; drawKeys(); keys.querySelector("[data-more]").focus(); }, { class: "answer-key", "data-more": "", "aria-expanded": String(more) }) : null;
     keys.replaceChildren(...diatonic(mode).map((n) => key("chords", n)), ...[extra].filter(Boolean), ...(more ? list.map((n) => key("chords", n)) : []));
   }
+  // A click or tap on a key leaves the focus on the line, so Enter still goes to the next bar.
+  pad.addEventListener("mousedown", (e) => e.preventDefault());
   const step = (by) => select(sel.bar + by, sel.part, { scroll: true });
   moves.append(press(icon("prev"), () => step(-1), { "aria-label": "Previous bar" }), press(icon("next"), () => step(1), { "aria-label": "Next bar" }),
     press("Undo last", undo), press("Clear bar", clearBar), hint);
@@ -161,7 +163,7 @@ export function chartEditor({ bars, sections, parts, mode = "major", value = [],
     let at = 0;
     const chunks = secs.map((s) => val.slice(at, (at += s.bars)));
     change_(secs, chunks);
-    val = secs.flatMap((s, k) => Array.from({ length: s.bars }, (_, i) => chunks[k][i] ?? emptyBar()));
+    val = secs.flatMap((s, k) => Array.from({ length: s.bars }, (_, i) => chunks[k]?.[i] ?? emptyBar()));
     build();
     select(sel.bar, sel.part);
     notify();

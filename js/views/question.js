@@ -18,13 +18,14 @@ import { prompt } from "./prompts.js";
  */
 export function askQuestion(el, ctx, question, { mic, limitSec = null, feedback = true, shown = false, onAnswer = () => {}, onDone }) {
   const { sound, store } = ctx, run = createRun(question, { limitSec }), { pub } = run, chart = pub.input.kind === "chart", { family, targetMs } = drillInfo(pub.drillId);
-  let alive = true, handle = null, timer = 0;
+  let alive = true, handle = null, timer = 0, heard = [];
   const after = h("div", { class: "stack", "aria-live": "polite" });
   const replay = pub.sounds && !chart ? playButton({ label: "Play again", start: () => play() }) : null;
   const { settings } = store.state.saved;
 
   /** A stretch of a long question, slower if asked for. The notes stay where they are in pitch. */
   async function playPart(from, to, { speed = 1, onEnd } = {}) {
+    for (const b of heard) b.quiet();
     const got = await sound.play(slice(run.sound().events, from, to, speed), { seconds: (to - from) / speed, onEnd });
     if (!alive) { got?.stop(); return null; }
     return (handle = got);
@@ -76,6 +77,7 @@ export function askQuestion(el, ctx, question, { mic, limitSec = null, feedback 
     const slow = result.right && targetMs > 0 && result.ms > targetMs;
     const word = result.right ? (slow ? "Right. Next time, trust the first thing you hear." : "Right.") : answer === undefined ? "Time's up." : result.spelling ? "" : "Not this time.";
     const line = h("div", null, h("p", null, h("b", { text: word }), word ? " " : null, say(result.explain)), question.title && !result.right ? null : question.title ? h("p", { text: question.title }) : null);
+    heard = buttons;
     after.append(shown ? h("p", null, say(result.explain)) : h("div", { class: "verdict", "data-verdict": result.right ? "right" : "wrong" }, icon(result.right ? "check" : "close"), line),
       ...(!result.right && !shown && sounds.right && family === "ear" ? [h("p", { class: "sd-note", text: "Sing the right one before you go on." })] : []),
       h("div", { class: "actions" }, buttons, next));

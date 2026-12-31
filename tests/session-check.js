@@ -209,7 +209,7 @@ async function microphone() {
 
 /* ── every drill starts from Practice, at the start of the course and at week 5 ── */
 async function practice() {
-  for (const week of [1, 5]) {
+  for (const week of [1, 20]) {
     const { page, close, button } = await open((s) => { checked(s); s.position = { week, day: 6, part: 1 }; }, { hash: "#/practice", speed: 1 });
     const links = await page.locator(".drills a").evaluateAll((all) => all.map((a) => a.getAttribute("href")));
     assert.ok(links.length >= 11);
@@ -222,6 +222,25 @@ async function practice() {
     }
     await close();
   }
+}
+
+/* ── later in the course: a checkpoint, a unit test with a chart, and a whole day answered half right ── */
+async function later() {
+  const run = async (week, day, { stage = 1, minutes = 30, skill = 1, full = false } = {}) => {
+    const { page, state, close, button } = await open((s) => { checked(s); s.position = { week, day, part: 1 }; s.ref.stage = stage; s.settings.minutes = minutes; }, { speed: 40, viewport: { width: 360, height: 780 } });
+    await button("Start").click();
+    const got = await page.evaluate(student, { skill, full });
+    assert.ok(got.ended, `week ${week}, day ${day}: ${JSON.stringify(got).slice(0, 1500)}`);
+    const s = await state();
+    await close();
+    return { s, log: got.log };
+  };
+  const [paper, unit6, half] = await Promise.all([run(9, 1), run(20, 5, { minutes: 50 }), run(12, 2, { stage: 3, minutes: 30, skill: 0.5, full: true })]);
+  assert.ok(paper.log.includes("interval-name") && !paper.log.includes("interval-key"), "the first day of a checkpoint is on paper");
+  assert.ok(Object.values(paper.s.tests).every(([r]) => r.passed && r.retest));
+  assert.deepEqual(["u6-1", "u6-2", "u6-3"].map((t) => unit6.s.tests[t][0].passed), [true, true, true], "a song written down, loops connected, jobs named");
+  assert.equal(half.log.filter((d) => d !== "cold")[0], "ref-detect", "the notes come before anything in a key");
+  assert.deepEqual(half.s.position, { week: 12, day: 3, part: 1 });
 }
 
 /* ── a backup, a reset and a restore ── */
@@ -244,7 +263,7 @@ async function backup() {
 
 try {
   const only = process.argv[2];
-  const all = { leaving, keyboard: () => byHand("keyboard", byKey), touch: () => byHand("touch", (page, target) => target.tap(), { hasTouch: true, viewport: { width: 360, height: 740 } }), noLeaks, coldFirst, microphone, practice, backup, wholeWay };
+  const all = { leaving, keyboard: () => byHand("keyboard", byKey), touch: () => byHand("touch", (page, target) => target.tap(), { hasTouch: true, viewport: { width: 360, height: 740 } }), noLeaks, coldFirst, microphone, practice, later, backup, wholeWay };
   for (const [name, run] of Object.entries(all)) { if (only && only !== name) continue; const t = Date.now(); await run(); console.log(`ok ${name} (${Math.round((Date.now() - t) / 1000)} s)`); }
   console.log("session check passed");
 } finally { await browser.close(); server.close(); }

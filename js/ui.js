@@ -129,9 +129,9 @@ function sign(ch) {
  * "E flat major"). Data written in ascii goes through plainMusic first.
  */
 export function noteText(text) {
-  return h("span", { class: "note-text" }, musicParts(text).map((p) => (p.sign
-    ? [sign(p.sign), h("span", { class: "sr-only", text: p.word })]
-    : p.text)));
+  const draw = (part) => musicParts(part).map((p) => (p.sign ? [sign(p.sign), h("span", { class: "sr-only", text: p.word })] : p.text));
+  // A line may break beside a drawn sign, which would leave the "m" of a chord on a line of its own.
+  return h("span", { class: "note-text" }, text.split(/(\s+)/).map((word) => (/[♭♯]/.test(word) && /\S[♭♯]|[♭♯]\S/.test(word) ? h("span", { class: "one-word" }, draw(word)) : draw(word))));
 }
 
 /** Storage that may be missing or blocked: reads give null, writes are dropped. */

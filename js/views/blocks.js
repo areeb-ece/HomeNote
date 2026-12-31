@@ -12,7 +12,7 @@ import { patternOf } from "../lib/rhythm.js";
 import { createPicker } from "../lib/session/choose.js";
 import { weekOf, lessonOf, unitOf, withInstrument } from "../lib/session/course.js";
 import { recordAnswer, addCard, dueCards, gradeCard, wantsReword, rewordCard, dropCard } from "../lib/session/review.js";
-import { testQuestions, unitParts, score, finishUnitTest, checkpointParts, keepScores, practiceOf, itemOf } from "../lib/session/tests.js";
+import { testQuestions, unitParts, score, finishUnitTest, checkpointParts, keepScores, practiceOf } from "../lib/session/tests.js";
 import { tuneEvents, tunesBy } from "../lib/gen/tune.js";
 import { say, droneButton, clickButton, playButton } from "./bits.js";
 import { STEPS } from "./lesson-steps.js";
@@ -226,7 +226,7 @@ function checkpoint(el, ctx, block, player) {
 /** Nothing but the drill that went worst. */
 function repair(el, ctx, block, { done, over }) {
   const { saved } = ctx.store.state, { drill, params } = practiceOf(block.test), box = h("div");
-  el.append(h("h3", null, say(itemOf(block.test).label)), box);
+  el.append(box);
   return questions(box, ctx, pickerFor(ctx, { drills: [{ drill, params: withInstrument(drill, params, saved.settings) }] }), { enough: () => over(), onEnd: done });
 }
 const MAIN = { lesson: lessonSteps, checkpoint, repair, passTest: (el, ctx, block, player) => unitTest(el, ctx, block, block.unit, { ...player, retest: false }) };

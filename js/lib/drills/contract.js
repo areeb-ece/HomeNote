@@ -38,7 +38,8 @@ export const publicPart = (q) => ({ drillId: q.drillId, input: q.input, show: q.
 /** A line of explanation from drills.json, with {names} filled in. "" when there is none. */
 export function explain(drillId, key, values = {}) {
   const text = drillInfo(drillId).explain?.[key] ?? drillInfo(drillId).explain?.other ?? "";
-  return text.replace(/\{(\w+)\}/g, (_, name) => values[name] ?? "");
+  // "a octave" and "A augmented fourth" need an "an". A capital A can also be a note.
+  return text.replace(/\{(\w+)\}/g, (_, name) => values[name] ?? "").replace(/\ba (?=[aeio])/g, "an ").replace(/\bA (?=octave|augmented)/g, "An ");
 }
 /** One thing asked, one thing answered. */
 export function single(q, given, right, { spelling = false, explain: line = "" } = {}) {
