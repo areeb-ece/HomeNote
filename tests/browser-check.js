@@ -16,6 +16,7 @@ import path from "node:path";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { serve, ROOT, BASE_PATH } from "./serve.js";
+import { checkLessons } from "./lesson-check.js";
 
 // Playwright from this folder's node_modules, or a machine-wide install.
 const { chromium } = await import("playwright").catch(() => createRequire(import.meta.url)("playwright"));
@@ -59,7 +60,7 @@ const SCREENS = {
   today: ["Today", "#/"], practice: ["Practice", "#/practice"], song: ["Song lab", "#/song"], sketch: ["Sketchpad", "#/sketch"],
   course: ["Course", "#/course"], reference: ["Reference", "#/reference"], progress: ["Progress", "#/progress"], settings: ["Settings", "#/settings"],
 };
-const TYPED = { session: ["Session", "#/session"], lesson: ["Lesson", "#/lesson/w01-1"], drill: ["Practice", "#/practice/intervals"], start: ["Start", "#/start"], unknown: ["Today", "#/nowhere"] };
+const TYPED = { session: ["Session", "#/session"], lesson: ["Beat, bar and 4/4 time", "#/lesson/w01-1"], drill: ["Practice", "#/practice/intervals"], start: ["Start here", "#/start"], unknown: ["Today", "#/nowhere"] };
 const BOTTOM = ["today", "practice", "song", "course"];
 
 const heading = (page, text) => page.waitForFunction((t) => document.querySelector("#view h1")?.textContent === t, text);
@@ -244,6 +245,8 @@ try {
     await clean("accidentals");
     await context.close();
   }
+
+  await checkLessons({ open, base, shots: SHOTS, design, frame });
 
   // pictures of Today, night and paper, at both widths
   for (const [size, viewport] of [["360", { width: 360, height: 740 }], ["1440", { width: 1440, height: 900 }]]) {

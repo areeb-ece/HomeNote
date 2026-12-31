@@ -65,7 +65,7 @@ for (const l of lessons) {
   ok(l.hear.a !== l.hear.b, `lesson ${l.id}: both examples are the same`);
 }
 
-for (const c of primer) { ok(c.id && c.title && c.text?.length, `primer ${c.id}`); for (const k of c.hear ? ["a", "b"] : []) for (const t of c.hear[k].split(" ")) ok(TOKEN.test(t), `primer ${c.id} hear.${k}: "${t}"`); }
+for (const c of primer) { ok(!c.hear || c.hear.answer, `primer ${c.id}: hear.answer`); ok(c.id && c.title && c.text?.length, `primer ${c.id}`); for (const k of c.hear ? ["a", "b"] : []) for (const t of c.hear[k].split(" ")) ok(TOKEN.test(t), `primer ${c.id} hear.${k}: "${t}"`); }
 ok(new Set(glossary.map((g) => g.term.toLowerCase())).size === glossary.length && glossary.every((g) => g.meaning), "glossary: a term is repeated or has no meaning");
 for (const d of drills) ok(d.intro?.length > 80, `drill ${d.id}: intro`);
 

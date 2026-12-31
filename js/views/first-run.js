@@ -1,9 +1,11 @@
 import { h } from "../ui.js";
+import { primerCards } from "./primer.js";
 
 export default {
   id: "start",
-  title: "Start",
-  mount(el) {
-    el.append(h("h1", { text: "Start" }), h("p", { text: "First-time setup, which you can skip, will be here." }));
+  title: "Start here",
+  mount(el, ctx) {
+    el.append(h("h1", { text: "Start here" }));
+    primerCards(el, ctx, { doneLabel: "To the course", onDone: () => ctx.go("course") });
   },
 };

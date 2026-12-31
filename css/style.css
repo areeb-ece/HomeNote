@@ -87,8 +87,8 @@ a.sd-wordmark:hover { text-decoration: none; }
   display: flex; flex-direction: column; gap: var(--sp-4);
   border: 1px solid var(--rule-2); border-radius: var(--r-lg); background: var(--sheet); color: var(--ink-2);
 }
+/* focus is put here when a screen opens; it isn't a stop on the way, so it shows no ring */
 .view:focus { outline: none; }
-.view:focus-visible { outline: var(--ring-w) solid var(--ring); outline-offset: var(--ring-off); }
 
 /* a row of buttons that wraps (local) */
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
@@ -166,3 +166,52 @@ body { padding-bottom: calc(var(--sp-7) + var(--sp-3) + env(safe-area-inset-bott
 .meter::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--level); background: var(--accent); }
 /* ticks at each tenth, so a level can be judged without colour */
 .meter::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), var(--sheet) calc(10% - 1px) 10%); }
+
+/* ── reading and doing (local) ── */
+h2 { font-size: var(--fs-5); letter-spacing: var(--tr-head); }
+h3 { font-size: var(--fs-4); }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); min-width: 0; }
+.stack:focus { outline: none; }
+.lead { color: var(--ink); font-size: var(--fs-5); line-height: var(--lh-text); }
+.facts { display: grid; gap: var(--sp-2); margin: 0; padding-left: var(--sp-5); }
+.actions.end { justify-content: flex-end; }
+.actions .sd-btn, .stack > .sd-btn { min-height: var(--ctl-h-lg); }
+.stack > .sd-btn { justify-self: start; }
+.keys-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.slot { display: inline-flex; }
+figure { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); min-width: 0; margin: 0; }
+figcaption { font: var(--fw-strong) var(--fs-3)/var(--lh-ui) var(--font-text); color: var(--ink); }
+.example { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); min-width: 0; }
+.example > .sd-seg { justify-self: start; }
+.clicker { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--sp-2) var(--sp-3); flex: 1 1 var(--sp-10); min-width: 0; }
+.clicker input { grid-column: 1 / -1; width: 100%; min-width: 0; }
+.clicker output { min-width: calc(var(--sp-8) + var(--sp-2)); font: var(--fs-2) var(--font-mono); }
+/* the current step of a lesson: an underline as well as a darker word */
+.sd-tab[aria-current="step"] { color: var(--ink); font-weight: var(--fw-strong); }
+.sd-tab[aria-current="step"]::after { transform: none; }
+
+/* a word that explains itself: dotted underline, opens a popover */
+.term { display: inline; padding: 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; line-height: inherit; text-align: inherit; cursor: pointer; text-decoration: underline dotted; text-decoration-color: var(--accent); text-underline-offset: var(--sp-1); }
+.term[aria-expanded="true"] { background: var(--tint); }
+.term-tip { max-width: min(calc(var(--sp-10) * 2.5), 100% - var(--sp-5)); padding: var(--sp-3) var(--sp-4); gap: var(--sp-1); color: var(--ink-2); font: var(--fs-2)/var(--lh-text) var(--font-text); }
+.term-tip:popover-open { display: grid; }
+.term-tip b { color: var(--ink); }
+
+/* right or wrong, in words, with a tick or a cross and a solid or dashed edge */
+.verdict { display: flex; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); border: var(--ring-w) solid var(--ok-ink); border-radius: var(--r); background: var(--tint-ok); color: var(--ink); }
+.verdict > div { display: grid; gap: var(--sp-2); }
+.verdict .ico { width: var(--sp-5); height: var(--sp-5); color: var(--ok-ink); }
+.verdict[data-verdict="wrong"] { border-style: dashed; border-color: var(--danger-ink); background: var(--tint-danger); }
+.verdict[data-verdict="wrong"] .ico { color: var(--danger-ink); }
+
+/* the course as a list */
+.unit { padding: var(--sp-3) 0; border-top: 1px solid var(--rule-2); }
+.unit > summary { cursor: pointer; min-height: var(--sp-7); display: flex; align-items: center; gap: var(--sp-2); }
+.unit > summary::before { content: ""; flex: none; width: var(--sp-2); height: var(--sp-2); border: solid var(--ink-2); border-width: 0 var(--ring-w) var(--ring-w) 0; transform: rotate(-45deg); transition: transform var(--dur-1); }
+.unit[open] > summary::before { transform: rotate(45deg); }
+.unit > p { margin-bottom: var(--sp-3); }
+.weeks { display: grid; gap: var(--sp-4); margin: 0; padding: 0; list-style: none; }
+.weeks > li { display: grid; gap: var(--sp-1); }
+.weeks > li > b { color: var(--ink); }
+.weeks .sd-tag { justify-self: start; }
+.weeks .sd-nav a { min-height: var(--sp-7); }

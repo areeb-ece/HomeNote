@@ -89,7 +89,7 @@ test("sentences from the lessons come out as checked by hand", () => {
 // ── every string in the lessons ──
 function strings(x, out = []) {
   if (typeof x === "string") out.push(x);
-  else if (x && typeof x === "object") for (const v of Object.values(x)) strings(v, out);
+  else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) if (k !== "check") strings(v, out); // check is never shown
   return out;
 }
 const LESSONS = strings(lessonData);

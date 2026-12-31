@@ -539,3 +539,9 @@ Nothing here happens without your say-so.
 | `bpm` counts `beatsPerBar`, so eighth notes in 6/8 | Matches how the patterns are already written |
 | Two tabs open: the one that saved last wins, and the other takes its version | Otherwise an old tab could put old progress back |
 | Progress that can't be read is never overwritten. The app offers it as a download first | It may be the only copy |
+| Every "which one" question in the lessons and the primer now has an answer (`hear.answer`), and 69 written tasks have a form the app can mark (`write.check`) | The questions had none, so a person learning alone could never find out |
+| Notes let go over 60 ms after their written end | A hard cut would sound chopped. Worth your ear |
+| The neck is drawn sideways on phones too, and scrolls when a drawing needs many frets | The lessons use five or six frets, which fit. An upright neck can come later if you want it |
+| `degree-id` places its note in a window that doesn't move with the key | Otherwise the note is always above home and counting up works |
+| `home-note` offers the first and last note of the phrase every time, never the relative key's home | Remembering where it started or stopped scores no better than guessing |
+| Drill explanations are in `drills.json` (`explain`) | They are course content |

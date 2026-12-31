@@ -3,6 +3,8 @@ import { createStore } from "./store.js";
 import { startRouter, routeTo } from "./router.js";
 import { attachMenu, clear, h } from "./ui.js";
 import { load, keepSaved } from "./save.js";
+import { createSound } from "./audio/index.js";
+import { askForCheck } from "./views/gate-dialog.js";
 import today from "./views/today.js";
 import session from "./views/session.js";
 import lesson from "./views/lesson.js";
@@ -29,12 +31,14 @@ const got = load();
 const store = createStore({ saved: got.state });
 const disk = keepSaved(store, { onProblem: (message) => notice(message), blocked: !!got.raw });
 const go = (name, params) => { location.hash = routeTo(name, params); };
-const ctx = { store, go };
+const sound = createSound({ store, ask: askForCheck, onProblem: (message) => notice(message) });
+const ctx = { store, go, sound };
 
 let unmount = null, first = true, current = "today";
 
 function show({ name, params }) {
   if (typeof unmount === "function") unmount();
+  sound.stopAll();
   current = name;
   clear(main);
   unmount = VIEWS[name].mount(main, { ...ctx, params });

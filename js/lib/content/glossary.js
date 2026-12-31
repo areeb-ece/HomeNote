@@ -1,6 +1,6 @@
 // Generated from spec/data/glossary.json by npm run build:data. Don't edit.
 export default {
- "note": "Plain meanings for every term the course uses. Text in the app links to these.",
+ "note": "Plain meanings for every term the course uses. Text in the app links to these. basic terms are linked only in weeks 1 and 2, and in the first lesson that uses them after that.",
  "terms": [
   {
    "term": "accidental",
@@ -16,15 +16,18 @@ export default {
   },
   {
    "term": "bar",
-   "meaning": "A group of beats, also called a measure. Most music has four beats in a bar."
+   "meaning": "A group of beats, also called a measure. Most music has four beats in a bar.",
+   "basic": true
   },
   {
    "term": "bass",
-   "meaning": "The lowest notes sounding, and the instrument that plays them."
+   "meaning": "The lowest notes sounding, and the instrument that plays them.",
+   "basic": true
   },
   {
    "term": "beat",
-   "meaning": "The steady pulse you tap your foot to."
+   "meaning": "The steady pulse you tap your foot to.",
+   "basic": true
   },
   {
    "term": "borrowed chord",
@@ -40,7 +43,8 @@ export default {
   },
   {
    "term": "chord",
-   "meaning": "Three or more notes sounding together."
+   "meaning": "Three or more notes sounding together.",
+   "basic": true
   },
   {
    "term": "chromatic",
@@ -96,15 +100,18 @@ export default {
   },
   {
    "term": "fifth",
-   "meaning": "An interval of five letters. The perfect fifth, 7 half steps, is the most settled one after the octave."
+   "meaning": "An interval of five letters. The perfect fifth, 7 half steps, is the most settled one after the octave.",
+   "basic": true
   },
   {
    "term": "flat",
-   "meaning": "A sign (♭) that lowers a note by a half step."
+   "meaning": "A sign (♭) that lowers a note by a half step.",
+   "basic": true
   },
   {
    "term": "half step",
-   "meaning": "The smallest distance between two notes: one fret, or one key on a piano to the very next. Also called a semitone."
+   "meaning": "The smallest distance between two notes: one fret, or one key on a piano to the very next. Also called a semitone.",
+   "basic": true
   },
   {
    "term": "harmony",
@@ -112,11 +119,13 @@ export default {
   },
   {
    "term": "home note",
-   "meaning": "The note that feels like rest. Also called the tonic."
+   "meaning": "The note that feels like rest. Also called the tonic.",
+   "basic": true
   },
   {
    "term": "interval",
-   "meaning": "The distance between two notes."
+   "meaning": "The distance between two notes.",
+   "basic": true
   },
   {
    "term": "inversion",
@@ -124,7 +133,8 @@ export default {
   },
   {
    "term": "key",
-   "meaning": "A home note and the family of notes that goes with it."
+   "meaning": "A home note and the family of notes that goes with it.",
+   "basic": true
   },
   {
    "term": "key signature",
@@ -140,15 +150,18 @@ export default {
   },
   {
    "term": "leap",
-   "meaning": "A move in a melody that skips at least one scale note."
+   "meaning": "A move in a melody that skips at least one scale note.",
+   "basic": true
   },
   {
    "term": "major",
-   "meaning": "The brighter of the two main kinds of scale, chord and third."
+   "meaning": "The brighter of the two main kinds of scale, chord and third.",
+   "basic": true
   },
   {
    "term": "melody",
-   "meaning": "Notes one after another that make a tune."
+   "meaning": "Notes one after another that make a tune.",
+   "basic": true
   },
   {
    "term": "meter",
@@ -160,7 +173,8 @@ export default {
   },
   {
    "term": "minor",
-   "meaning": "The darker of the two main kinds of scale, chord and third."
+   "meaning": "The darker of the two main kinds of scale, chord and third.",
+   "basic": true
   },
   {
    "term": "mode",
@@ -176,11 +190,13 @@ export default {
   },
   {
    "term": "note",
-   "meaning": "A pitch with a name, or a sound with a length."
+   "meaning": "A pitch with a name, or a sound with a length.",
+   "basic": true
   },
   {
    "term": "octave",
-   "meaning": "The distance from a note to the next one with the same letter, 12 half steps away."
+   "meaning": "The distance from a note to the next one with the same letter, 12 half steps away.",
+   "basic": true
   },
   {
    "term": "offbeat",
@@ -200,7 +216,8 @@ export default {
   },
   {
    "term": "phrase",
-   "meaning": "A musical sentence, often four bars long."
+   "meaning": "A musical sentence, often four bars long.",
+   "basic": true
   },
   {
    "term": "piano roll",
@@ -212,7 +229,8 @@ export default {
   },
   {
    "term": "pitch",
-   "meaning": "How high or low a sound is."
+   "meaning": "How high or low a sound is.",
+   "basic": true
   },
   {
    "term": "polymeter",
@@ -228,7 +246,8 @@ export default {
   },
   {
    "term": "progression",
-   "meaning": "A series of chords."
+   "meaning": "A series of chords.",
+   "basic": true
   },
   {
    "term": "reference pitch",
@@ -244,15 +263,18 @@ export default {
   },
   {
    "term": "rest",
-   "meaning": "A measured silence."
+   "meaning": "A measured silence.",
+   "basic": true
   },
   {
    "term": "rhythm",
-   "meaning": "When notes happen and how long they last."
+   "meaning": "When notes happen and how long they last.",
+   "basic": true
   },
   {
    "term": "riff",
-   "meaning": "A short pattern that repeats, usually on guitar or bass."
+   "meaning": "A short pattern that repeats, usually on guitar or bass.",
+   "basic": true
   },
   {
    "term": "Roman numeral",
@@ -260,11 +282,13 @@ export default {
   },
   {
    "term": "root",
-   "meaning": "The note a chord is named after and built on."
+   "meaning": "The note a chord is named after and built on.",
+   "basic": true
   },
   {
    "term": "scale",
-   "meaning": "A set of notes in order from one home note to the next."
+   "meaning": "A set of notes in order from one home note to the next.",
+   "basic": true
   },
   {
    "term": "secondary dominant",
@@ -276,7 +300,8 @@ export default {
   },
   {
    "term": "sharp",
-   "meaning": "A sign (♯) that raises a note by a half step."
+   "meaning": "A sign (♯) that raises a note by a half step.",
+   "basic": true
   },
   {
    "term": "slash chord",
@@ -288,7 +313,8 @@ export default {
   },
   {
    "term": "step",
-   "meaning": "A move to the next note of the scale."
+   "meaning": "A move to the next note of the scale.",
+   "basic": true
   },
   {
    "term": "subdominant",
@@ -308,11 +334,13 @@ export default {
   },
   {
    "term": "tempo",
-   "meaning": "The speed of the beat."
+   "meaning": "The speed of the beat.",
+   "basic": true
   },
   {
    "term": "third",
-   "meaning": "An interval of three letters. Major is 4 half steps, minor is 3."
+   "meaning": "An interval of three letters. Major is 4 half steps, minor is 3.",
+   "basic": true
   },
   {
    "term": "tie",
@@ -352,7 +380,8 @@ export default {
   },
   {
    "term": "whole step",
-   "meaning": "Two half steps. Also called a tone."
+   "meaning": "Two half steps. Also called a tone.",
+   "basic": true
   }
  ]
 };

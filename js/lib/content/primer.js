@@ -22,7 +22,8 @@ export default {
    "hear": {
     "a": "E3:1 E4:1",
     "b": "E4:1 E3:1",
-    "ask": "Which one goes up?"
+    "ask": "Which one goes up?",
+    "answer": "The first pair goes up, from a low E to a higher one. The second comes down."
    }
   },
   {
@@ -36,7 +37,8 @@ export default {
    "hear": {
     "a": "A3:1 A4:1",
     "b": "A3:1 G4:1",
-    "ask": "Which pair sounds like the same note, higher up?"
+    "ask": "Which pair sounds like the same note, higher up?",
+    "answer": "The first. A up to the next A is an octave. A up to G stops one whole step short."
    }
   },
   {
@@ -49,7 +51,8 @@ export default {
    "hear": {
     "a": "C4:1 E4:1 G4:1",
     "b": "C4+E4+G4:3",
-    "ask": "Which is a melody and which is a chord?"
+    "ask": "Which is a melody and which is a chord?",
+    "answer": "The first is a melody, one note at a time. The second is a chord. They use the same three notes."
    }
   },
   {
@@ -63,7 +66,8 @@ export default {
    "hear": {
     "a": "C4:.5 D4:.5 E4:.5 F4:.5 G4:.5 F4:.5 D4:.5 C4:1.5",
     "b": "C4:.5 D4:.5 E4:.5 F4:.5 G4:.5 F4:.5 E4:.5 D4:1.5",
-    "ask": "Which one sounds finished?"
+    "ask": "Which one sounds finished?",
+    "answer": "The first. It ends on the home note, C. The second stops one step above it and leaves you waiting."
    }
   },
   {
