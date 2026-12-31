@@ -5,7 +5,7 @@ import { chain, chordSound, bassDegree } from "../gen/progression.js";
 import { degreesOf } from "../gen/melody.js";
 import { numeralChord } from "../numeral.js";
 import { noteDegree, degreeNote } from "../theory.js";
-import { nameOf, placeAbove } from "../note.js";
+import { midi, nameOf, placeAbove } from "../note.js";
 
 export const id = "line-follow";
 const EACH = 1.3;
@@ -23,9 +23,14 @@ function tops(rng, chords) {
     if (new Set(line).size > chords.length / 2) return line.map(String);
   }
 }
+const leaps = (voices) => voices.some((v, i) => i && Math.abs(midi(v.upper.at(-1)) - midi(voices[i - 1].upper.at(-1))) > 6);
 export function make(p, rng) {
-  const key = rng.pick(keysFor(p)), chords = chain(rng, { chords: p.chords, length: p.length }), top = tops(rng, chords);
-  const { events, seconds, voices } = chordSound(key, chords, { at: CUE_SECONDS, each: EACH, sound: p.sound, bassDb: p.line === "bass" ? 0 : -3, tops: top.map((d) => degreeNote(key, d)) });
+  const key = rng.pick(keysFor(p)), chords = chain(rng, { chords: p.chords, length: p.length });
+  const play = () => chordSound(key, chords, { at: CUE_SECONDS, each: EACH, sound: p.sound, bassDb: p.line === "bass" ? 0 : -3, tops: tops(rng, chords).map((d) => degreeNote(key, d)) });
+  // The chords have a ceiling. A top line that would have to drop an octave to stay under it is drawn again.
+  let made = play();
+  for (let i = 0; i < 60 && leaps(made.voices); i++) made = play();
+  const { events, seconds, voices } = made;
   return question(id, rng, {
     itemKey: `line:${p.line}`, wanted: p.line === "top" ? voices.map((v) => noteDegree(key, nameOf(v.upper[v.upper.length - 1]))) : chords.map(bassDegree),
     line: p.line, voices, key: { root: key, mode: "major" }, replays: p.replays,

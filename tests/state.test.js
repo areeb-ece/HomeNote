@@ -29,6 +29,10 @@ test("the first version of the document still loads", () => {
   const doc = JSON.parse(fs.readFileSync(new URL("fixtures/state-1.json", import.meta.url), "utf8")), note = { id: "project-w4", kind: "notes", week: 4, at: 1, text: "Home is D." };
   assert.deepEqual(readState(JSON.stringify({ ...doc, pieces: [note] })).state.pieces, [note], "project notes are kept");
 });
+test("progress saved when unanswered questions left a gap still loads", () => {
+  const doc = JSON.parse(JSON.stringify(used())); delete doc.answers[0].given;
+  assert.deepEqual(readState(JSON.stringify(doc)).state, doc);
+});
 test("damage is refused and says where", () => {
   const bad = (change) => { const s = used(); change(s); return readState(JSON.stringify(s)); };
   for (const [change, words] of [

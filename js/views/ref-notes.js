@@ -42,7 +42,8 @@ export function refNotes(el, ctx, block, { done, over }) {
         store.patch("saved", recordAnswer(store.state.saved, { drillId: plan.drill, seed, result, ms: result.ms, targetMs, at: now }));
         if (plan.check) store.patch("saved", recordNamed(store.state.saved, result.right, now));
       },
-      onDone: () => (asked >= plan.count || over() ? end() : noise(ask)),
+      // A test is always asked in full: with the noise between, eight notes take longer than a short block.
+      onDone: () => (asked >= plan.count || (!plan.check && over()) ? end() : noise(ask)),
     }));
   }
   /** Soft noise, which can be cut short once it has done most of its work. */

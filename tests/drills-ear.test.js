@@ -31,6 +31,7 @@ test("one note of an interval alone says little about the interval", () => {
   const first = (q) => q.sound.events.at(-2).notes[0];
   const p = { set: all12, directions: ["up", "down"] };
   assert.ok(bestFrom("interval-free", p, first) < 0.2, `free ${bestFrom("interval-free", p, first)}`);
+  for (const [name, pick] of [["highest", Math.max], ["lowest", Math.min]]) { const got = bestFrom("interval-free", p, (q) => pick(...notes(q))); assert.ok(got < 0.21, `${name} ${got}`); }
   assert.ok(bestFrom("interval-key", p, first) < 0.25, `in a key ${bestFrom("interval-key", p, first)}`);
 });
 test("neither the root, the lowest nor the highest note gives a chord's type or its bass away", () => {
@@ -63,6 +64,11 @@ test("a cadence question can't be guessed from its first half", () => {
 });
 test("a follow-the-line answer isn't one note held", () => {
   for (let s = 1; s < 300; s++) assert.ok(new Set(makeQuestion("line-follow", {}, s).wanted).size > 2);
+});
+test("the top line of a follow-the-line question never jumps further than half an octave", () => {
+  let far = 0;
+  for (const p of paramsUsed("line-follow")) for (let s = 1; s < 400; s++) { const top = makeQuestion("line-follow", p, s).voices.map((v) => midi(v.upper.at(-1))); far += top.some((n, i) => i && Math.abs(n - top[i - 1]) > 6); }
+  assert.equal(far, 0);
 });
 test("about 45% of detect questions are something else, half of those a half step away", () => {
   let none = 0, near1 = 0, before = null;

@@ -2,6 +2,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fitTaps, gridFrom, nudge, setBeats, beatOne, barAt, barSpan, barsOf, snapToBars, beatOf } from "../js/lib/bar-grid.js";
+import { makeQuestion } from "../js/lib/drills/index.js";
+import { chordKeys } from "../js/lib/numeral.js";
 import { createRng } from "../js/lib/rng.js";
 
 const near = (got, want, by = 0.02) => assert.ok(Math.abs(got - want) <= by, `${got} is not within ${by} of ${want}`);
@@ -54,4 +56,10 @@ test("a loop opens out to the bar lines and stays in the song", () => {
   assert.deepEqual(snapToBars(grid, 3, 7, 20), [3, 7]);
   assert.deepEqual(snapToBars(grid, 3.2, 3.2, 20), [3, 5]);
   assert.deepEqual(snapToBars(grid, 0.2, 30, 20), [0, 20]);
+});
+test("every chord a practice song uses has a key on the chart's keypad", () => {
+  for (const mode of ["major", "minor"]) for (const level of [1, 2, 3]) {
+    const { usual, rest } = chordKeys(mode), keys = [...usual, ...rest];
+    for (let s = 1; s <= 200; s++) for (const bar of makeQuestion("dictation", { mode, level, bars: 8 }, s).wanted) for (const c of bar.chords) assert.ok(keys.includes(c.replace(/@\d$/, "")), `${mode} ${level}: ${c}`);
+  }
 });

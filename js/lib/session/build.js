@@ -145,5 +145,21 @@ export function finishSession(saved, session, status, at, testNext = null) {
   const position = testNext ?? (splits(session.minutes, dayInfo(week, day)) && part === 1 ? { week, day, part: 2 } : { week, day: Math.min(LAST_DAY, day + 1), part: 1 });
   return { sessions, current: null, position };
 }
+/** The session to go on with: today's half-finished one, or a new one. */
+export function currentOrNew(saved, now, minutes) {
+  const today = dayOf(now), c = saved.current, here = (x) => x.week === saved.position.week && x.day === saved.position.day && x.part === saved.position.part;
+  if (c && c.on === today && c.minutes === minutes && here(c)) return { plan: c, resumed: true };
+  const plan = buildSession(saved, now, minutes);
+  if (!plan) return { plan: null, resumed: false };
+  const main = plan.blocks.find((b) => b.id === "main"), mainOf = (x) => x?.blocks.find((b) => b.id === "main"), begun = (x) => mainOf(x)?.test || mainOf(x)?.again?.test;
+  const left = begun(c) ? c : c?.held, old = mainOf(left);
+  // A test left half way goes on where it stopped. A session without that test holds on to it.
+  if (old?.test && main?.type === old.type && main.unit === old.unit && main.which === old.which) main.test = old.test;
+  if (old?.again?.test && main?.retest === old.retest) main.again = old.again;
+  const held = left && !main && here(left) ? { ...left, on: LONG_AGO } : null;
+  return { plan: { on: today, at: 0, ...plan, ...(held && { held }), blocks: plan.blocks.map((b) => ({ ...b, status: "waiting", spent: 0 })) }, resumed: false };
+}
+/** The day given to a session that is kept only for its test. */
+export const LONG_AGO = "2000-01-01";
 /** After two sessions in a day, stopping is the better plan. Said once. */
 export const suggestStop = (saved, today) => saved.sessions.filter((s) => dayOf(s.at) === today).length === rules.session.suggestStopAfter;

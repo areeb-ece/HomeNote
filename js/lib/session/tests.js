@@ -72,16 +72,18 @@ export function keepScores(saved, results, at, { extra = false } = {}) {
 }
 /* ── checkpoints: everything so far, in half the questions ── */
 const HEARD = new Set(["ear", "sing", "rhythm", "song"]), WRITTEN = new Set(["written", "instrument"]);
+/** How a drill is asked: "ear", "written", or null for one that has a test of its own. Playing a phrase back is by ear. */
+const askedBy = (drill) => { const { family } = drillInfo(drill); return HEARD.has(family) || drill === "echo" ? "ear" : WRITTEN.has(family) ? "written" : null; };
 const checked = (position) => finishedUnits(position).flatMap((u) => testOf(u.unit).items).filter((i) => i.drill && !i.retestUnits);
 /** @param {"written"|"ear"} which */
 export function checkpointParts(position, which) {
-  const { share } = rules.checkpoint, families = which === "ear" ? HEARD : WRITTEN;
-  return checked(position).filter((i) => families.has(drillInfo(i.drill).family)).map((i) => { const count = Math.ceil(i.count * share); return { test: i.id, count, pass: Math.floor((count * i.pass) / i.count) }; });
+  const { share } = rules.checkpoint;
+  return checked(position).filter((i) => askedBy(i.drill) === which).map((i) => { const count = Math.ceil(i.count * share); return { test: i.id, count, pass: Math.floor((count * i.pass) / i.count) }; });
 }
 /** The test items that went worst last time, furthest from their mark first. */
 export function weakest(saved, n = rules.checkpoint.repairs) {
   const far = (i) => { const last = saved.tests[i.id]?.at(-1); return last ? last.score / last.count - i.pass / i.count : -1; };
-  return checked(saved.position).filter((i) => HEARD.has(drillInfo(i.drill).family) || WRITTEN.has(drillInfo(i.drill).family)).map((i) => [far(i), i.id]).sort((a, b) => a[0] - b[0]).slice(0, n).map(([, id]) => id);
+  return checked(saved.position).filter((i) => askedBy(i.drill)).map((i) => [far(i), i.id]).sort((a, b) => a[0] - b[0]).slice(0, n).map(([, id]) => id);
 }
 /** What a test item practises, as a picker wants it. */
 export const practiceOf = (test) => { const { drill, params } = itemOf(test); return { drill, params }; };

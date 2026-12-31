@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { newState, problemWith, SESSION_MINUTES } from "../js/lib/state/schema.js";
-import { buildSession, finishSession, settled, nextWeek, dayKind, totalMinutes, coldMinutes } from "../js/lib/session/build.js";
+import { buildSession, currentOrNew, finishSession, settled, nextWeek, dayKind, totalMinutes, coldMinutes } from "../js/lib/session/build.js";
 import { createPicker, dayKeys } from "../js/lib/session/choose.js";
 import { createRun } from "../js/lib/session/run.js";
 import { recordAnswer, addCard, dueCards, gradeCard } from "../js/lib/session/review.js";
@@ -259,3 +259,16 @@ test("a student who is always wrong gets through too, with each unit's last week
 });
 test("seven right of ten, at twenty minutes a day, takes longer and gets there", () => { assert.ok(student({ skill: 0.7, minutes: 20 }).sessions > 8 * WEEKS); });
 test("three weeks away loses nothing", () => { assert.ok(student({ skill: 0.9, minutes: 30, gapAfter: 9 }).s.sessions.length > 6 * WEEKS); });
+
+test("a test left half way survives a five-minute session, and goes on where it stopped", () => {
+  const s = at(3, 5), first = currentOrNew(s, T0, 50).plan, test_ = { results: [1, 2] };
+  first.blocks.find((b) => b.id === "main").test = test_;
+  s.current = first;
+  const quick = currentOrNew(s, T0 + DAY, 5).plan;
+  assert.equal(quick.blocks.some((b) => b.id === "main"), false);
+  assert.ok(quick.held);
+  assert.equal(problemWith({ ...s, current: quick }), "");
+  // Left half way too, and then finished: either way the test is still there.
+  for (const current of [quick, quick.held]) assert.deepEqual(currentOrNew({ ...s, current }, T0 + 2 * DAY, 50).plan.blocks.find((b) => b.id === "main").test, test_);
+  assert.equal(currentOrNew({ ...at(4, 1), current: quick }, T0 + 2 * DAY, 5).plan.held, undefined, "not once the course has moved on");
+});

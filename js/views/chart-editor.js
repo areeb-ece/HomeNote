@@ -1,11 +1,9 @@
 // The chart editor: bars with a line each for melody, bass and chords, and a keypad that types
 // into one line at a time. Used by the Song lab and as the answer input of the dictation drill.
 import { h, icon, noteText, plainMusic } from "../ui.js";
-import { showNumeral, sayNumeral, chordsInKey } from "../lib/numeral.js";
+import { showNumeral, sayNumeral, chordsInKey, chordKeys } from "../lib/numeral.js";
 
 const LABEL = { melody: "Melody", bass: "Bass", chords: "Chords" };
-// Borrowed chords and dominants of other chords, kept out of the way until asked for.
-const MORE = ["iv", "bVI", "bVII", "bIII", "V/V", "V/vi", "V/ii", "V7"];
 const NUMBERS = ["1", "2", "3", "4", "5", "6", "7"];
 const MOST = 16, MAX_BARS = 64;
 const TEXT_FIELD = "input:not([type=button], [type=checkbox], [type=radio]), textarea, select, [contenteditable]:not([contenteditable=false])";
@@ -108,9 +106,9 @@ export function chartEditor({ bars, sections, parts, mode = "major", value = [],
         press(drawn("♯"), () => bend("#"), { class: "answer-key", "data-key": "#", "aria-label": "Sharp the last number" }));
       return;
     }
-    const list = mode === "minor" ? [] : MORE;
-    const extra = list.length ? press("More", () => { more = !more; drawKeys(); keys.querySelector("[data-more]").focus(); }, { class: "answer-key", "data-more": "", "aria-expanded": String(more) }) : null;
-    keys.replaceChildren(...diatonic(mode).map((n) => key("chords", n)), ...[extra].filter(Boolean), ...(more ? list.map((n) => key("chords", n)) : []));
+    const { usual, rest: list } = chordKeys(mode);
+    const extra = press("More", () => { more = !more; drawKeys(); keys.querySelector("[data-more]").focus(); }, { class: "answer-key", "data-more": "", "aria-expanded": String(more) });
+    keys.replaceChildren(...usual.map((n) => key("chords", n)), extra, ...(more ? list.map((n) => key("chords", n)) : []));
   }
   // A click or tap on a key leaves the focus on the line, so Enter still goes to the next bar.
   pad.addEventListener("mousedown", (e) => e.preventDefault());

@@ -2,14 +2,13 @@
 import { h, clear } from "../ui.js";
 import rules from "../lib/content/rules.js";
 import { SESSION_MINUTES } from "../lib/state/schema.js";
-import { settled, nextWeek, dayKind, coldMinutes } from "../lib/session/build.js";
+import { currentOrNew, settled, nextWeek, dayKind, coldMinutes } from "../lib/session/build.js";
 import { unitAt, lessonOf, READY_WEEKS } from "../lib/session/course.js";
 import { itemOf } from "../lib/session/tests.js";
 import { extraCheck } from "../lib/session/reference.js";
 import { dayOf } from "../lib/date.js";
 import { say } from "./bits.js";
 import { coldCheck, coldDue } from "./cold.js";
-import { currentOrNew } from "./session.js";
 
 const MAIN = { lesson: (b) => ["New: ", say(lessonOf(b.lesson).title)], mixed: () => "Mixed problems", selfTest: () => "Self-test", passTest: () => "Unit test", checkpoint: (b) => ({ written: "Mixed test on paper", ear: "Mixed test by ear", again: "Both repaired parts again" })[b.which], repair: (b) => ["Repair: ", say(itemOf(b.test).label)] };
 

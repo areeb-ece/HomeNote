@@ -106,3 +106,10 @@ export function sayNumeral(text) {
   const bass = p.bass === 3 ? ", third in the bass" : p.bass === 5 ? ", fifth in the bass" : "";
   return name + bass + (p.of == null ? "" : " of " + sayNumeral(p.of));
 }
+
+// Borrowed chords and dominants of other chords, kept out of the way until asked for.
+const REST = { major: ["iv", "bVI", "bVII", "bIII", "V/V", "V/vi", "V/ii", "V7"], minor: ["V7", "IV", "bII"] };
+/** The chords to offer when a song is written down. Minor keys use a major V so often that it stands with the usual ones. */
+export const chordKeys = (mode) => ({
+  usual: chordsInKey("C", mode).flatMap(({ numeral }) => (mode === "minor" && numeral === "v" ? ["v", "V"] : [numeral])), rest: REST[mode] ?? REST.major,
+});

@@ -44,7 +44,6 @@ const bool = is((x) => typeof x === "boolean", "true or false");
 const text = is((x) => typeof x === "string", "text");
 const day = is(isDay, "a day like 2026-12-31");
 const oneOf = (...list) => is((x) => list.includes(x), `one of ${list.join(", ")}`);
-const any = () => "";
 const maybe = (rule) => (x) => (x === null ? "" : rule(x));
 const plain = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const list = (rule) => (x) => {
@@ -68,7 +67,8 @@ const shape = (fields) => (x) => {
 const either = (field, rules) => (x) => (!plain(x) ? "should be a group of values" : Object.hasOwn(rules, x[field]) ? rules[x[field]](x) : `${field} should be one of ${Object.keys(rules).join(", ")}`);
 
 const tone = shape({ at: num, len: num, note: text });
-const answer = shape({ itemKey: text, drillId: text, right: bool, ms: num, given: any, wanted: any, seed: num, at: num });
+// `given` and `wanted` may be missing: answers that ran out of time were once saved without them.
+const answer = shape({ itemKey: text, drillId: text, right: bool, ms: num, seed: num, at: num });
 const document_ = shape({
   schema: int(SCHEMA, SCHEMA),
   settings: shape({

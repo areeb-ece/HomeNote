@@ -2,26 +2,13 @@
 // place to come back to the same day.
 import { h, clear, icon } from "../ui.js";
 import rules from "../lib/content/rules.js";
-import { buildSession, finishSession, settled, coldMinutes, suggestStop } from "../lib/session/build.js";
+import { currentOrNew, finishSession, settled, coldMinutes, suggestStop, LONG_AGO } from "../lib/session/build.js";
 import { dayOf } from "../lib/date.js";
 import { BLOCKS } from "./blocks.js";
 import { coldCheck, coldDue } from "./cold.js";
 import { openMic } from "./mic.js";
 
 const root = document.documentElement;
-
-/** The session to go on with: today's half-finished one, or a new one. */
-export function currentOrNew(saved, now, minutes) {
-  const today = dayOf(now), c = saved.current;
-  if (c && c.on === today && c.minutes === minutes && c.week === saved.position.week && c.day === saved.position.day && c.part === saved.position.part) return { plan: c, resumed: true };
-  const plan = buildSession(saved, now, minutes);
-  if (!plan) return { plan: null, resumed: false };
-  // A test left half way yesterday goes on where it stopped.
-  const old = c?.blocks.find((b) => b.id === "main"), main = plan.blocks.find((b) => b.id === "main");
-  if (old?.test && main?.type === old.type && main.unit === old.unit && main.which === old.which) main.test = old.test;
-  if (old?.again?.test && main?.retest === old.retest) main.again = old.again;
-  return { plan: { on: today, at: 0, ...plan, blocks: plan.blocks.map((b) => ({ ...b, status: "waiting", spent: 0 })) }, resumed: false };
-}
 
 export default {
   id: "session",
@@ -102,7 +89,9 @@ export default {
       const main = plan.blocks.find((b) => b.id === "main"), unfinished = main?.test && main.status === "partial";
       const patch = finishSession(saved, plan, status, Date.now(), main?.next ?? null);
       // A test that ran out of time is kept, to go on with next time.
-      if (unfinished) patch.current = { ...plan, on: "2000-01-01" };
+      if (unfinished) patch.current = { ...plan, on: LONG_AGO };
+      // So is one from before, when this session had no room for it.
+      else if (plan.held && !patch.position) patch.current = plan.held;
       store.patch("saved", patch);
       store.state.minutesNow = null;
       bar.hidden = true;
