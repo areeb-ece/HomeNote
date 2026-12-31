@@ -21,7 +21,11 @@
     "endsHome": 0.33
    },
    "targetMs": 8000,
-   "noMic": "Tap one of the three candidates."
+   "noMic": "Tap one of the three candidates.",
+   "explain": {
+    "right": "{home} is home. The phrase settles there.",
+    "wrong": "{home} is home. Play the two endings and listen for which one feels finished."
+   }
   },
   {
    "id": "ends-home",
@@ -39,7 +43,11 @@
      "major"
     ]
    },
-   "targetMs": 4000
+   "targetMs": 4000,
+   "explain": {
+    "home": "The last note is home, so the phrase could stop there.",
+    "away": "The last note isn't home. Hear the home note after it, and how it finishes the phrase."
+   }
   },
   {
    "id": "degree-id",
@@ -63,7 +71,22 @@
     "octaves": 1
    },
    "targetMs": 4000,
-   "notes": "Cue the key first: I IV V I in the drill key (i iv V i in minor), one chord per beat, then 400 ms of silence."
+   "notes": "Cue the key first: I IV V I in the drill key (i iv V i in minor), one chord per beat, then 400 ms of silence.",
+   "explain": {
+    "1": "1 is home. It feels finished.",
+    "2": "2 sits one step above home and wants to step down to 1 or up to 3.",
+    "3": "3 is settled and gives a major key its bright color.",
+    "4": "4 leans down a half step to 3.",
+    "5": "5 is settled and strong. It points at home without being home.",
+    "6": "6 is mild and a little sad. It is the home note of the relative minor.",
+    "7": "7 is a half step below home and pulls up to it.",
+    "b3": "b3 is what makes a key minor. It sounds darker than 3.",
+    "b6": "b6 leans down a half step to 5.",
+    "b7": "b7 sits a whole step below home, so its pull is weaker than 7's.",
+    "b2": "b2 is a half step above home and presses down onto it.",
+    "#4": "#4 is a half step above 4 and pushes up to 5.",
+    "other": "Hear the note, then home, and notice which way it leans."
+   }
   },
   {
    "id": "degree-seq",
@@ -93,7 +116,11 @@
     "keys": "random"
    },
    "targetMs": 20000,
-   "notes": "Cue the key first: I IV V I in the drill key (i iv V i in minor), one chord per beat, then 400 ms of silence."
+   "notes": "Cue the key first: I IV V I in the drill key (i iv V i in minor), one chord per beat, then 400 ms of silence.",
+   "explain": {
+    "right": "All of them.",
+    "wrong": "Listen again with the numbers in front of you. The first and last notes are the ones to get first."
+   }
   },
   {
    "id": "sing-degree",
@@ -115,7 +142,13 @@
     ]
    },
    "targetMs": 6000,
-   "noMic": "Sing, press to hear the answer, then mark yourself."
+   "noMic": "Sing, press to hear the answer, then mark yourself.",
+   "explain": {
+    "1": "1 is home, the last chord's lowest note.",
+    "3": "3 is the bright middle note of the home chord. Sing 1 2 3 to reach it.",
+    "5": "5 is the top note of the home chord in its basic form. Sing 1 3 5 to reach it.",
+    "other": "Sing up from 1 until you reach it, then sing it on its own."
+   }
   },
   {
    "id": "sing-pattern",
@@ -140,7 +173,11 @@
     "bpm": 60
    },
    "targetMs": 0,
-   "noMic": "Sing with the marker and mark yourself."
+   "noMic": "Sing with the marker and mark yourself.",
+   "explain": {
+    "right": "Every note was on.",
+    "wrong": "Play it, then sing the notes that were off on their own before you try again."
+   }
   },
   {
    "id": "step-leap",
@@ -460,7 +497,11 @@
     "keyCount": 1
    },
    "targetMs": 0,
-   "noMic": "Use the on-screen fretboard or piano."
+   "noMic": "Use the on-screen fretboard or piano.",
+   "explain": {
+    "right": "Every note, in order.",
+    "wrong": "Play the phrase once more, sing it, then find it. Singing first makes the finding easier."
+   }
   },
   {
    "id": "phrase-memory",
@@ -540,7 +581,13 @@
    },
    "targetMs": 0,
    "noMic": "Sing and hold the note, press to hear it, then mark yourself: matched, a little off, or far off. Typing the cents from a tuner also works.",
-   "notes": "Only the first check of the day counts, and only if the app has played no pitched sound for 60 minutes. See docs/03-exercises.md."
+   "notes": "Only the first check of the day counts, and only if the app has played no pitched sound for 60 minutes. See docs/03-exercises.md.",
+   "explain": {
+    "right": "That is close enough to count.",
+    "high": "You were above it. Listen to the true note and let your memory settle on it.",
+    "low": "You were below it. Listen to the true note and let your memory settle on it.",
+    "wrong": "Listen to the true note and let your memory settle on it."
+   }
   },
   {
    "id": "ref-detect",
@@ -597,7 +644,12 @@
     "toleranceMs": 80,
     "repeats": 2
    },
-   "targetMs": 0
+   "targetMs": 0,
+   "explain": {
+    "even": "Your taps sat right on the click.",
+    "early": "You were about {ms} ms early on average. Wait for the click.",
+    "late": "You were about {ms} ms late on average. Think of the next hit a little sooner."
+   }
   },
   {
    "id": "rhythm-id",
@@ -650,7 +702,11 @@
     "maxFret": 12
    },
    "targetMs": 5000,
-   "noMic": "Tap the on-screen fretboard."
+   "noMic": "Tap the on-screen fretboard.",
+   "explain": {
+    "string": "{note} is at fret {frets}. The dots at frets 5 and 7 are good landmarks.",
+    "keys": "{note} is in the same place in every octave. The groups of two and three black keys are the landmarks."
+   }
   },
   {
    "id": "staff-read",
@@ -668,7 +724,12 @@
     "from": "E3",
     "to": "E6"
    },
-   "targetMs": 5000
+   "targetMs": 5000,
+   "explain": {
+    "on": "{note} sits on {where}, counting from the bottom.",
+    "above": "{note} is above the five lines, so count up from the top line: F, then G in the space above it.",
+    "below": "{note} is below the five lines, so count down from the bottom line: E, then D in the space below it."
+   }
   },
   {
    "id": "spell-scale",
@@ -688,7 +749,12 @@
     "roots": "drillKeysMajor",
     "avoidDoubles": true
    },
-   "targetMs": 60000
+   "targetMs": 60000,
+   "explain": {
+    "right": "Right notes, right names.",
+    "spelling": "Right sound, wrong name. Each letter is used once.",
+    "wrong": "Write the seven letters first, one of each. Then add sharps or flats to fit the steps of the scale."
+   }
   },
   {
    "id": "key-signature",
@@ -710,7 +776,13 @@
      "flats"
     ]
    },
-   "targetMs": 8000
+   "targetMs": 8000,
+   "explain": {
+    "sharps": "The last sharp is a half step below home. Here that is {last}, so home is {key}.",
+    "flats": "The second-to-last flat names the key. Here that is {before}.",
+    "oneFlat": "One flat is the exception to learn by heart: it is F major.",
+    "minor": "A minor key borrows the signature of the major key three half steps above it."
+   }
   },
   {
    "id": "interval-name",
