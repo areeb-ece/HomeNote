@@ -1,5 +1,5 @@
 {
- "note": "One lesson per new idea. hear.a and hear.b use the sound notation in docs/04-audio.md. background is for someone new to theory: why the idea matters and how to think about it.",
+ "note": "One lesson per new idea. hear.a and hear.b use the sound notation in docs/04-audio.md. background is for someone new to theory: why the idea matters and how to think about it. hear.answer is shown once both examples have been heard. drone is the home note to sing against. write.check lets the app mark an answer: words in order, | between spellings that are both right, ? after a word that may be left out; anyOrder when order doesn't matter.",
  "lessons": [
   {
    "id": "w01-1",
@@ -19,13 +19,16 @@
    "hear": {
     "a": "X:1 x:1 x:1 x:1 X:1 x:1 x:1 x:1",
     "b": "X:1 x:1 x:1 X:1 x:1 x:1",
-    "ask": "Which one feels like groups of four, and which like groups of three?"
+    "ask": "Which one feels like groups of four, and which like groups of three?",
+    "answer": "The first is in fours: a strong click, then three light ones. The second is in threes."
    },
    "sing": "Count \"1 2 3 4\" aloud while the click plays, louder on 1.",
+   "drone": null,
    "play": "Play one low E on beat 1 of each bar for eight bars, muting it before beat 1 comes round again.",
    "write": {
     "task": "Mark the downbeats in this row of beats, in 4/4: x x x x x x x x",
-    "answer": "Beats 1 and 5 of the row"
+    "answer": "Beats 1 and 5 of the row",
+    "check": "1 5"
    },
    "card": {
     "front": "Clap two bars of 4/4 and stress every downbeat.",
@@ -52,9 +55,11 @@
     "a": "E3:4 E3:2 E3:2 E3:1 E3:1 E3:1 E3:1",
     "b": "E3:.5 E3:.5 E3:.5 E3:.5 E3:.5 E3:.5 E3:.5 E3:.5",
     "ask": "Where do the notes start to land between the clicks?",
+    "answer": "In the second one. Eighth notes land on each click and halfway to the next.",
     "click": true
    },
    "sing": "Say \"1 and 2 and 3 and 4 and\", then sing one note for each length.",
+   "drone": "C3",
    "play": "On one string, play a bar of each length without stopping between bars.",
    "write": {
     "task": "Fill one 4/4 bar using exactly one half note, one quarter note and some eighths.",
@@ -84,13 +89,16 @@
    "hear": {
     "a": "E3:1 F3:1",
     "b": "E3:1 F#3:1",
-    "ask": "Which second note sits closer to the first?"
+    "ask": "Which second note sits closer to the first?",
+    "answer": "The first. E to F is a half step, and E to F# is a whole step."
    },
    "sing": "Sing a note, then the note one half step up, then one whole step up.",
+   "drone": "C3",
    "play": "Go up the low E string one fret at a time from open to fret 12, naming every note.",
    "write": {
     "task": "Name the note one half step above B, and one whole step above E.",
-    "answer": "C; F#"
+    "answer": "C; F#",
+    "check": "C F#"
    },
    "card": {
     "front": "Which two pairs of letters are only a half step apart?",
@@ -117,9 +125,11 @@
     "a": "E3:.25 E3:.25 E3:.25 E3:.25 E3:.25 E3:.25 E3:.25 E3:.25",
     "b": "E3:.25 E3:.25 r:.25 E3:.25 E3:.25 E3:.25 r:.25 E3:.25",
     "ask": "Which part of each beat goes silent in the second one: \"e\", \"and\" or \"a\"?",
+    "answer": "The \"and\" goes silent. \"1\", \"e\" and \"a\" still sound.",
     "click": true
    },
    "sing": "Say \"1 e and a\" evenly, then whisper the \"and\".",
+   "drone": null,
    "play": "Play sixteenths on a muted string and leave out a different part of the beat in each bar.",
    "write": {
     "task": "Write one beat that sounds only on \"1\" and \"a\".",
@@ -149,13 +159,16 @@
    "hear": {
     "a": "E2:1 E3:1",
     "b": "E2:1 D3:1",
-    "ask": "Which pair sounds like the same note, higher up?"
+    "ask": "Which pair sounds like the same note, higher up?",
+    "answer": "The first. E up to the next E is an octave. The second falls one whole step short."
    },
    "sing": "Sing a comfortable note, then the same note an octave higher or lower.",
+   "drone": "C3",
    "play": "Find an octave from any low E string note: two strings over and two frets up.",
    "write": {
     "task": "Give the other name for C#, Eb and Bb.",
-    "answer": "Db; D#; A#"
+    "answer": "Db; D#; A#",
+    "check": "Db D# A#"
    },
    "card": {
     "front": "Play Ab on two different strings.",
@@ -181,9 +194,11 @@
    "hear": {
     "a": "C4:1 D4:1 E4:1 G4:1",
     "b": "C4:1 E4:1 D4:1 G4:1",
-    "ask": "Which one keeps climbing the whole way?"
+    "ask": "Which one keeps climbing the whole way?",
+    "answer": "The first. In the second, the third note steps back down."
    },
    "sing": "Trace the shape of a melody with your finger while you hum it.",
+   "drone": null,
    "play": "Play the four notes shown on the staff, then find them on the piano roll.",
    "write": {
     "task": "Place the written notes E4, G4 and B4 on the treble staff.",
@@ -213,13 +228,16 @@
    "hear": {
     "a": "C4:.5 D4:.5 E4:.5 F4:.5 G4:.5 A4:.5 B4:.5 C5:1",
     "b": "C4:.5 D4:.5 Eb4:.5 F4:.5 G4:.5 Ab4:.5 Bb4:.5 C5:1",
-    "ask": "Which one is brighter, and on which note did the difference start?"
+    "ask": "Which one is brighter, and on which note did the difference start?",
+    "answer": "The first, which is major, is brighter. The difference starts on the third note: E in the first, Eb in the second."
    },
    "sing": "Sing up the major scale, slowing down at both half steps.",
+   "drone": "C3",
    "play": "On the low E string, play G major with one finger: frets 3, 5, 7, 8, 10, 12, 14, 15.",
    "write": {
     "task": "Write D major.",
-    "answer": "D E F# G A B C#"
+    "answer": "D E F# G A B C#",
+    "check": "D E F# G A B C#"
    },
    "card": {
     "front": "Spell E major from memory.",
@@ -245,13 +263,16 @@
    "hear": {
     "a": "C4+E4+G4:2 G4:1 C4:1",
     "b": "C4+E4+G4:2 B4:1 C5:1",
-    "ask": "Both end on 1. Which note came just before it each time?"
+    "ask": "Both end on 1. Which note came just before it each time?",
+    "answer": "5 in the first, 7 in the second. 5 drops a long way to home, and 7 leans into it from a half step below."
    },
    "sing": "Sing 1-3-5-3-1 over a drone, using the numbers as words.",
+   "drone": "C3",
    "play": "Play a major scale from five different roots, saying the numbers aloud.",
    "write": {
     "task": "In G major, name notes 3, 5 and 7.",
-    "answer": "B; D; F#"
+    "answer": "B; D; F#",
+    "check": "B D F#"
    },
    "card": {
     "front": "Which number is C# in A major?",
@@ -277,13 +298,16 @@
    "hear": {
     "a": "G2:.5 A2:.5 B2:.5 C3:.5 D3:.5 E3:.5 F#3:.5 G3:1",
     "b": "A2:.5 B2:.5 C#3:.5 D3:.5 E3:.5 F#3:.5 G#3:.5 A3:1",
-    "ask": "What stays the same, and what changes?"
+    "ask": "What stays the same, and what changes?",
+    "answer": "The pattern of steps stays the same, so both are major scales. Home moves up a whole step, from G to A."
    },
    "sing": "Sing the numbers while you play the shape.",
+   "drone": "G3",
    "play": "Play the shape from frets 3, 5 and 8, naming each key first.",
    "write": {
     "task": "Which key do you get with the root on fret 5 of the low E string?",
-    "answer": "A major"
+    "answer": "A major",
+    "check": "A major?"
    },
    "card": {
     "front": "Play Bb major with the movable shape.",
@@ -309,13 +333,16 @@
    "hear": {
     "a": "C4+E4+G4:2 B4:2 C5:2",
     "b": "C4+E4+G4:2 B4:2 A4:2",
-    "ask": "Which ending releases the tension?"
+    "ask": "Which ending releases the tension?",
+    "answer": "The first. 7 rises the last half step to 1. The second moves away from home and leaves you waiting."
    },
    "sing": "Sing 7 over a drone, hold it, then let it rise to 1. Do the same with 4 to 3.",
+   "drone": "C3",
    "play": "Write a short phrase that stops on a leaning note, then play the note that resolves it.",
    "write": {
     "task": "In D major, which notes do C# and G want to move to?",
-    "answer": "D; F#"
+    "answer": "D; F#",
+    "check": "D F#"
    },
    "card": {
     "front": "Sing 4 in any key, then resolve it.",
@@ -341,13 +368,16 @@
    "hear": {
     "a": "G4:.5 A4:.5 B4:.5 C5:.5 D5:.5 E5:.5 F#5:.5 G5:1",
     "b": "G4:.5 A4:.5 B4:.5 C5:.5 D5:.5 E5:.5 F5:.5 G5:1",
-    "ask": "Which one sounds finished as G major?"
+    "ask": "Which one sounds finished as G major?",
+    "answer": "The first. With a plain F, the scale loses the half step that leads up to G."
    },
    "sing": "Say the sharp order aloud twice: F C G D A E B.",
+   "drone": "G3",
    "play": "Play the scales of G, D and A, naming the sharps as you reach them.",
    "write": {
     "task": "Which major key has three sharps, and what are they?",
-    "answer": "A major: F# C# G#"
+    "answer": "A major: F# C# G#",
+    "check": "A major? F# C# G#"
    },
    "card": {
     "front": "Name the major key whose last sharp is D#.",
@@ -373,13 +403,16 @@
    "hear": {
     "a": "F4:.5 G4:.5 A4:.5 Bb4:.5 C5:.5 D5:.5 E5:.5 F5:1",
     "b": "F4:.5 G4:.5 A4:.5 B4:.5 C5:.5 D5:.5 E5:.5 F5:1",
-    "ask": "In which one does the fourth note settle down to the third?"
+    "ask": "In which one does the fourth note settle down to the third?",
+    "answer": "The first. Bb is a half step above A and leans down to it. The plain B is a whole step away and doesn't."
    },
    "sing": "Say the flat order aloud twice: B E A D G C F.",
+   "drone": "F3",
    "play": "Play F, Bb and Eb major, naming the flats as you reach them.",
    "write": {
     "task": "Write Eb major.",
-    "answer": "Eb F G Ab Bb C D"
+    "answer": "Eb F G Ab Bb C D",
+    "check": "Eb F G Ab Bb C D"
    },
    "card": {
     "front": "Which major key has four flats?",
@@ -405,9 +438,11 @@
    "hear": {
     "a": "C4+E4+G4:2 G3+B3+D4:2 C4+E4+G4:2",
     "b": "C4+E4+G4:2 F#3+A#3+C#4:2 C4+E4+G4:2",
-    "ask": "Which middle chord sounds closely related to the first?"
+    "ask": "Which middle chord sounds closely related to the first?",
+    "answer": "The G chord, in the first. C and G are neighbours on the circle. F# is on the opposite side."
    },
    "sing": "Sing 1, then 5, then make that 5 your new 1.",
+   "drone": "C3",
    "play": "Play major scales around the circle from C to E, one octave each.",
    "write": {
     "task": "Which notes differ between D major and A major?",
@@ -437,13 +472,16 @@
    "hear": {
     "a": "C4:1 D4:1 E4:1 C4:1",
     "b": "E4:1 F#4:1 G#4:1 E4:1",
-    "ask": "Is it the same tune?"
+    "ask": "Is it the same tune?",
+    "answer": "Yes. Both are 1 2 3 1. The first is in C and the second is in E."
    },
    "sing": "Hum a tune you know, then start it from a different note.",
+   "drone": "C3",
    "play": "Play one short tune in C, G and E.",
    "write": {
     "task": "Move A B C# E from A major to D major.",
-    "answer": "D E F# A (1 2 3 5)"
+    "answer": "D E F# A (1 2 3 5)",
+    "check": "D E F# A"
    },
    "card": {
     "front": "Play 1 3 4 5 in F, then in B.",
@@ -469,13 +507,16 @@
    "hear": {
     "a": "C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2",
     "b": "C4:1 C4:1 G4:1 G4:1 F4:1 F4:1 G4:2",
-    "ask": "Only one of these starts like the tune you know. Which notes changed?"
+    "ask": "Only one of these starts like the tune you know. Which notes changed?",
+    "answer": "The first is the start of \"Twinkle, Twinkle, Little Star\". In the second, the two A's (6) became F's (4)."
    },
    "sing": "Sing the phrase from memory before you write anything.",
+   "drone": "C3",
    "play": "Work out the first phrase of a simple tune, then play it from your numbers.",
    "write": {
     "task": "Write the first example in numbers.",
-    "answer": "1 1 5 5 6 6 5"
+    "answer": "1 1 5 5 6 6 5",
+    "check": "1 1 5 5 6 6 5"
    },
    "card": {
     "front": "What do you find before you write a melody down?",
@@ -501,13 +542,16 @@
    "hear": {
     "a": "C4:1 D4:1 C4+D4:2",
     "b": "C4:1 E4:1 C4+E4:2",
-    "ask": "Which is a second and which is a third?"
+    "ask": "Which is a second and which is a third?",
+    "answer": "The first is a second: C D, two letters. The second is a third: C D E, three letters."
    },
    "sing": "Sing 1-2, then 1-3, over a drone.",
+   "drone": "C3",
    "play": "On two neighbouring strings, find a third above C, D and E inside C major.",
    "write": {
     "task": "What number is each: D up to B; F# up to A; G up to C?",
-    "answer": "Sixth; third; fourth"
+    "answer": "Sixth; third; fourth",
+    "check": "sixth third fourth"
    },
    "card": {
     "front": "What size of interval is Eb up to C?",
@@ -533,13 +577,16 @@
    "hear": {
     "a": "G3:1 B3:1 G3+B3:2",
     "b": "G3:1 D4:1 G3+D4:2",
-    "ask": "Which pair blends into something open and hollow?"
+    "ask": "Which pair blends into something open and hollow?",
+    "answer": "The second, a perfect fifth. The first is a major third, which is warmer."
    },
    "sing": "From one note, sing 1 up to each scale note in turn.",
+   "drone": "G3",
    "play": "Play each interval above the same G, using your scale shape to find the top note.",
    "write": {
     "task": "Name D up to B, and A up to E.",
-    "answer": "Major sixth; perfect fifth"
+    "answer": "Major sixth; perfect fifth",
+    "check": "major sixth perfect fifth"
    },
    "card": {
     "front": "Play a major sixth above C.",
@@ -565,13 +612,16 @@
    "hear": {
     "a": "A3:1 C#4:1 A3+C#4:2",
     "b": "A3:1 C4:1 A3+C4:2",
-    "ask": "Which third is darker?"
+    "ask": "Which third is darker?",
+    "answer": "The second, a minor third. It is one half step smaller than the first."
    },
    "sing": "Sing a major third, then lower the top note by a half step.",
+   "drone": "A3",
    "play": "Play a major third on every pair of neighbouring strings, then pull the top note back one fret.",
    "write": {
     "task": "Name E up to G, and D up to Bb.",
-    "answer": "Minor third; minor sixth"
+    "answer": "Minor third; minor sixth",
+    "check": "minor third minor sixth"
    },
    "card": {
     "front": "Spell a minor third above F.",
@@ -597,13 +647,16 @@
    "hear": {
     "a": "E2:1 B2:1 E2+B2+E3:2",
     "b": "E2:1 A2:1 E2+A2+E3:2",
-    "ask": "Which one is settled with the lowest note as the root?"
+    "ask": "Which one is settled with the lowest note as the root?",
+    "answer": "The first. In a fifth the lower note is the root. In a fourth, the upper note feels like the root."
    },
    "sing": "Sing 1-5-1, then 1-4-1.",
+   "drone": "E3",
    "play": "Harmonize a one-string riff in fifths, then move the top note to make fourths.",
    "write": {
     "task": "Name the notes in F5 and Bb5.",
-    "answer": "F C; Bb F"
+    "answer": "F C; Bb F",
+    "check": "F C Bb F"
    },
    "card": {
     "front": "Play a fifth above D, then a fourth above D.",
@@ -629,13 +682,17 @@
    "hear": {
     "a": "F3:1 B3:1 F3+B3:2",
     "b": "F3:1 C4:1 F3+C4:2",
-    "ask": "Which one is restless?"
+    "ask": "Which one is restless?",
+    "answer": "The first, a tritone. The second is a perfect fifth, one half step wider, and it rests."
    },
    "sing": "Sing 4, then 7, then resolve 7 up to 1.",
+   "drone": "C3",
    "play": "Play a fifth shape, then lower its top note one fret.",
    "write": {
     "task": "Which two notes make the tritone in G major?",
-    "answer": "C and F#"
+    "answer": "C and F#",
+    "anyOrder": true,
+    "check": "C F#"
    },
    "card": {
     "front": "Name the interval from B up to F.",
@@ -661,9 +718,11 @@
    "hear": {
     "a": "C4+E4:2 C4+A4:2 C4+G4:2",
     "b": "C4+Db4:2 C4+B4:2 C4+F#4:2",
-    "ask": "Which group wants to move somewhere?"
+    "ask": "Which group wants to move somewhere?",
+    "answer": "The second. Its intervals are a minor second, a major seventh and a tritone."
    },
    "sing": "Sing against a drone: a fifth, then a second, and feel the difference.",
+   "drone": "C3",
    "play": "Play all twelve intervals above one note and sort them from settled to tense.",
    "write": {
     "task": "Sort these: major third, minor second, perfect fifth, major seventh.",
@@ -693,13 +752,16 @@
    "hear": {
     "a": "C4:1 E4:1 C4+E4:2",
     "b": "E4:1 C5:1 E4+C5:2",
-    "ask": "Same two letters. Which one is wider?"
+    "ask": "Same two letters. Which one is wider?",
+    "answer": "The second. E up to C is a sixth. C up to E is a third."
    },
    "sing": "Sing 1 up to 3, then 3 up to 1.",
+   "drone": "C3",
    "play": "Play a third, then move its low note up an octave to make a sixth.",
    "write": {
     "task": "What does each become when flipped: major third; perfect fourth; minor seventh?",
-    "answer": "Minor sixth; perfect fifth; major second"
+    "answer": "Minor sixth; perfect fifth; major second",
+    "check": "minor sixth perfect fifth major second"
    },
    "card": {
     "front": "Flip a minor third.",
@@ -725,13 +787,16 @@
    "hear": {
     "a": "C3+D3:2",
     "b": "C3+D4:2",
-    "ask": "Same letters. Which is softer?"
+    "ask": "Same letters. Which is softer?",
+    "answer": "The second. The notes are a ninth apart, so they rub less than a second does."
    },
    "sing": "Sing 1, then 2 in the octave above if you can reach it. If not, sing it low.",
+   "drone": "C3",
    "play": "Play a tenth: low E string root and the third above the octave on the G string.",
    "write": {
     "task": "What are the simple versions of a ninth and a thirteenth?",
-    "answer": "A second; a sixth"
+    "answer": "A second; a sixth",
+    "check": "second sixth"
    },
    "card": {
     "front": "How many half steps are in a major tenth?",
@@ -757,9 +822,11 @@
    "hear": {
     "a": "C4:.5 D4:.5 E4:.5 F4:.5 E4:.5 D4:.5 C4:1",
     "b": "C4:.5 G4:.5 F4:.5 E4:.5 D4:.5 E4:.5 C4:1",
-    "ask": "Where is the leap, and what happens after it?"
+    "ask": "Where is the leap, and what happens after it?",
+    "answer": "In the second, from C up to G. After the leap the tune turns round and comes down by step."
    },
    "sing": "Sing a phrase of steps, then change one step to a leap.",
+   "drone": "C3",
    "play": "Harmonize a short melody in thirds that stay in the key.",
    "write": {
     "task": "Mark the leaps: 1 2 3 5 4 3 1.",
@@ -789,13 +856,16 @@
    "hear": {
     "a": "C4+E4+G4:2 C4:1 E4:1 G4:1 C4+E4+G4:2",
     "b": "C4+Eb4+G4:2 C4:1 Eb4:1 G4:1 C4+Eb4+G4:2",
-    "ask": "Listen to the middle note. Which triad is darker?"
+    "ask": "Listen to the middle note. Which triad is darker?",
+    "answer": "The second, C minor. Its middle note is Eb, a half step below the E in C major."
    },
    "sing": "Sing root, third, fifth and back for each one.",
+   "drone": "C3",
    "play": "Build a major and a minor triad from five different roots.",
    "write": {
     "task": "Spell A major and F minor.",
-    "answer": "A C# E; F Ab C"
+    "answer": "A C# E; F Ab C",
+    "check": "A C# E F Ab C"
    },
    "card": {
     "front": "Spell Bb minor.",
@@ -821,13 +891,16 @@
    "hear": {
     "a": "B3+D4+F4:2 B3:1 D4:1 F4:1",
     "b": "C4+E4+G#4:2 C4:1 E4:1 G#4:1",
-    "ask": "Which one is narrow and tense, and which is wide and dreamy?"
+    "ask": "Which one is narrow and tense, and which is wide and dreamy?",
+    "answer": "The first is diminished, narrow and tense. The second is augmented, wide and dreamy."
    },
    "sing": "Sing the outer two notes of each. One is a tritone, the other a minor sixth in half steps.",
+   "drone": "C3",
    "play": "Play a major triad, raise its fifth, then play a minor triad and lower its fifth.",
    "write": {
     "task": "Spell F# diminished and G augmented.",
-    "answer": "F# A C; G B D#"
+    "answer": "F# A C; G B D#",
+    "check": "F# A C G B D#"
    },
    "card": {
     "front": "Which triad is made of two minor thirds?",
@@ -853,13 +926,16 @@
    "hear": {
     "a": "C4+E4+G4:1 E4+G4+C5:1 G4+C5+E5:2",
     "b": "C4+Eb4+G4:1 Eb4+G4+C5:1 G4+C5+Eb5:2",
-    "ask": "What moves in the second set compared with the first?"
+    "ask": "What moves in the second set compared with the first?",
+    "answer": "Only the third of the chord. Every E becomes Eb, and C and G stay put."
    },
    "sing": "Sing the lowest note of each shape.",
+   "drone": "C3",
    "play": "Play the three C major shapes, then move them all up two frets to make D major.",
    "write": {
     "task": "Which string holds the third in the 5-5-3 shape?",
-    "answer": "The B string"
+    "answer": "The B string",
+    "check": "B string?"
    },
    "card": {
     "front": "Turn the 5-5-3 shape into C minor.",
@@ -885,13 +961,16 @@
    "hear": {
     "a": "C4+E4+G4:1 D4+F4+A4:1 E4+G4+B4:1 F4+A4+C5:1 G4+B4+D5:1 A4+C5+E5:1 B4+D5+F5:1 C5+E5+G5:2",
     "b": "C4+E4+G4:1 D4+F#4+A4:1 E4+G#4+B4:1 F4+A4+C5:1 G4+B4+D5:1 A4+C#5+E5:1 B4+D#5+F#5:1 C5+E5+G5:2",
-    "ask": "Which one stays inside a single key?"
+    "ask": "Which one stays inside a single key?",
+    "answer": "The first. Every note belongs to C major. The second is made of major chords only, and brings in notes from outside."
    },
    "sing": "Sing the root of each chord as they go by.",
+   "drone": "C3",
    "play": "Play the seven chords of G major in order, up and down.",
    "write": {
     "task": "Write the seven chords of D major.",
-    "answer": "D Em F#m G A Bm C#°"
+    "answer": "D Em F#m G A Bm C#°",
+    "check": "D Em F#m G A Bm C#°"
    },
    "card": {
     "front": "Which three chords in a major key are major?",
@@ -917,13 +996,16 @@
    "hear": {
     "a": "C4+E4+G4:2 F4+A4+C5:2 G4+B4+D5:2 C4+E4+G4:2",
     "b": "E4+G#4+B4:2 A4+C#5+E5:2 B4+D#5+F#5:2 E4+G#4+B4:2",
-    "ask": "Do both follow the same numerals?"
+    "ask": "Do both follow the same numerals?",
+    "answer": "Yes, both are I IV V I. The first is in C and the second is in E."
    },
    "sing": "Say each numeral as its chord plays.",
+   "drone": "C3",
    "play": "Play I-IV-V-I in C, G and A from the numerals alone.",
    "write": {
     "task": "Label G D Em C in the key of G.",
-    "answer": "I V vi IV"
+    "answer": "I V vi IV",
+    "check": "I V vi IV"
    },
    "card": {
     "front": "What is ii in Bb major?",
@@ -949,13 +1031,16 @@
    "hear": {
     "a": "C4+E4+G4:2 F4+A4+C5:2 C4+E4+G4:2",
     "b": "C4+E4+G4:2 G3+B3+D4:2 C4+E4+G4:2",
-    "ask": "Which middle chord pulls home harder?"
+    "ask": "Which middle chord pulls home harder?",
+    "answer": "V, in the second. It contains 7, which leans up to home."
    },
    "sing": "Sing the bass notes 1, 4 and 5 under each progression.",
+   "drone": "C3",
    "play": "Play I, IV and V in five keys with a steady strum.",
    "write": {
     "task": "Give I, IV and V in E and in F.",
-    "answer": "E A B; F Bb C"
+    "answer": "E A B; F Bb C",
+    "check": "E A B F Bb C"
    },
    "card": {
     "front": "Which chord in A major is D?",
@@ -981,13 +1066,16 @@
    "hear": {
     "a": "C4+E4+G4:2 A3+C4+E4:2 F3+A3+C4:2 G3+B3+D4:2",
     "b": "C4+E4+G4:2 D4+F4+A4:2 G3+B3+D4:2 C4+E4+G4:2",
-    "ask": "Where does the first minor chord come in each one?"
+    "ask": "Where does the first minor chord come in each one?",
+    "answer": "In the first, straight after I: that is vi. In the second also right after I, but it is ii."
    },
    "sing": "Sing the bass: 1 6 4 5, then 1 2 5 1.",
+   "drone": "C3",
    "play": "Play a loop using I, vi, IV and V, then swap IV for ii.",
    "write": {
     "task": "Name vi and ii in G major and in E major.",
-    "answer": "Em Am; C#m F#m"
+    "answer": "Em Am; C#m F#m",
+    "check": "Em Am C#m F#m"
    },
    "card": {
     "front": "Which chord shares two notes with I and is minor, with its root on 6?",
@@ -1013,13 +1101,16 @@
    "hear": {
     "a": "C4+E4+G4:2 E4+G4+B4:2 F4+A4+C5:2 G4+B4+D5:2",
     "b": "C4+E4+G4:2 B3+D4+F4:2 C4+E4+G4:2",
-    "ask": "Which one has a chord that cannot rest?"
+    "ask": "Which one has a chord that cannot rest?",
+    "answer": "The second. Its middle chord, vii°, is diminished and has to move."
    },
    "sing": "Sing 7 and 4 with the vii° chord, then resolve to 1 and 3.",
+   "drone": "C3",
    "play": "Use iii between I and IV, then replace a V with vii°.",
    "write": {
     "task": "Name iii and vii° in A major.",
-    "answer": "C#m; G#°"
+    "answer": "C#m; G#°",
+    "check": "C#m G#°"
    },
    "card": {
     "front": "Spell vii° in G major.",
@@ -1045,13 +1136,16 @@
    "hear": {
     "a": "E2+B2+E3:2 E4+G#4+B4:2",
     "b": "E2+B2+E3:2 E4+G4+B4:2",
-    "ask": "Which note decides whether the power chord feels major or minor?"
+    "ask": "Which note decides whether the power chord feels major or minor?",
+    "answer": "The third, G# or G. The power chord has only the root and fifth, so it fits both."
    },
    "sing": "Hold a power chord and sing first a major third above the root, then a minor one.",
+   "drone": "E3",
    "play": "Reduce a power-chord riff you play to Roman numerals.",
    "write": {
     "task": "In E minor, what chord does C5 stand in for?",
-    "answer": "C major (bVI)"
+    "answer": "C major (bVI)",
+    "check": "C major?"
    },
    "card": {
     "front": "Which note is missing from a power chord?",
@@ -1077,13 +1171,16 @@
    "hear": {
     "a": "C3+G3+E4:2 F3+A3+C4:2",
     "b": "E3+G3+C4:2 F3+A3+C4:2",
-    "ask": "Which first chord leads into the second one more smoothly?"
+    "ask": "Which first chord leads into the second one more smoothly?",
+    "answer": "The second. With E in the bass, the lowest note only has to climb a half step to F."
    },
    "sing": "Sing the lowest note, then find and sing the root.",
+   "drone": "C3",
    "play": "Play G major with G, then B, then D as its lowest note.",
    "write": {
     "task": "What are the bass notes of D major in root position, first and second inversion?",
-    "answer": "D; F#; A"
+    "answer": "D; F#; A",
+    "check": "D F# A"
    },
    "card": {
     "front": "Which note is lowest in first-inversion F major?",
@@ -1109,13 +1206,16 @@
    "hear": {
     "a": "C3+E4+G4+C5:2 B2+D4+G4+B4:2 A2+C4+E4+A4:2",
     "b": "C3+E4+G4+C5:2 G2+D4+G4+B4:2 A2+C4+E4+A4:2",
-    "ask": "Which bass line walks down by step?"
+    "ask": "Which bass line walks down by step?",
+    "answer": "The first: C B A. In the second the bass jumps down to G and back up."
    },
    "sing": "Sing the bass line of the first one: 1 7 6.",
+   "drone": "C3",
    "play": "Play C, G/B, Am and listen to the bass.",
    "write": {
     "task": "Write D major with its third in the bass as a slash chord.",
-    "answer": "D/F#"
+    "answer": "D/F#",
+    "check": "D/F#"
    },
    "card": {
     "front": "Which note is lowest in Am/G?",
@@ -1141,9 +1241,11 @@
    "hear": {
     "a": "C3+E4+G4:2 G3+D4+B4:2 A3+E4+C5:2 F3+C4+A4:2",
     "b": "C3+E4+G4:2 B2+D4+G4:2 A2+E4+C5:2 F2+C4+A4:2",
-    "ask": "Same chords. In which one does the bass fall smoothly?"
+    "ask": "Same chords. In which one does the bass fall smoothly?",
+    "answer": "In the second: C B A, then down to F. In the first the bass plays every root, so it jumps."
    },
    "sing": "Hum only the bass from start to finish.",
+   "drone": "C3",
    "play": "Rewrite a four-chord loop so the bass moves mostly by step.",
    "write": {
     "task": "The bass goes 1 7 6 5 under I, V, vi and I. Which chords are inverted?",
@@ -1173,13 +1275,16 @@
    "hear": {
     "a": "A3:.5 B3:.5 C4:.5 D4:.5 E4:.5 F4:.5 G4:.5 A4:1",
     "b": "A3:.5 B3:.5 C#4:.5 D4:.5 E4:.5 F#4:.5 G#4:.5 A4:1",
-    "ask": "Same home note. Which three notes changed?"
+    "ask": "Same home note. Which three notes changed?",
+    "answer": "The third, sixth and seventh notes. In minor each one is a half step lower."
    },
    "sing": "Sing 1 2 b3 4 5 over a drone, then swap in the major 3.",
+   "drone": "A3",
    "play": "Turn a major riff into minor by lowering its 3rds, 6ths and 7ths.",
    "write": {
     "task": "Write C minor, and name the relative minor of G major.",
-    "answer": "C D Eb F G Ab Bb; E minor"
+    "answer": "C D Eb F G Ab Bb; E minor",
+    "check": "C D Eb F G Ab Bb E|Em minor?"
    },
    "card": {
     "front": "Which major key is relative to D minor?",
@@ -1205,13 +1310,16 @@
    "hear": {
     "a": "A3+C4+E4:2 F3+A3+C4:2 G3+B3+D4:2 A3+C4+E4:2",
     "b": "A3+C4+E4:2 D4+F4+A4:2 E4+G4+B4:2 A3+C4+E4:2",
-    "ask": "Which one climbs back home by step?"
+    "ask": "Which one climbs back home by step?",
+    "answer": "The first. Its chords go up F, G, A: bVI, bVII, i."
    },
    "sing": "Sing the bass of the first one: 1 b6 b7 1.",
+   "drone": "A3",
    "play": "Play i-bVI-bVII-i in E minor and in A minor.",
    "write": {
     "task": "Write the seven chords of E minor.",
-    "answer": "Em F#° G Am Bm C D"
+    "answer": "Em F#° G Am Bm C D",
+    "check": "Em F#° G Am Bm C D"
    },
    "card": {
     "front": "What is bVI in D minor?",
@@ -1237,13 +1345,16 @@
    "hear": {
     "a": "A3+C4+E4:2 E3+G#3+B3:2 A3+C4+E4:2",
     "b": "A3+C4+E4:2 E3+G3+B3:2 A3+C4+E4:2",
-    "ask": "Which middle chord pulls home harder?"
+    "ask": "Which middle chord pulls home harder?",
+    "answer": "The first. The G# in E major is a half step below home. The plain G in E minor is a whole step away."
    },
    "sing": "Sing 5 b6 7 1 slowly.",
+   "drone": "A3",
    "play": "Play harmonic minor over a drone, slowing down across the wide gap.",
    "write": {
     "task": "Spell V in D minor and in E minor.",
-    "answer": "A C# E; B D# F#"
+    "answer": "A C# E; B D# F#",
+    "check": "A C# E B D# F#"
    },
    "card": {
     "front": "Which note of natural minor changes to make harmonic minor?",
@@ -1269,13 +1380,16 @@
    "hear": {
     "a": "A3:.5 B3:.5 C4:.5 D4:.5 E4:.5 F#4:.5 G#4:.5 A4:1",
     "b": "A3:.5 B3:.5 C4:.5 D4:.5 E4:.5 F4:.5 G#4:.5 A4:1",
-    "ask": "Which one has the wide gap near the top?"
+    "ask": "Which one has the wide gap near the top?",
+    "answer": "The second, harmonic minor. F up to G# is three half steps. The first is melodic minor, which closes that gap."
    },
    "sing": "Sing 5 6 7 1 with a minor 3 fresh in your ear.",
+   "drone": "A3",
    "play": "Play all three minor scales from the same root.",
    "write": {
     "task": "Write C melodic minor rising.",
-    "answer": "C D Eb F G A B"
+    "answer": "C D Eb F G A B",
+    "check": "C D Eb F G A B"
    },
    "card": {
     "front": "Which two notes differ between natural and rising melodic minor?",
@@ -1301,13 +1415,17 @@
    "hear": {
     "a": "C4:.5 D4:.5 E4:.5 G4:.5 A4:.5 C5:1",
     "b": "A3:.5 C4:.5 D4:.5 E4:.5 G4:.5 A4:1",
-    "ask": "Same notes. Which one feels at home on A?"
+    "ask": "Same notes. Which one feels at home on A?",
+    "answer": "The second, A minor pentatonic. The first has the same notes but starts and ends on C."
    },
    "sing": "Sing minor pentatonic up and down over a drone.",
+   "drone": "A3",
    "play": "Improvise for two minutes using only the five notes of E minor pentatonic.",
    "write": {
     "task": "Which two notes does major pentatonic leave out of the major scale?",
-    "answer": "4 and 7"
+    "answer": "4 and 7",
+    "anyOrder": true,
+    "check": "4 7"
    },
    "card": {
     "front": "Write G minor pentatonic.",
@@ -1333,13 +1451,16 @@
    "hear": {
     "a": "A3:.5 C4:.5 D4:.5 Eb4:.5 E4:.5 G4:.5 A4:1",
     "b": "A3:.5 C4:.5 D4:.5 E4:.5 G4:.5 A4:1",
-    "ask": "Where is the added note?"
+    "ask": "Where is the added note?",
+    "answer": "Between D and E in the first: Eb, which is b5."
    },
    "sing": "Sing 4 b5 5 and back.",
+   "drone": "A3",
    "play": "Bend or slide from 4 to 5, and hear b5 on the way.",
    "write": {
     "task": "Write E blues.",
-    "answer": "E G A Bb B D"
+    "answer": "E G A Bb B D",
+    "check": "E G A Bb B D"
    },
    "card": {
     "front": "Which note turns minor pentatonic into blues?",
@@ -1365,13 +1486,16 @@
    "hear": {
     "a": "E3:.5 F#3:.5 G3:.5 A3:.5 B3:.5 C#4:.5 D4:.5 E4:1",
     "b": "E3:.5 F3:.5 G3:.5 A3:.5 B3:.5 C4:.5 D4:.5 E4:1",
-    "ask": "Which one is tense right from its second note?"
+    "ask": "Which one is tense right from its second note?",
+    "answer": "The second, Phrygian. Its second note is only a half step above home."
    },
    "sing": "Over a drone, sing 1 b2 1, then 5 6 5.",
+   "drone": "E3",
    "play": "Play both over a low E drone, returning often to the telling note.",
    "write": {
     "task": "Write D Dorian and E Phrygian.",
-    "answer": "D E F G A B C; E F G A B C D"
+    "answer": "D E F G A B C; E F G A B C D",
+    "check": "D E F G A B C E F G A B C D"
    },
    "card": {
     "front": "Which note makes a minor scale Dorian?",
@@ -1397,13 +1521,16 @@
    "hear": {
     "a": "D4+F#4+A4:2 C4+E4+G4:2 G3+B3+D4:2 D4+F#4+A4:2",
     "b": "D4+F#4+A4:2 A3+C#4+E4:2 G3+B3+D4:2 D4+F#4+A4:2",
-    "ask": "Which second chord comes from outside D major?"
+    "ask": "Which second chord comes from outside D major?",
+    "answer": "C major, in the first. Its C isn't in D major. That chord is bVII, the sign of Mixolydian."
    },
    "sing": "Sing 1 b7 6 5 over a drone.",
+   "drone": "D3",
    "play": "Play Mixolydian over a low E drone, then the chords E, D, A.",
    "write": {
     "task": "Write G Mixolydian.",
-    "answer": "G A B C D E F"
+    "answer": "G A B C D E F",
+    "check": "G A B C D E F"
    },
    "card": {
     "front": "What is bVII in A?",
@@ -1429,13 +1556,16 @@
    "hear": {
     "a": "F3:.5 G3:.5 A3:.5 B3:.5 C4:.5 D4:.5 E4:.5 F4:1",
     "b": "F3:.5 G3:.5 A3:.5 Bb3:.5 C4:.5 D4:.5 E4:.5 F4:1",
-    "ask": "Which fourth note refuses to fall?"
+    "ask": "Which fourth note refuses to fall?",
+    "answer": "The B in the first, which is #4. In the second, Bb leans down to A."
    },
    "sing": "Over a drone, sing 3 #4 5.",
+   "drone": "F3",
    "play": "Record one riff in natural minor, Dorian, Phrygian and Mixolydian with the same rhythm.",
    "write": {
     "task": "Write C Lydian.",
-    "answer": "C D E F# G A B"
+    "answer": "C D E F# G A B",
+    "check": "C D E F# G A B"
    },
    "card": {
     "front": "Which note makes a major scale Lydian?",
@@ -1461,13 +1591,16 @@
    "hear": {
     "a": "C4+E4+G4:2 F3+A3+C4:2 G3+B3+D4:2 C4+E4+G4:2",
     "b": "C4+E4+G4:2 D4+F4+A4:2 B3+D4+F4:2 C4+E4+G4:2",
-    "ask": "Different chords. Is the journey the same?"
+    "ask": "Different chords. Is the journey the same?",
+    "answer": "Yes: home, away, tension, home. ii does the job of IV, and vii° does the job of V."
    },
    "sing": "Say \"home\", \"away\" or \"tension\" as each chord plays.",
+   "drone": "C3",
    "play": "Write four chords that go home, away, tension, home. Then swap each one for another with the same job.",
    "write": {
     "task": "Give the job of each chord in C: Am, F, G, Dm.",
-    "answer": "Home; away; tension; away"
+    "answer": "Home; away; tension; away",
+    "check": "home away tension away"
    },
    "card": {
     "front": "Which two chords can replace V as tension or IV as away?",
@@ -1493,13 +1626,16 @@
    "hear": {
     "a": "F3+A3+C4:2 G3+B3+D4:2 C4+E4+G4:4",
     "b": "G3+B3+D4:2 F3+A3+C4:2 C4+E4+G4:4",
-    "ask": "Which one snaps shut, and which settles gently?"
+    "ask": "Which one snaps shut, and which settles gently?",
+    "answer": "The first snaps shut: V to I. The second settles gently: IV to I."
    },
    "sing": "Sing 7 to 1 over the first and 4 to 3 over the second.",
+   "drone": "C3",
    "play": "End the same phrase with V-I, then with IV-I.",
    "write": {
     "task": "Write both closing cadences in D.",
-    "answer": "A to D; G to D"
+    "answer": "A to D; G to D",
+    "check": "A|A7 D G D"
    },
    "card": {
     "front": "What is the name of a IV to I ending?",
@@ -1525,13 +1661,16 @@
    "hear": {
     "a": "C4+E4+G4:2 F3+A3+C4:2 G3+B3+D4:4",
     "b": "F3+A3+C4:2 G3+B3+D4:2 A3+C4+E4:4",
-    "ask": "Which one stops mid-sentence, and which takes a wrong turn?"
+    "ask": "Which one stops mid-sentence, and which takes a wrong turn?",
+    "answer": "The first stops on V, mid-sentence. The second goes from V to vi, the wrong turn."
    },
    "sing": "Hum the home note after each. How far from it did the phrase stop?",
+   "drone": "C3",
    "play": "Write four different endings for one phrase: authentic, plagal, half and deceptive.",
    "write": {
     "task": "In G major, what does a deceptive cadence land on?",
-    "answer": "Em"
+    "answer": "Em",
+    "check": "Em"
    },
    "card": {
     "front": "Name the cadence: IV, then a stop on V.",
@@ -1557,13 +1696,16 @@
    "hear": {
     "a": "C3+E4+G4:2 G2+D4+B4:2 A2+C4+E4:2 F2+C4+A4:2",
     "b": "A2+C4+E4:2 F2+C4+A4:2 C3+E4+G4:2 G2+D4+B4:2",
-    "ask": "Same chords. Where does each loop start?"
+    "ask": "Same chords. Where does each loop start?",
+    "answer": "The first starts on I, C major. The second starts on vi, A minor, and sounds sadder."
    },
    "sing": "Sing the bass in numbers: 1 5 6 4, then 6 4 1 5.",
+   "drone": "C3",
    "play": "Play both rotations in four keys.",
    "write": {
     "task": "Write I-V-vi-IV in D and in E.",
-    "answer": "D A Bm G; E B C#m A"
+    "answer": "D A Bm G; E B C#m A",
+    "check": "D A Bm G E B C#m A"
    },
    "card": {
     "front": "Name vi-IV-I-V in G.",
@@ -1589,13 +1731,16 @@
    "hear": {
     "a": "A2+E3:1 A2+F#3:1 D3+A3:1 D3+B3:1 A2+E3:1 A2+F#3:1",
     "b": "A2+E3:1 A2+F#3:1 E3+B3:1 E3+C#4:1 A2+E3:1 A2+F#3:1",
-    "ask": "Does the first change go to IV or to V?"
+    "ask": "Does the first change go to IV or to V?",
+    "answer": "In the first it goes to IV, D. In the second it goes to V, E. A real twelve-bar blues goes to IV first."
    },
    "sing": "Sing the root of each bar for all twelve bars.",
+   "drone": "A3",
    "play": "Play a twelve-bar shuffle in A, then in E.",
    "write": {
     "task": "Which chords do you need for a blues in E?",
-    "answer": "E A B"
+    "answer": "E A B",
+    "check": "E|E7 A|A7 B|B7"
    },
    "card": {
     "front": "What chord is in bar 9 of a twelve-bar blues?",
@@ -1621,13 +1766,16 @@
    "hear": {
     "a": "E3+G3+B3:2 C3+E3+G3:2 D3+F#3+A3:2 E3+G3+B3:2",
     "b": "A3+C4+E4:2 G3+B3+D4:2 F3+A3+C4:2 E3+G#3+B3:2",
-    "ask": "Which bass line steps down each time?"
+    "ask": "Which bass line steps down each time?",
+    "answer": "The second: A G F E. The first jumps down to C, then climbs back up."
    },
    "sing": "Sing both bass lines: 1 b6 b7 1, then 1 b7 b6 5.",
+   "drone": "E3",
    "play": "Play three minor loops in four keys.",
    "write": {
     "task": "Write i-bVI-bIII-bVII in B minor.",
-    "answer": "Bm G D A"
+    "answer": "Bm G D A",
+    "check": "Bm G D A"
    },
    "card": {
     "front": "Name i-bVII-bVI-V in D minor.",
@@ -1653,13 +1801,16 @@
    "hear": {
     "a": "C4+E4+G4:2 C4+F4+A4:2 B3+D4+G4:2 C4+E4+G4:2",
     "b": "C4+E4+G4:2 F4+A4+C5:2 G4+B4+D5:2 C4+E4+G4:2",
-    "ask": "Same chords. Which one sounds like three singers?"
+    "ask": "Same chords. Which one sounds like three singers?",
+    "answer": "The first. Each voice stays or moves to the nearest note. In the second the whole hand jumps."
    },
    "sing": "Sing the top note of each chord, then the middle one.",
+   "drone": "C3",
    "play": "Play a four-chord loop with triads that all sit inside three frets.",
    "write": {
     "task": "Which note do C major and F major share?",
-    "answer": "C"
+    "answer": "C",
+    "check": "C"
    },
    "card": {
     "front": "What do you do with a shared note between two chords?",
@@ -1685,9 +1836,11 @@
    "hear": {
     "a": "C3+E4:1 D3+D4:1 E3+C4:2",
     "b": "C3+E4:1 D3+F4:1 E3+G4:2",
-    "ask": "In which one do the two lines approach each other?"
+    "ask": "In which one do the two lines approach each other?",
+    "answer": "The first. The top line goes down while the bass goes up. In the second they rise together."
    },
    "sing": "Sing the top line while the bass plays, then swap.",
+   "drone": "C3",
    "play": "Write a bass line that falls while the melody rises.",
    "write": {
     "task": "A melody goes 3 4 5. Write a contrary bass starting on 1 an octave below.",
@@ -1717,9 +1870,11 @@
    "hear": {
     "a": "E2+B2:1 G2+D3:1 A2+E3:2",
     "b": "B2+G3:1 B2+G3:1 C3+E3:2",
-    "ask": "Which one sounds like a single thick line?"
+    "ask": "Which one sounds like a single thick line?",
+    "answer": "The first. Both voices move together a fifth apart, so they merge."
    },
    "sing": "Sing the root, then the fifth, of a moving power chord.",
+   "drone": "E3",
    "play": "Play one riff in power chords, then with two independent lines.",
    "write": {
     "task": "Is C-G moving to D-A a parallel fifth?",
@@ -1749,13 +1904,16 @@
    "hear": {
     "a": "C3+G3+E4:1 D4:1 C4:2",
     "b": "C3+G3+E4:1 F4:1 E4:2",
-    "ask": "Which one travels, and which returns?"
+    "ask": "Which one travels, and which returns?",
+    "answer": "In the first, the D passes from E to C. In the second, the F is a neighbor and goes back to E."
    },
    "sing": "Sing 5 4 3 over I and feel 4 pass through.",
+   "drone": "C3",
    "play": "Decorate a slow melody with one passing note and one neighbor note per bar.",
    "write": {
     "task": "Over C major, label the middle note of G A G and of G F E.",
-    "answer": "Neighbor; passing"
+    "answer": "Neighbor; passing",
+    "check": "neighbor|neighbour passing"
    },
    "card": {
     "front": "Play a neighbor note above 5.",
@@ -1781,9 +1939,11 @@
    "hear": {
     "a": "F3+C4+A4:2 G3+C4+D4:2 G3+B3+D4:2",
     "b": "F3+C4+A4:2 G3+B3+D4:4",
-    "ask": "In which one does a note arrive late?"
+    "ask": "In which one does a note arrive late?",
+    "answer": "The first. C hangs on over the G chord, then falls to B."
    },
    "sing": "Hold 1 as the chord changes to V, then let it fall to 7.",
+   "drone": "C3",
    "play": "Play Dsus4 to D, then find a place for it in a loop.",
    "write": {
     "task": "Which note is held over, then falls, in G-C-D to G-B-D?",
@@ -1813,13 +1973,17 @@
    "hear": {
     "a": "C3+E3+E4:1 D4:1 C4:1 D4:1 F3+A3+C4:2 C4:2",
     "b": "C3+E3+F4:1 D4:1 B3:1 D4:1 F3+A3+E4:2 B3:2",
-    "ask": "Which melody sits inside its chords?"
+    "ask": "Which melody sits inside its chords?",
+    "answer": "The first. Its strong beats, 1 and 3, land on E and C, which are in the chord. The second puts F and B there."
    },
    "sing": "Improvise by voice over a slow loop, aiming for the third of each chord.",
+   "drone": "C3",
    "play": "Write a melody over a four-chord loop, then label each note as chord note or not.",
    "write": {
     "task": "Which of these fit G major on a strong beat: G, A, B, D?",
-    "answer": "G, B and D"
+    "answer": "G, B and D",
+    "anyOrder": true,
+    "check": "G B D"
    },
    "card": {
     "front": "Name the three safest landing notes over Am.",
@@ -1845,13 +2009,16 @@
    "hear": {
     "a": "C4+E4+G4+B4:2 C4+E4+G4+Bb4:2",
     "b": "C4+Eb4+G4+Bb4:2 C4+E4+G4+Bb4:2",
-    "ask": "In each pair, which note changed?"
+    "ask": "In each pair, which note changed?",
+    "answer": "In the first pair the top note fell from B to Bb. In the second pair the third rose from Eb to E."
    },
    "sing": "Sing 1 3 5 7, then lower the 7, then lower the 3 as well.",
+   "drone": "C3",
    "play": "Play Cmaj7, C7 and Cm7 by moving one note at a time.",
    "write": {
     "task": "Spell Fmaj7, F7 and Fm7.",
-    "answer": "F A C E; F A C Eb; F Ab C Eb"
+    "answer": "F A C E; F A C Eb; F Ab C Eb",
+    "check": "F A C E F A C Eb F Ab C Eb"
    },
    "card": {
     "front": "Spell E7.",
@@ -1877,13 +2044,16 @@
    "hear": {
     "a": "B3+D4+F4+A4:2 C4+E4+G4:2",
     "b": "B3+D4+F4+Ab4:2 C4+E4+G4:2",
-    "ask": "Which first chord is more evenly tense?"
+    "ask": "Which first chord is more evenly tense?",
+    "answer": "The second, a full diminished seventh. All its gaps are the same size, three half steps."
    },
    "sing": "Sing 1 b3 b5 slowly, then add the top note.",
+   "drone": "C3",
    "play": "Play a diminished seventh, then move it up three frets. It has the same four notes.",
    "write": {
     "task": "Spell Bm7b5 and Bdim7.",
-    "answer": "B D F A; B D F Ab"
+    "answer": "B D F A; B D F Ab",
+    "check": "B D F A B D F Ab"
    },
    "card": {
     "front": "Name the notes of C#dim7.",
@@ -1909,13 +2079,16 @@
    "hear": {
     "a": "D4+F4+A4+C5:2 G3+B3+D4+F4:2 C4+E4+G4+B4:4",
     "b": "D4+F4+A4:2 G3+B3+D4:2 C4+E4+G4:4",
-    "ask": "What do the sevenths add?"
+    "ask": "What do the sevenths add?",
+    "answer": "Color and pull. The path is the same, but each chord leans a little more into the next."
    },
    "sing": "Sing the 7th of each chord in the first progression.",
+   "drone": "C3",
    "play": "Turn a triad loop you wrote into a seventh-chord loop.",
    "write": {
     "task": "Write ii7-V7-Imaj7 in G.",
-    "answer": "Am7 D7 Gmaj7"
+    "answer": "Am7 D7 Gmaj7",
+    "check": "Am7 D7 Gmaj7"
    },
    "card": {
     "front": "D7 is V7 in which major key?",
@@ -1941,9 +2114,11 @@
    "hear": {
     "a": "G3+B3+D4+F4:3 C4+E4+G4:3",
     "b": "F4+B4:3 E4+C5:3",
-    "ask": "Can you hear the second example inside the first?"
+    "ask": "Can you hear the second example inside the first?",
+    "answer": "Yes. F falls to E and B rises to C. Those two moves carry most of the pull."
    },
    "sing": "Sing 7 to 1 over the chords, then 4 to 3.",
+   "drone": "C3",
    "play": "Play only the two tritone notes, then resolve them, in three keys.",
    "write": {
     "task": "Which two notes resolve in A7 to D, and to where?",
@@ -1973,13 +2148,16 @@
    "hear": {
     "a": "D4+G4+A4:2 D4+F#4+A4:2",
     "b": "D4+E4+A4:2 D4+F#4+A4+E5:2",
-    "ask": "Which chord wants to resolve, and which just shimmers?"
+    "ask": "Which chord wants to resolve, and which just shimmers?",
+    "answer": "The first chord of the first example, sus4: its G wants to fall to F#. The sus2 and add9 chords shimmer without pulling."
    },
    "sing": "Over a root and fifth, sing 4, 3, 2, 3.",
+   "drone": "D3",
    "play": "Play Dsus4, D, Dsus2, D, then Dadd9.",
    "write": {
     "task": "Spell Asus4, Asus2 and Aadd9.",
-    "answer": "A D E; A B E; A C# E B"
+    "answer": "A D E; A B E; A C# E B",
+    "check": "A D E A B E A C# E B"
    },
    "card": {
     "front": "Which note is missing from a sus chord?",
@@ -2005,13 +2183,17 @@
    "hear": {
     "a": "C3+E3+Bb3:2 F3+A3+Eb4:2",
     "b": "C3+E3+Bb3+D4:2 F3+A3+Eb4+G4:2",
-    "ask": "What did the extra top note do to the mood, and did the chords change jobs?"
+    "ask": "What did the extra top note do to the mood, and did the chords change jobs?",
+    "answer": "The ninth makes them warmer and richer. Their jobs stay the same."
    },
    "sing": "Hold the 9 over each chord.",
+   "drone": "C3",
    "play": "Write one progression twice: plain, then rich.",
    "write": {
     "task": "Which notes would you play for C9 with only four?",
-    "answer": "C E Bb D"
+    "answer": "C E Bb D",
+    "anyOrder": true,
+    "check": "C E Bb D"
    },
    "card": {
     "front": "What is the 13 of G7?",
@@ -2037,13 +2219,16 @@
    "hear": {
     "a": "C4+E4+G4:2 A3+C#4+E4+G4:2 D4+F4+A4:2 G3+B3+D4:2",
     "b": "C4+E4+G4:2 A3+C4+E4+G4:2 D4+F4+A4:2 G3+B3+D4:2",
-    "ask": "Which one leans harder into the third chord?"
+    "ask": "Which one leans harder into the third chord?",
+    "answer": "The first. Its A7 has C#, which pulls up to D. In the second, plain Am7 has no such note."
    },
    "sing": "Raise a hand when you hear the outside note, then sing it.",
+   "drone": "C3",
    "play": "Put one borrowed V into a progression you wrote earlier.",
    "write": {
     "task": "In C, which dominant seventh points at Dm?",
-    "answer": "A7"
+    "answer": "A7",
+    "check": "A7"
    },
    "card": {
     "front": "How do you find the V of any chord?",
@@ -2069,13 +2254,16 @@
    "hear": {
     "a": "C4+E4+G4:2 D4+F#4+A4:2 G3+B3+D4:2 C4+E4+G4:2",
     "b": "C4+E4+G4:2 D4+F4+A4:2 G3+B3+D4:2 C4+E4+G4:2",
-    "ask": "Which second chord is brighter and pushes forward?"
+    "ask": "Which second chord is brighter and pushes forward?",
+    "answer": "D major, in the first. Its F# pushes up to G."
    },
    "sing": "Sing 4, #4, 5 as the chords move to V.",
+   "drone": "C3",
    "play": "Play I-V/V-V-I in three keys.",
    "write": {
     "task": "What is V/V in G major, and its outside note?",
-    "answer": "A or A7, with C#"
+    "answer": "A or A7, with C#",
+    "check": "A|A7 C#"
    },
    "card": {
     "front": "Which scale degree is the outside note in V/V?",
@@ -2101,13 +2289,16 @@
    "hear": {
     "a": "C4+E4+G4:2 E4+G#4+B4:2 A3+C4+E4:2 F3+A3+C4:2",
     "b": "C4+E4+G4:2 A3+C#4+E4:2 D4+F4+A4:2 G3+B3+D4:2",
-    "ask": "Which target chord comes after each borrowed one?"
+    "ask": "Which target chord comes after each borrowed one?",
+    "answer": "A minor, in the first. D minor, in the second. Each borrowed chord is a fifth above the chord it leads to."
    },
    "sing": "Sing 5 #5 6 in the first, and 1 #1 2 in the second.",
+   "drone": "C3",
    "play": "Write a progression using V/vi and another using V/ii.",
    "write": {
     "task": "Name V/vi and V/ii in D major.",
-    "answer": "F# or F#7; B or B7"
+    "answer": "F# or F#7; B or B7",
+    "check": "F#|F#7 B|B7"
    },
    "card": {
     "front": "In G major, B7 is the V of which chord?",
@@ -2133,13 +2324,16 @@
    "hear": {
     "a": "C4+E4+G4:2 C4+F4+A4:2 C4+F4+Ab4:2 C4+E4+G4:2",
     "b": "C4+E4+G4:2 C4+F4+A4:2 C4+F4+A4:2 C4+E4+G4:2",
-    "ask": "Follow the top note. What does it do in the first one?"
+    "ask": "Follow the top note. What does it do in the first one?",
+    "answer": "It falls by half steps: A, Ab, G. In the second it stays on A, then drops to G."
    },
    "sing": "Sing 6, b6, 5.",
+   "drone": "C3",
    "play": "Play IV-iv-I in five keys, listening to that one line.",
    "write": {
     "task": "Name iv in G major and its outside note.",
-    "answer": "Cm, with Eb"
+    "answer": "Cm, with Eb",
+    "check": "Cm Eb"
    },
    "card": {
     "front": "Which note changes when IV becomes iv?",
@@ -2165,13 +2359,16 @@
    "hear": {
     "a": "Ab3+C4+Eb4:2 Bb3+D4+F4:2 C4+E4+G4:4",
     "b": "F3+A3+C4:2 G3+B3+D4:2 C4+E4+G4:4",
-    "ask": "Which one arrives home with more drama?"
+    "ask": "Which one arrives home with more drama?",
+    "answer": "The first: bVI, bVII, I. The bass climbs by whole steps and brings in Ab, Bb and Eb from outside the key."
    },
    "sing": "Sing b6 b7 1.",
+   "drone": "C3",
    "play": "Write a major chorus with one chord from the parallel minor.",
    "write": {
     "task": "Write bVI-bVII-I in E and in A.",
-    "answer": "C D E; F G A"
+    "answer": "C D E; F G A",
+    "check": "C D E F G A"
    },
    "card": {
     "front": "What is bVI in D major?",
@@ -2197,13 +2394,16 @@
    "hear": {
     "a": "A3+C4+E4:2 D4+F4+A4:2 E3+G#3+B3:2 A3+C#4+E4:4",
     "b": "A3+C4+E4:2 D4+F4+A4:2 E3+G#3+B3:2 A3+C4+E4:4",
-    "ask": "Which ending turns the light on?"
+    "ask": "Which ending turns the light on?",
+    "answer": "The first. The last chord is A major, with C# where you expected C."
    },
    "sing": "Sing b3 on the first chord and 3 on the last.",
+   "drone": "A3",
    "play": "End one of your minor pieces both ways.",
    "write": {
     "task": "What is the Picardy ending in E minor?",
-    "answer": "E major, with G#"
+    "answer": "E major, with G#",
+    "check": "E major? G#"
    },
    "card": {
     "front": "Which note changes in a Picardy third?",
@@ -2229,9 +2429,11 @@
    "hear": {
     "a": "C4+E4+G4:2 A3+C4+E4:2 D4+F#4+A4:2 G3+B3+D4:4",
     "b": "C4+E4+G4:2 A3+C4+E4:2 G3+B3+D4:2 C4+E4+G4:4",
-    "ask": "Where is home at the end of each?"
+    "ask": "Where is home at the end of each?",
+    "answer": "The first has moved: it ends in G. The second stays in C."
    },
    "sing": "Hum home at the start, then hum home at the end.",
+   "drone": "C3",
    "play": "Write eight bars that move to a nearby key and come back.",
    "write": {
     "task": "Name two pivot chords between C and F major.",
@@ -2261,13 +2463,16 @@
    "hear": {
     "a": "F3+A3+C4:1 G3+B3+D4:1 C4+E4+G4:2 A3+C#4+E4:1 D4+F#4+A4:3",
     "b": "F3+A3+C4:1 G3+B3+D4:1 C4+E4+G4:2 F3+A3+C4:1 C4+E4+G4:3",
-    "ask": "Which one ends higher than it began?"
+    "ask": "Which one ends higher than it began?",
+    "answer": "The first. It starts in C and ends in D, a whole step higher."
    },
    "sing": "Sing 1 in the old key, then 1 in the new key.",
+   "drone": "C3",
    "play": "Play a chorus in C, then lift it to D.",
    "write": {
     "task": "Which chord prepares a jump into Eb major?",
-    "answer": "Bb or Bb7"
+    "answer": "Bb or Bb7",
+    "check": "Bb|Bb7"
    },
    "card": {
     "front": "Up a whole step from A major is which key?",
@@ -2293,13 +2498,16 @@
    "hear": {
     "a": "A3+C4+E4:2 F3+A3+C4:2 G3+B3+D4:2 C4+E4+G4:4",
     "b": "C4+E4+G4:2 F3+A3+C4:2 E3+G#3+B3:2 A3+C4+E4:4",
-    "ask": "Which one ends in major?"
+    "ask": "Which one ends in major?",
+    "answer": "The first. It goes from A minor to C major. The second goes the other way."
    },
    "sing": "Hum home before and after the change.",
+   "drone": "C3",
    "play": "Write a minor verse and a chorus in its relative major.",
    "write": {
     "task": "Which chord confirms a move from F major to D minor?",
-    "answer": "A or A7, with C#"
+    "answer": "A or A7, with C#",
+    "check": "A|A7"
    },
    "card": {
     "front": "What is the relative major of B minor?",
@@ -2325,13 +2533,16 @@
    "hear": {
     "a": "E2+B2+E3:2 F2+C3+F3:2 E2+B2+E3:2",
     "b": "E2+B2+E3:2 F#2+C#3+F#3:2 E2+B2+E3:2",
-    "ask": "Which middle chord presses harder on home?"
+    "ask": "Which middle chord presses harder on home?",
+    "answer": "F, in the first: bII. It is only a half step above home."
    },
    "sing": "Sing 1 b2 1 over a drone.",
+   "drone": "E3",
    "play": "Write a riff that uses b2 on purpose.",
    "write": {
     "task": "Name bII in A minor and in D minor.",
-    "answer": "Bb; Eb"
+    "answer": "Bb; Eb",
+    "check": "Bb Eb"
    },
    "card": {
     "front": "Which mode has b2 as its telling note?",
@@ -2357,13 +2568,16 @@
    "hear": {
     "a": "D4+F4+A4+C5:2 G3+B3+F4:2 C4+E4+B4:4",
     "b": "D4+F4+A4+C5:2 Db4+F4+Cb5:2 C4+E4+B4:4",
-    "ask": "Which bass line slides down by half steps?"
+    "ask": "Which bass line slides down by half steps?",
+    "answer": "The second: D, Db, C. In the first the bass jumps from D to G to C."
    },
    "sing": "Sing the bass of the second one: 2 b2 1.",
+   "drone": "C3",
    "play": "Write a riff that jumps by a tritone, then resolves.",
    "write": {
     "task": "What is the tritone substitute for A7?",
-    "answer": "Eb7"
+    "answer": "Eb7",
+    "check": "Eb7"
    },
    "card": {
     "front": "Which chord can replace C7 on its way to F?",
@@ -2389,13 +2603,16 @@
    "hear": {
     "a": "C4:.5 D4:.5 E4:.5 F#4:.5 G#4:.5 Bb4:.5 C5:1",
     "b": "C4:.5 D4:.5 Eb4:.5 F4:.5 Gb4:.5 Ab4:.5 A4:.5 B4:.5 C5:1",
-    "ask": "Which one floats, and which one creeps?"
+    "ask": "Which one floats, and which one creeps?",
+    "answer": "The first, the whole-tone scale, floats. The second, a diminished scale, creeps."
    },
    "sing": "Sing five notes of the whole-tone scale, then try to hum home.",
+   "drone": "C3",
    "play": "Move a whole-tone phrase up two frets, and a diminished phrase up three.",
    "write": {
     "task": "Write the whole-tone scale from G.",
-    "answer": "G A B C# D# F"
+    "answer": "G A B C# D# F",
+    "check": "G A B C#|Db D#|Eb F|E#"
    },
    "card": {
     "front": "How many different whole-tone scales are there?",
@@ -2421,13 +2638,16 @@
    "hear": {
     "a": "C4:.5 C4:.5 E4:1 G4:2 D4:.5 D4:.5 F4:1 A4:2",
     "b": "C4:.5 C4:.5 E4:1 G4:2 B4:1 F4:.5 A4:.5 D4:2",
-    "ask": "In which one is the second half the same idea moved?"
+    "ask": "In which one is the second half the same idea moved?",
+    "answer": "The first. C C E G moves up a step to D D F A, with the same rhythm."
    },
    "sing": "Sing a three-note motif from three different starting notes.",
+   "drone": "C3",
    "play": "Develop one motif three different ways.",
    "write": {
     "task": "Move the motif 1 2 3 up one scale step.",
-    "answer": "2 3 4"
+    "answer": "2 3 4",
+    "check": "2 3 4"
    },
    "card": {
     "front": "Name three ways to vary a motif.",
@@ -2453,13 +2673,16 @@
    "hear": {
     "a": "E4:1 F4:1 G4:1 E4:1 D4:4 E4:1 F4:1 G4:1 D4:1 C4:4",
     "b": "E4:1 F4:1 G4:1 E4:1 C4:4 E4:1 F4:1 G4:1 D4:1 D4:4",
-    "ask": "Which pair sounds complete?"
+    "ask": "Which pair sounds complete?",
+    "answer": "The first. The question stops on 2, and the answer ends on 1. The second does it the other way round, so it's left hanging."
    },
    "sing": "Hear a question phrase and improvise its answer.",
+   "drone": "C3",
    "play": "Write a two-bar question and a two-bar answer.",
    "write": {
     "task": "A question ends on 2. Give a good last note for the answer.",
-    "answer": "1"
+    "answer": "1",
+    "check": "1"
    },
    "card": {
     "front": "Where does the answer phrase usually end?",
@@ -2485,13 +2708,16 @@
    "hear": {
     "a": "C4:2 E4:2 G4:4 F4:2 D4:2 C4:4",
     "b": "C4:2 E4:2 G4:4 F4:2 D4:2",
-    "ask": "Which one ends where you expect?"
+    "ask": "Which one ends where you expect?",
+    "answer": "The first. It fills four bars. The second stops after three and leaves a hole."
    },
    "sing": "Count bars aloud through a section of a song you like.",
+   "drone": "C3",
    "play": "Take a four-bar phrase and make a three-bar and a five-bar version.",
    "write": {
     "task": "A verse has 16 bars in four equal phrases. How long is each?",
-    "answer": "Four bars"
+    "answer": "Four bars",
+    "check": "4|four"
    },
    "card": {
     "front": "What is a pickup?",
@@ -2517,13 +2743,16 @@
    "hear": {
     "a": "A3+C4+E4:2 F3+A3+C4:2 A3+C4+E4:2 F3+A3+C4:2",
     "b": "C4+E4+G4+C5:1 G3+D4+G4+B4:1 A3+E4+A4+C5:1 F3+C4+F4+A4:1 C4+E4+G4+C5:4",
-    "ask": "Which one feels more like a chorus, and why?"
+    "ask": "Which one feels more like a chorus, and why?",
+    "answer": "The second. It's higher, fuller and in major, and its chords change more often."
    },
    "sing": "Hum the part of a song that comes back most often.",
+   "drone": "C3",
    "play": "Lay out empty sections for a full song in the sketchpad.",
    "write": {
     "task": "Give the letters for verse, chorus, verse, chorus, bridge, chorus.",
-    "answer": "A B A B C B"
+    "answer": "A B A B C B",
+    "check": "A B A B C B"
    },
    "card": {
     "front": "What is the job of a bridge?",
@@ -2549,13 +2778,16 @@
    "hear": {
     "a": "E2:.5 E2:.5 G2:.5 E2:.5 A2:1 G2:1 E2:.5 E2:.5 G2:.5 E2:.5 Bb2:1 A2:1",
     "b": "E2:.5 E2:.5 G2:.5 E2:.5 A2:1 G2:1 C3:1 D3:.5 B2:.5 F#2:1 B2:1",
-    "ask": "Which one develops the same riff?"
+    "ask": "Which one develops the same riff?",
+    "answer": "The first. Its opening comes back and only the ending changes. The second goes on to something new."
    },
    "sing": "Hum a riff from memory, then hum its variation.",
+   "drone": "E3",
    "play": "Write two riffs that share a rhythm, then order them A A B A.",
    "write": {
     "task": "A song goes A A B A C D. Which parts return?",
-    "answer": "Only A"
+    "answer": "Only A",
+    "check": "A"
    },
    "card": {
     "front": "What does through-composed mean?",
@@ -2581,9 +2813,11 @@
    "hear": {
     "a": "C3:1 C3:1 C3:1 C3:1 C3+G3+C4+E4:2 C3+G3+C4+E4:2",
     "b": "C3+G3+C4+E4:1 C3+G3+C4+E4:1 C3+G3+C4+E4:1 C3+G3+C4+E4:1 C3+G3+C4+E4:2 C3+G3+C4+E4:2",
-    "ask": "In which one does the ending feel bigger?"
+    "ask": "In which one does the ending feel bigger?",
+    "answer": "The first. It holds back to single low notes, so the full chords arrive as a lift."
    },
    "sing": "Sing one phrase quietly and low, then louder and higher.",
+   "drone": "C3",
    "play": "Copy a section and change only one lever. Compare the two.",
    "write": {
     "task": "Name three levers that make a chorus bigger than its verse.",
@@ -2613,9 +2847,11 @@
    "hear": {
     "a": "X:.5 x:.5 X:.5 x:.5 X:.5 x:.5 x:.5 X:.5 x:.5 X:.5 x:.5 X:.5 x:.5 x:.5",
     "b": "X:.5 x:.5 x:.5 X:.5 x:.5 X:.5 x:.5 X:.5 x:.5 x:.5 X:.5 x:.5 X:.5 x:.5",
-    "ask": "Both are in seven. Where does the long group fall?"
+    "ask": "Both are in seven. Where does the long group fall?",
+    "answer": "In the first, at the end: 2+2+3. In the second, at the start: 3+2+2."
    },
    "sing": "Say \"one two one two one two three\" over a click.",
+   "drone": null,
    "play": "Write an eight-bar riff in 5/4 or 7/8.",
    "write": {
     "task": "Give three groupings of 7/8 made of two twos and a three.",
@@ -2645,9 +2881,11 @@
    "hear": {
     "a": "C5+C3:1 C5:.5 C3:.5 C5:1 C5+C3:1 C5:.5 C3:.5 C5:1",
     "b": "C5+C3:.75 C5:.25 C3:.5 C5:.5 C3:.25 C5:.75 C5+C3:.75 C5:.25 C3:.5 C5:.5 C3:.25 C5:.75",
-    "ask": "Which one is 3 against 2, and which is 4 against 3?"
+    "ask": "Which one is 3 against 2, and which is 4 against 3?",
+    "answer": "The first is 3 against 2. The second is 4 against 3."
    },
    "sing": "Tap twos with one hand and say an even \"one two three\" over them.",
+   "drone": null,
    "play": "Pick threes over a foot tapping twos.",
    "write": {
     "task": "On which counts of 6 do the hits fall in 3 against 2?",
@@ -2677,13 +2915,16 @@
    "hear": {
     "a": "E2+C5:.5 E2:.5 G2+C5:.5 E2:.5 A2+C5:.5 E2:.5 G2+C5:.5 E2:.5 E2+C5:.5 G2:.5 E2+C5:.5 A2:.5 E2+C5:.5 G2:.5 E2+C5:.5 E2:.5",
     "b": "E2+C5:.5 E2:.5 G2+C5:.5 E2:.5 A2+C5:.5 E2:.5 G2+C5:.5 E2:.5 E2+C5:.5 E2:.5 G2+C5:.5 E2:.5 A2+C5:.5 E2:.5 G2+C5:.5 E2:.5",
-    "ask": "In which one does the riff shift against the steady high click?"
+    "ask": "In which one does the riff shift against the steady high click?",
+    "answer": "The first. Its riff is seven eighth notes long, so it starts in a new place against the click. In the second it is eight, and lines up every time."
    },
    "sing": "Tap quarter notes while saying a seven-count.",
+   "drone": null,
    "play": "Loop a 7/8 riff over a 4/4 beat and count bars until they meet.",
    "write": {
     "task": "After how many eighth notes does a 5/8 riff line up with 4/4?",
-    "answer": "40"
+    "answer": "40",
+    "check": "40"
    },
    "card": {
     "front": "How is polymeter different from polyrhythm?",

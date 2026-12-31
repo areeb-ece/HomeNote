@@ -58,6 +58,9 @@ const need = ["title", "idea", "background", "facts", "hear", "sing", "play", "w
 for (const l of lessons) {
   for (const f of need) ok(l[f] && (f !== "facts" || l.facts.length === 3), `lesson ${l.id}: ${f}`);
   for (const k of ["a", "b"]) for (const t of l.hear[k].split(" ")) ok(TOKEN.test(t), `lesson ${l.id} hear.${k}: "${t}"`);
+  ok(l.hear.answer?.length > 10, `lesson ${l.id}: hear.answer`);
+  ok(l.drone === null || /^[A-G](#|b)?3$/.test(l.drone), `lesson ${l.id}: drone`);
+  if (l.write.check) { const said = l.write.answer.toLowerCase(); for (const w of l.write.check.split(" ")) ok(w.endsWith("?") || w.split("|").some((x) => said.includes(x.toLowerCase())), `lesson ${l.id}: write.check has "${w}", which the answer doesn't`); }
   ok(l.background?.length === 2 && l.background.every((p) => p.length > 80), `lesson ${l.id}: background needs two paragraphs`);
   ok(l.hear.a !== l.hear.b, `lesson ${l.id}: both examples are the same`);
 }
