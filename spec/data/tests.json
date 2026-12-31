@@ -5,7 +5,14 @@
   "missedOneNarrowly": "Within 2 questions of the pass mark: move on, and make that skill the ear or recall drill for two weeks.",
   "missedMore": "Two targets missed, or one missed badly: repeat the unit's last week once, then move on either way.",
   "skip": "A unit whose test is passed at placement is skipped and its items go into mixed review.",
-  "writtenButNotEar": "Passed the written tasks but not the ear ones: start at the later unit and run the ear drills from Unit 2 alongside it."
+  "writtenButNotEar": "Passed the written tasks but not the ear ones: start at the later unit and run the ear drills from Unit 2 alongside it.",
+  "numbers": {
+   "retestAfterDays": 7,
+   "narrowMargin": 2,
+   "extraPracticeWeeks": 2,
+   "unitRepeats": 1
+  },
+  "pause": "A test that outlasts its block stops at the end of a question and carries on in the next session. The position moves when it is finished."
  },
  "tests": [
   {
@@ -50,7 +57,7 @@
      "drill": "rhythm-tap",
      "params": {
       "patterns": [
-       "r01b",
+       "r02c",
        "r02a",
        "r02b"
       ]
@@ -107,7 +114,7 @@
      "drill": "echo",
      "params": {
       "source": "tunes",
-      "keys": 2
+      "keyCount": 2
      },
      "count": 2,
      "pass": 2,
@@ -479,7 +486,9 @@
      "id": "u8-4",
      "label": "Write a borrowed V, a chord from the parallel key, and a key change",
      "drill": "explain",
-     "params": {},
+     "params": {
+      "checklist": "outside-chords"
+     },
      "count": 3,
      "pass": 3,
      "limitSec": null,
@@ -560,7 +569,9 @@
      "id": "u10-3",
      "label": "Finish, annotate and explain your piece",
      "drill": "explain",
-     "params": {},
+     "params": {
+      "checklist": "capstone-piece"
+     },
      "count": 3,
      "pass": 3,
      "limitSec": null,
@@ -574,43 +585,157 @@
    "order": 1,
    "task": "Name any note on the instrument in 5 seconds and find a phrase's home note.",
    "use": "u1-1 (5 questions) and u1-2 (5 questions)",
-   "ifNot": 1
+   "ifNot": 1,
+   "items": [
+    {
+     "test": "u1-1",
+     "count": 5,
+     "pass": 4
+    },
+    {
+     "test": "u1-2",
+     "count": 5,
+     "pass": 4
+    }
+   ]
   },
   {
    "order": 2,
    "task": "Write the Eb major scale in 60 seconds and name scale notes by ear.",
    "use": "u2-1 (Eb major) and u2-2 (10 questions)",
-   "ifNot": 2
+   "ifNot": 2,
+   "items": [
+    {
+     "test": "u2-1",
+     "count": 1,
+     "pass": 1,
+     "params": {
+      "roots": [
+       "Eb"
+      ]
+     }
+    },
+    {
+     "test": "u2-2",
+     "count": 10,
+     "pass": 8
+    }
+   ]
   },
   {
    "order": 3,
    "task": "Name the interval F up to D and B up to F, then ten by ear.",
    "use": "u3-1 (those two) and u3-2 (10 questions)",
-   "ifNot": 3
+   "ifNot": 3,
+   "items": [
+    {
+     "test": "u3-1",
+     "count": 2,
+     "pass": 2,
+     "params": {
+      "pairs": [
+       [
+        "F",
+        "D"
+       ],
+       [
+        "B",
+        "F"
+       ]
+      ]
+     }
+    },
+    {
+     "test": "u3-2",
+     "count": 10,
+     "pass": 8
+    }
+   ]
   },
   {
    "order": 4,
    "task": "Write all seven chords of A major with numerals.",
    "use": "u4-2 (A major) and u4-4 (10 questions)",
-   "ifNot": 4
+   "ifNot": 4,
+   "items": [
+    {
+     "test": "u4-2",
+     "count": 1,
+     "pass": 1,
+     "params": {
+      "keys": [
+       "A"
+      ]
+     }
+    },
+    {
+     "test": "u4-4",
+     "count": 10,
+     "pass": 8
+    }
+   ]
   },
   {
    "order": 5,
    "task": "Say which note separates Dorian from natural minor.",
    "use": "u5-2 (Dorian) and u5-3 (5 questions)",
-   "ifNot": 5
+   "ifNot": 5,
+   "items": [
+    {
+     "test": "u5-2",
+     "count": 1,
+     "pass": 1,
+     "params": {
+      "set": [
+       "dorian"
+      ]
+     }
+    },
+    {
+     "test": "u5-3",
+     "count": 5,
+     "pass": 3
+    }
+   ]
   },
   {
    "order": 6,
    "task": "Work out the bass and chords of a four-chord loop by ear.",
    "use": "u6-1 with 4 bars",
-   "ifNot": 6
+   "ifNot": 6,
+   "items": [
+    {
+     "test": "u6-1",
+     "count": 1,
+     "pass": 1,
+     "params": {
+      "bars": 4
+     }
+    }
+   ]
   },
   {
    "order": 7,
    "task": "Explain why a D major chord works in the key of C.",
    "use": "u8-1 with I V/V V I",
-   "ifNot": 7
+   "ifNot": 7,
+   "items": [
+    {
+     "test": "u8-1",
+     "count": 1,
+     "pass": 1,
+     "params": {
+      "fixed": [
+       "I",
+       "V/V",
+       "V",
+       "I"
+      ],
+      "key": "C"
+     }
+    }
+   ]
   }
- ]
+ ],
+ "placementAllPassed": 8
 }

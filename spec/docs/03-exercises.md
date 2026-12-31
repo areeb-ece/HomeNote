@@ -1,6 +1,6 @@
 # Exercises
 
-`data/drills.json` lists every drill with its default parameters, input, grading and time target. This file covers what a table can't: how questions are generated, the special rules, and the traps.
+`data/drills.json` lists every drill with its default parameters, input, grading, time target and `intro`, which is shown the first time the drill appears. This file covers what a table can't: how questions are generated, the special rules, and the traps.
 
 ## 1. The contract
 
@@ -8,12 +8,14 @@ Each drill is one pure module in `js/lib/drills/` that never touches the DOM or 
 
 ```js
 export const make   = (params, rng) => question;   // { seed, itemKey, wanted, sound, key, show }
-export const grade  = (question, answer) => result; // { right, parts, explain }
+export const grade  = (question, answer) => result; // { right, spelling, parts, explain }
 ```
 
 - `rng` is seeded, and a question can be rebuilt from its drill id, parameters and seed. Bug reports and replays use this.
 - `sound` is a list of timed events for the audio engine (`04-audio.md`), so tests can check what would be played without playing it.
-- `show` holds only what may be on screen before answering. `wanted` must not reach the view until the answer is in.
+- `show` holds only what may be on screen before answering. `wanted` and `itemKey` must not reach the view until the answer is in: the key names the answer.
+- `parts` is a list of `{ itemKey, wanted, given, right }`, one for each thing the question tested. A bass line of three notes trains two moves, so it has two parts. Review and mix-ups work on parts.
+- `spelling` is true when the sound was right and the name was wrong (section 5).
 
 ## 2. Notation used in the data
 
@@ -70,7 +72,7 @@ Four bars establish the first key. Then either stay, use a pivot chord and the n
 - **Pitch:** right when the detected note is within 50 cents of the target pitch class for the required time, in any octave. Show how many cents off and in which direction.
 - **Someone sings the right note late:** count from the first stable pitch, not from the first sound. Sliding into a note is fine.
 - **Played phrases (`echo`):** split into notes at onsets, take the median pitch of each and compare in order. Allow repeats of the whole phrase; keep the best try.
-- **Rhythm:** subtract the calibrated latency, match each tap to the nearest unclaimed step, then count misses and extras. Report early or late on average, since that is the useful part.
+- **Rhythm:** subtract the calibrated latency, match each tap to the nearest unclaimed step, then count misses and extras. The tolerance is the drill's `toleranceMs`, or 40% of the gap to the nearest other hit if that is smaller, because 80 ms is wider than half a fast sixteenth. Report early or late on average, since that is the useful part.
 - Never mark a mic result wrong when the signal was too weak or unclear. Say so and offer another try or self-marking.
 
 ## 5. Written answers
@@ -88,7 +90,9 @@ This track fails without strict rules, because any recent note gives the answer 
 3. Name the note, listen for one second of steady pitch, then show the cents. Do not show live pitch while they sing: that would turn it into tuning by eye.
 4. Then play the true note for 3 seconds. They listen, sing it, and imagine it in silence for 10 seconds.
 5. Offer up to three unscored checks later in the day, on the Today screen.
-6. Scored as cents from the nearest octave of the note: -600 to +600.
+6. The first pitched sound of any day offers the check first, from every screen and in 5-minute sessions too. It can be skipped for the day.
+7. Without a mic: sing and hold the note, press to hear it, then choose matched, a little off, or far off. Matched counts as within 50 cents.
+8. Scored as cents from the nearest octave of the note: -600 to +600.
 
 **Detect and name (`ref-detect`, `ref-name`)**
 

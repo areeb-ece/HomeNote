@@ -40,7 +40,7 @@ Full-width, one thing at a time: block name, time left as a thin bar, the conten
 | Hear | 2 | Play `hear.a` and `hear.b` with the question `hear.ask`. No labels until the person has listened to both. |
 | Sing | 1 | `sing`, with a drone. |
 | Play | 3 | `play`, with the fretboard or piano showing the notes only when asked. |
-| Name | 2 | `idea`, `facts` and `trap`, with a drawn example (staff, fretboard, keyboard or grid). |
+| Name | 2 | `idea`, `background`, `facts` and `trap`, with a drawn example (staff, fretboard, keyboard or grid). Terms link to `glossary.json`. |
 | Write | 2 | `write.task`; the answer box checks spelling where it can, and otherwise shows `write.answer` for self-marking. |
 
 The lesson's `card` joins the deck when the lesson ends.
@@ -70,7 +70,7 @@ The units and weeks, what is done, lessons to re-read, test scores (first try an
 
 ### Reference
 
-A lookup built from `theory.json`: intervals, chords, scales, keys, chord jobs, borrowed chords, guitar shapes. Every entry plays. Not reachable during a quiz or test.
+A lookup built from `theory.json`: intervals, chords, scales, keys, chord jobs, borrowed chords, guitar shapes. Every entry plays. Also the glossary, the primer and the rhythm types, each explained in plain words. Not reachable during a quiz or test.
 
 ### Progress
 
@@ -83,19 +83,21 @@ A lookup built from `theory.json`: intervals, chords, scales, keys, chord jobs, 
 
 Instrument (guitar or keyboard first), left-handed fretboard, session length, mic on or off and its check, headphones yes or no, latency calibration, sounds in use, note names (B or H is out of scope), backup and restore, reset.
 
-First run: instrument, mic check (skippable), tap calibration, then placement or "start at week 1".
+First run: the primer (`primer.json`, a few cards for someone new to all of this), instrument, mic check (skippable), tap calibration, then placement or "start at week 1".
 
 ## 3. How a session is built
 
-`buildSession(state, course, today, minutes)` is pure and returns the block list. Rules:
+`buildSession(state, course, today, minutes)` is pure and returns the block list. The numbers in sections 3 to 6 are in `rules.json`, and the day types are in `course.json` under `session`. Rules:
 
 1. Position is counted in **finished sessions**, not calendar days. `state.position = { week, day }` moves on only when a session's Main block is finished (any other block may be skipped). A missed week changes nothing.
 2. If 7 or more days passed since the last session, offer one mixed-review session first. It does not move the position.
 3. More than one session a calendar day is allowed. After the second, suggest stopping, once.
 4. A 5-minute session does recall and ear only and does not move the position.
-5. The 20-minute version splits each lesson over two sessions (`twentyMinuteRule`).
-6. On the last day 5 of a unit, the pass test takes the Main and Play blocks (22 minutes in the standard session). A test that needs longer, such as a 20-minute transcription, may run over or be saved and finished the next day.
-7. Retests are scheduled seven days after the first try and run inside the next day 5.
+5. The 20-minute version splits each lesson over two sessions (`twentyMinuteRule`, `splitLessons`). It has no rhythm block, so rhythm takes the first 2 minutes of ear on days 2 and 5.
+6. On the last day 5 of a unit, the pass test takes the Main and Play blocks (22 minutes in the standard session). A test that needs longer stops at the end of a question and carries on in the next session. The position moves when it is finished.
+7. A drill with `opensAfter` waits until that lesson is finished. Until then its time goes to earlier material.
+8. The capstone weeks have no lessons and follow `capstoneDays`.
+9. Retests are scheduled seven days after the first try and run inside the next day 5.
 
 Example: a standard session on week 4, day 2 returns cold 5, recall 5, ear 12, rhythm 3 (`r04a` or `r04b`), main 10 (`w04-2`), play 12, exit 3.
 
@@ -147,10 +149,12 @@ Fixed steps, because the evidence shows no clear winner among schedules. Applies
 
 One JSON document in `localStorage` under `homenote.v1`, written after each answer (debounced to 500 ms) and on `pagehide`. The origin is shared with the sibling sites, so every key starts with `homenote.`.
 
+The exact shape is `js/lib/state/schema.js`. In outline:
+
 ```js
 {
   schema: 1,
-  settings: { instrument, leftHanded, minutes, mic, headphones, latencyMs, sounds: [] },
+  settings: { instrument, leftHanded, minutes, mic, headphones, latency, sounds: [] },
   position: { week: 1, day: 1, part: 1 },          // part is 1 or 2 in the 20-minute version
   sessions: [{ at, week, day, minutes, blocks: { ear: "done" | "skipped" | "partial" } }],
   items: { "deg:major:3": { box, due, seen, right, last10: "1101111011", medianMs } },
@@ -158,7 +162,11 @@ One JSON document in `localStorage` under `homenote.v1`, written after each answ
   cards: [{ id, front, back, from: "w04-1" | "exit", box, due, misses }],
   tests: { "u2-2": [{ at, score, count, passed, retest: false }] },
   ref: { stage: 1, checks: [{ at, note, cents, firstOfDay: true, valid: true }] },
-  charts: [], pieces: []
+  charts: [], pieces: [],
+  current: null,                                   // the half-finished session, to resume the same day
+  answers: [], history: {},                        // the last 500 answers, and older ones by week
+  units: {}, extra: [], unlocked: [], placement: null,
+  setUp: false, lastPitchedAt: 0, lastBackupAt: 0
 }
 ```
 

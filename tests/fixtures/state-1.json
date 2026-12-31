@@ -1,0 +1,130 @@
+{
+ "schema": 1,
+ "settings": {
+  "instrument": "guitar",
+  "leftHanded": false,
+  "minutes": 50,
+  "mic": false,
+  "headphones": true,
+  "latency": null,
+  "sounds": []
+ },
+ "setUp": true,
+ "position": {
+  "week": 4,
+  "day": 2,
+  "part": 1
+ },
+ "current": {
+  "on": "2026-12-31",
+  "kind": "lesson",
+  "week": 4,
+  "day": 2,
+  "part": 1,
+  "minutes": 50,
+  "at": 1,
+  "blocks": [
+   {
+    "id": "recall",
+    "status": "done"
+   },
+   {
+    "id": "ear",
+    "status": "open"
+   }
+  ]
+ },
+ "sessions": [
+  {
+   "at": 9,
+   "week": 4,
+   "day": 1,
+   "minutes": 50,
+   "blocks": {
+    "ear": "done",
+    "rhythm": "skipped"
+   }
+  }
+ ],
+ "items": {
+  "deg:major:3": {
+   "box": 2,
+   "due": "2027-01-03",
+   "seen": 12,
+   "right": 9,
+   "last10": "1101111011",
+   "medianMs": 2100,
+   "movedOn": null
+  }
+ },
+ "mixups": {
+  "deg:major:4>3": {
+   "n": 2,
+   "lastAt": 7
+  }
+ },
+ "cards": [
+  {
+   "id": "w04-1",
+   "front": "a",
+   "back": "b",
+   "from": "w04-1",
+   "box": 1,
+   "due": "2027-01-01",
+   "misses": 0,
+   "fast": 0,
+   "made": "2026-12-31"
+  }
+ ],
+ "answers": [
+  {
+   "itemKey": "deg:major:3",
+   "drillId": "degree-id",
+   "right": true,
+   "ms": 1800,
+   "given": "3",
+   "wanted": "3",
+   "seed": 4,
+   "at": 8
+  }
+ ],
+ "history": {},
+ "tests": {
+  "u1-1": [
+   {
+    "at": 3,
+    "score": 9,
+    "count": 10,
+    "passed": true,
+    "retest": false
+   }
+  ]
+ },
+ "units": {
+  "1": {
+   "repeated": false,
+   "retestOn": "2027-01-06"
+  }
+ },
+ "extra": [],
+ "unlocked": [],
+ "placement": null,
+ "ref": {
+  "stage": 1,
+  "checks": [
+   {
+    "at": 1,
+    "note": "E3",
+    "cents": -20,
+    "how": "mic",
+    "firstOfDay": true,
+    "valid": true
+   }
+  ],
+  "skippedOn": null
+ },
+ "charts": [],
+ "pieces": [],
+ "lastPitchedAt": 5,
+ "lastBackupAt": 0
+}

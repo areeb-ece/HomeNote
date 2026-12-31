@@ -16,6 +16,8 @@ Tokens separated by spaces, played one after another. The default tempo is 96 BP
 
 Octaves are scientific (C4 is middle C, A4 is 440 Hz) and give the sounding pitch. Staff notation for guitar is written an octave higher. Follow the spelling: `Eb4` and `D#4` sound the same but are drawn differently.
 
+`hear.click: true` adds a click on every beat, for the lessons that ask about beats.
+
 Rhythm patterns use one character per step (see `rhythms.json`). In `tunes.json`, notes are scale degrees and beats.
 
 ## 2. Engine
