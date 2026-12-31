@@ -9,7 +9,7 @@
   "license": "MIT",
   "scripts": {
     "test": "node spec/tools/check-data.mjs && node --test \"tests/*.test.js\"",
-    "test:browser": "node tests/browser-check.js",
+    "test:browser": "node tests/browser-check.js && node tests/draw-check.js",
     "build:data": "node scripts/build-data.mjs",
     "serve": "node tests/serve.js 8080"
   }

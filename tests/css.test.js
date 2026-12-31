@@ -1,17 +1,18 @@
-// css/style.css uses the master's tokens: no raw colours, sizes or durations of its own.
+// css/style.css and css/draw.css use the master's tokens: no raw colours, sizes or durations of its own.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
 const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
 const source = read("css/style.css");
+const drawings = read("css/draw.css");
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
 
 // The one place raw values are allowed: the night and paper fallback, between two markers.
 const FALLBACK = /\/\* fallback:[\s\S]*?\/\* end fallback \*\//;
 const fallback = strip(FALLBACK.exec(source)?.[0] ?? "");
 // Our own rules, without comments, font files, or the breakpoints in @media.
-const own = strip(source.replace(FALLBACK, "")).replace(/url\([^)]*\)/g, "url()").replace(/@media[^{]*\{/g, "@media {");
+const own = strip(source.replace(FALLBACK, "") + drawings).replace(/url\([^)]*\)/g, "url()").replace(/@media[^{]*\{/g, "@media {");
 const declarations = [...own.matchAll(/(?<=[{;]\s*)([\w-]+)\s*:\s*([^;{}]+)(?=[;}])/g)].map((m) => ({ prop: m[1], value: m[2].trim() }));
 
 const all = (test_) => declarations.filter(test_).map((d) => `${d.prop}: ${d.value}`);
@@ -57,10 +58,10 @@ test("--ink-4 is for marks, never text", () => {
 
 test("every variable used is defined here or in the master", () => {
   const defined = new Set();
-  for (const css of [source, read("assets/design/tokens.css"), read("assets/design/ui.css")]) {
+  for (const css of [source, drawings, read("assets/design/tokens.css"), read("assets/design/ui.css")]) {
     for (const m of strip(css).matchAll(/(--[\w-]+)\s*:/g)) defined.add(m[1]);
   }
-  const used = [...strip(source).matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]);
+  const used = [...strip(source + drawings).matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]);
   assert.deepEqual([...new Set(used.filter((v) => !defined.has(v)))], []);
 });
 

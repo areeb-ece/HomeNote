@@ -41,6 +41,9 @@ const PAIRS = [
   ["--ok-ink", "--sheet", 3], ["--ok-ink", "--tint-ok", 3], ["--danger-ink", "--sheet", 3], ["--danger-ink", "--tint-danger", 3],
   // the time bar and the meter: the fill against its track, the track's edge against the sheet
   ["--accent", "--field", 3], ["--field-line", "--field", 3],
+  // the drawings: text in marks, staff and key lines, outlines of the mark kinds
+  ["--sheet", "--ink", 4.5], ["--ink", "--tint-warn", 4.5], ["--ink", "--sheet", 4.5],
+  ["--warn-ink", "--sheet", 3], ["--warn-ink", "--tint-warn", 3], ["--ink-3", "--sheet", 3],
   // focus ring
   ["--ring", "--sheet", 3], ["--ring", "--bg", 3],
 ];
