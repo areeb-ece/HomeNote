@@ -4,12 +4,16 @@ import { button, markOn, srOnly } from "./shared.js";
 
 export const show = (text) => noteText(plainMusic(text));
 
-/** count boxes, all empty. .fill(list) shows what has been entered. */
-export function slotRow(count, label) {
+/**
+ * count boxes, all empty. .fill(list) shows what has been entered.
+ * draw(value) draws one; head(i) is a caption that stays in box i; wrap puts a long row in fours.
+ */
+export function slotRow(count, label, { draw = show, head = null, wrap = false } = {}) {
   const boxes = Array.from({ length: count }, () => h("li", { class: "input-slot" }));
-  const el = h("ol", { class: "input-slots", "aria-label": label, vars: { "--n": String(count) } }, boxes);
+  const el = h("ol", { class: "input-slots", "aria-label": label, "data-wrap": wrap && count > 5, vars: { "--n": String(wrap && count > 5 ? 4 : count) } }, boxes);
+  const put = (box, i, child) => box.replaceChildren(...(head ? [head(i), child] : [child]));
   el.fill = (list) => boxes.forEach((box, i) => {
-    box.replaceChildren(list[i] == null ? srOnly("empty") : show(list[i]));
+    put(box, i, list[i] == null ? srOnly("empty") : draw(list[i]));
     box.toggleAttribute("data-filled", list[i] != null);
     box.toggleAttribute("data-next", i === list.length);
   });
@@ -17,9 +21,9 @@ export function slotRow(count, label) {
   el.mark = (marks) => marks.forEach((m, i) => {
     const box = boxes[i];
     box.removeAttribute("data-next");
-    box.replaceChildren(m.given == null ? srOnly("nothing") : show(m.given));
+    put(box, i, m.given == null ? srOnly("nothing") : draw(m.given));
     markOn(box, m.right);
-    if (!m.right) box.append(h("span", { class: "input-was" }, srOnly("was "), show(m.wanted)));
+    if (!m.right) box.append(h("span", { class: "input-was" }, srOnly("was "), draw(m.wanted)));
   });
   el.fill([]);
   return el;
@@ -29,8 +33,8 @@ export function slotRow(count, label) {
  * Entry into count boxes: push, undo, check. commit(list) is called by Check when all are
  * full. change(last) replaces the newest entry.
  */
-export function entry(input, count, label, commit) {
-  const list = [], row = slotRow(count, label);
+export function entry(input, count, label, commit, look) {
+  const list = [], row = slotRow(count, label, look);
   const undo = button("Undo", () => { list.pop(); update(); });
   const check = button("Check", () => { if (list.length === count) commit([...list]); }, { cls: "sd-btn sd-primary" });
   function update() {

@@ -9,10 +9,14 @@ import { play } from "./play.js";
 import { tap } from "./tap.js";
 import { sing } from "./sing.js";
 import { singAlong } from "./sing-along.js";
+import { numerals } from "./numerals.js";
+import { chordNames } from "./chord-names.js";
+import { shape } from "./shape.js";
+import { chart } from "./chart.js";
 
 export { selfMark, micLevel } from "./shared.js";
 
-const KINDS = { choices, degrees, notes, fretboard: fretboardInput, piano: pianoInput, play, tap, sing, singAlong };
+const KINDS = { choices, degrees, notes, fretboard: fretboardInput, piano: pianoInput, play, tap, sing, singAlong, numerals, chordNames, shape, chart };
 
 /**
  * @param {{ drillId: string, input: { kind: string }, show: object }} pub publicPart(question)

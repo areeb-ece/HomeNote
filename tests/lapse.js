@@ -54,13 +54,38 @@ export async function student({ skill = 1, full = false, until = "end" }) {
   const press = (text) => { const b = find(text); if (b) b.click(); return !!b; };
   const key = (k) => document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
   const log = []; let asked = null, idle = 0, marked = 0;
-  const { midi, pitchClass } = await import(new URL("js/lib/note.js", document.baseURI));
+  const { midi, pitchClass } = await import(new URL("js/lib/note.js", document.baseURI)), { sayNumeral } = await import(new URL("js/lib/numeral.js", document.baseURI));
   const at = () => (performance.now() - window.__begun) / 1000, OPEN = { 1: 64, 2: 59, 3: 55, 4: 50, 5: 45, 6: 40 };
   /** The pitch class of a place on the neck or a key, from what it says to a screen reader. */
   const pitchOf = (b) => { const m = /string (\d), (?:fret (\d+)|.*open.*)/i.exec(b.getAttribute("aria-label") ?? ""); return m ? (OPEN[m[1]] + +(m[2] ?? 0)) % 12 : null; };
 
   const answers = {
-    choices(q, right) { const at = q.input.options.findIndex((o) => (o.id === q.wanted) === right); key(String(at + 1)); },
+    choices(q, right) { const ok = (o) => o.id === q.wanted || !!q.jobs?.includes(o.id), at = q.input.options.findIndex((o) => ok(o) === right); document.querySelectorAll(".input button")[at].click(); },
+    numerals(q, right) {
+      const keys = [...document.querySelectorAll(".input-keypad button")], keyOf = (n) => keys.find((b) => [...b.querySelectorAll(".sr-only")].at(-1).textContent === sayNumeral(n));
+      for (const n of q.wanted) (right ? keyOf(n) : keys.find((b) => b !== keyOf(n))).click();
+      return () => press("Check");
+    },
+    chordNames(q, right) {
+      for (const c of q.wanted) { const [, letter, acc, type] = /^([A-G])([b#]*)(.*)$/.exec(c); key(letter === "B" ? "B" : letter.toLowerCase()); if (right) { for (const a of acc) key(a); if (type) key(type === "m" ? "m" : "o"); } else key(type ? "m" : "o"); }
+      return () => press("Check");
+    },
+    shape(q, right) {
+      q.wanted.frets.forEach((f, i) => document.querySelector(`.input [data-string="${3 - i}"][data-place="${right || i ? f : (f + 1) % 12}"]`).click());
+      return () => press("Check");
+    },
+    chart(q, right) {
+      q.wanted.forEach((bar, i) => { for (const part of q.parts) {
+        document.querySelector(`.input [data-bar="${i}"][data-part="${part}"]`).click();
+        for (const v of right ? bar[part] : bar[part].map(() => (part === "chords" ? "ii" : "7"))) {
+          const on = (n) => document.querySelector(`.input .chart-keys [data-key="${CSS.escape(n)}"]`), acc = part === "chords" ? "" : /^[b#]*/.exec(v)[0], plain = v.slice(acc.length);
+          if (part === "chords" && !on(plain.split("@")[0])) document.querySelector(".input [data-more]")?.click();
+          (on(plain.split("@")[0]) ?? on("ii") ?? on("iv")).click();
+          for (const a of acc) on(a).click();
+        }
+      } });
+      return () => press("Check");
+    },
     degrees(q, right) {
       const list = [q.wanted].flat(), out = right ? list : list.map((d) => q.input.options.find((o) => o !== d));
       for (const d of out) for (const c of d) key(c);
@@ -104,7 +129,7 @@ export async function student({ skill = 1, full = false, until = "end" }) {
         }
         continue;
       }
-      while (q.sound && at() < (q.input.kind === "singAlong" ? 0 : q.sound.seconds + 0.12)) await wait(2);
+      while (q.sound && at() < (["singAlong", "chart"].includes(q.input.kind) ? 0 : q.sound.seconds + 0.12)) await wait(2);
       if (q.input.kind === "fretboard" || q.input.kind === "play") {
         press(/on screen$/);
         const want = q.input.kind === "play" ? q.melody.map((e) => midi(e.notes[0]) % 12) : [pitchClass(q.wanted)];
@@ -120,7 +145,7 @@ export async function student({ skill = 1, full = false, until = "end" }) {
     }
     // Enough of a mixed day: its time runs out while an answer is on the page. Tests show none.
     if (!full && title === "Main" && document.querySelector(".verdict") && ++marked === 4) window.__jump(36e5);
-    if (press("Next") || press("Start") || press(/^Next: /) || press("Finish the lesson") || press("Done") || press("Finish without a card") || press(/^Show the answer$/) || press("Knew it")) { idle = 0; continue; }
+    if (press("Next") || press("Next note") || press("Start") || press(/^Next: /) || press("Finish the lesson") || press("Done") || press("Finish without a card") || press(/^Show the answer$/) || press("Knew it")) { idle = 0; continue; }
     if (++idle > 4000) return { log, stuck: document.querySelector("#view").innerText.slice(0, 600), cells: window.__cells };
   }
   return { log, stuck: "too long" };

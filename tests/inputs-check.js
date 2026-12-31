@@ -41,6 +41,13 @@ async function harness(base) {
 
   T.question = (id, params, seed) => drills.makeQuestion(id, params, seed);
   T.pub = (q) => contract.publicPart(q);
+  /** An input for a public part written by hand, for drills that aren't built yet. */
+  T.mountPub = (pub, settings = {}) => {
+    T.input?.destroy();
+    T.commits = [];
+    T.input = inputFor(pub, { settings: { instrument: "guitar", leftHanded: false, headphones: true, ...settings }, sound, mic: null, commit: (a) => T.commits.push(a) });
+    link.replaceChildren(T.input.el);
+  };
   T.mount = (id, params = {}, seed = 1, { mic: withMic = false, settings = {}, latencyMs = 0 } = {}) => {
     T.input?.destroy();
     const q = T.question(id, params, seed);
@@ -122,6 +129,11 @@ async function open(viewport, theme, more = {}) {
 }
 
 const RHYTHM = { patterns: ["r02a"] };
+const NAMES_PUB = { drillId: "chords-of-key", input: { kind: "chordNames", count: 7, qualities: ["", "m", "°"] }, show: { key: "A", mode: "major", numerals: ["I", "ii", "iii", "IV", "V", "vi", "vii°"] } };
+const CHORDS = ["A", "Bm", "C#m", "D", "E", "F#m", "G#°"];
+const SHAPE_PUB = { drillId: "voice-lead", input: { kind: "shape", maxFret: 15, start: { frets: [5, 5, 3] } }, show: {} };
+const marked = (chords) => ({ notes: chords.map((given, i) => ({ wanted: CHORDS[i], given, right: given === CHORDS[i] })) });
+const WIDE_NUMERALS = ["I", "ii", "V7", "vi", "I@5", "bVII", "V/vi", "V/V"];
 const SEQ = { pattern: ["1", "3", "5", "3", "1"], bpm: 72 };
 try {
   const { page, context, clean } = await open({ width: 360, height: 800 }, "dark", { hasTouch: true });
@@ -164,6 +176,172 @@ try {
   await press("1");
   await run(() => document.getElementById("i").remove());
   assert.deepEqual(await commits(), []);
+
+  // named answers in three columns
+  for (const id of ["interval-key", "ref-name", "chord-quality", "inversion-id"]) {
+    const q = await mount(id, {}, 4);
+    const at = q.input.options.findIndex((o) => o.id === q.wanted);
+    if (q.input.columns === 3 && q.input.options.length > 2) {
+      const tops = await page.$$eval(".input-choices .answer-key", (all) => all.slice(0, 3).map((b) => Math.round(b.getBoundingClientRect().top)));
+      assert.equal(new Set(tops).size, 1, `${id}: three to a row`);
+    }
+    const clipped = await page.$$eval(".input-choices .answer-key", (all) => all.filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent));
+    assert.deepEqual(clipped, [], `${id}: clipped labels`);
+    if (at < 9) await press(String(at + 1));
+    else await page.locator(".input .answer-key").nth(at).tap();
+    await right(id);
+    await run(() => T.reveal());
+    assert.equal(await page.locator('.input [data-mark="right"]').count(), 1, id);
+    await mount(id, {}, 4);
+    await page.locator(".input .answer-key").nth((at + 1) % q.input.options.length).tap();
+    await once(id);
+    await run(() => T.reveal());
+    assert.equal(await page.locator('.input [data-mark="wrong"]').count(), 1, id);
+    await clean(id);
+  }
+
+  // numerals: a loop entered slot by slot
+  {
+    let q = await mount("progression-id", {}, 3);
+    const names = () => page.$$eval(".input-keypad .answer-key", (all) => all.map((b) => b.querySelector(".input-numeral > .sr-only").textContent));
+    const key = (numeral) => page.locator(".input-keypad .answer-key").nth(order.indexOf(numeral));
+    const order = await run(async (base) => {
+      const { parseNumeral } = await import(base + "js/lib/numeral.js");
+      return [...T.q.input.options].sort((a, b) => parseNumeral(a).n - parseNumeral(b).n);
+    }, base);
+    assert.equal((await names()).length, order.length);
+    for (const n of q.wanted) await key(n).tap();
+    assert.deepEqual(await commits(), [], "not before Check");
+    await tapButton("Check");
+    await right("progression-id touch");
+    await run(() => T.reveal());
+    assert.equal(await page.locator('.input-slot[data-mark="right"]').count(), q.wanted.length);
+    // by number key, with one undone and Enter to check
+    q = await mount("progression-id", {}, 3);
+    const digit = await run(async (base) => {
+      const { parseNumeral } = await import(base + "js/lib/numeral.js");
+      return T.q.wanted.map((w) => String(parseNumeral(w).n));
+    }, base);
+    await press("1", "Backspace", ...digit, "Enter");
+    await once("progression-id keys");
+    assert.deepEqual((await commits())[0], q.wanted);
+    // wide numerals, eight slots, in fours
+    const wide = { drillId: "progression-id", input: { kind: "numerals", options: WIDE_NUMERALS, count: 8 }, show: {} };
+    await run((p) => T.mountPub(p), wide);
+    assert.match((await names()).join("|"), /^one\|one, fifth in the bass\|two minor\|five seventh\|six minor\|flat seven\|/);
+    assert.match((await names()).at(-2), /five of five|five of six/);
+    for (let i = 0; i < 8; i++) await page.locator(".input-keypad .answer-key").nth(i).tap();
+    const rows = await page.$$eval(".input-slot", (all) => all.map((b) => Math.round(b.getBoundingClientRect().top)));
+    assert.equal(new Set(rows).size, 2, "eight slots sit in two rows");
+    const tight = await page.$$eval(".input-slot, .input-keypad .answer-key", (all) => all.filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent));
+    assert.deepEqual(tight, [], "numerals fit");
+    await tapButton("Check");
+    await once("numerals eight");
+    await run(() => T.input.reveal({ wanted: [...T.commits[0]].reverse(), given: T.commits[0], result: {} }));
+    assert.equal(await page.locator('.input-slot[data-mark="wrong"]').count(), 8);
+    assert.equal(await page.locator(".input-slot .input-was").count(), 8);
+    await clean("numerals");
+  }
+
+  // chord names
+  {
+    const mountNames = () => run((p) => T.mountPub(p), NAMES_PUB);
+    const before = () => run(() => T.input.el.outerHTML);
+    await mountNames();
+    const first = await before();
+    await mountNames();
+    assert.equal(await before(), first);
+    assert.equal(await page.locator(".input-cap").count(), 7);
+    // by keys: Shift+B is a B, b flattens, # sharpens, m and o set the type
+    await press("a", "Shift+B", "m", "c", "#", "m", "d", "e", "f", "#", "m", "g", "#", "o");
+    assert.deepEqual(await commits(), []);
+    await press("Enter");
+    await once("chordNames keys");
+    assert.deepEqual((await commits())[0], CHORDS);
+    await run((r) => T.input.reveal({ wanted: null, given: T.commits[0], result: r }), marked(CHORDS));
+    assert.equal(await page.locator('.input-slot[data-mark="right"]').count(), 7);
+    // flats, doubles, and a type taken off again
+    await mountNames();
+    await press("e", "b", "b", "b", "m", "m", "0", "o");
+    assert.match(await page.locator(".input-slot").first().textContent(), /E double flat$/);
+    await press("#", "#", "#", "#", "b");
+    assert.match(await page.locator(".input-slot").first().textContent(), /E sharp/);
+    // by touch
+    await mountNames();
+    for (const c of CHORDS) {
+      await tapButton(c[0]);
+      if (c.includes("#")) await tapButton("Sharp");
+      if (c.endsWith("m")) await tapButton("minor");
+      if (c.endsWith("°")) await tapButton("diminished");
+    }
+    await tapButton("Undo");
+    await tapButton("G");
+    await tapButton("Sharp");
+    await tapButton("Flat");
+    await tapButton("Check");
+    await once("chordNames touch");
+    const given = (await commits())[0];
+    assert.deepEqual(given, [...CHORDS.slice(0, 6), "G"]);
+    await run((r) => T.input.reveal({ wanted: null, given: T.commits[0], result: r }), marked(given));
+    assert.equal(await page.locator('.input-slot[data-mark="wrong"]').count(), 1);
+    assert.equal(await page.locator('.input-slot[data-mark="right"]').count(), 6);
+    await clean("chordNames");
+  }
+
+  // a shape on the top three strings
+  {
+    const mountShape = (settings) => run(({ p, settings }) => T.mountPub(p, settings), { p: SHAPE_PUB, settings });
+    const hit = (string, fret) => page.locator(`.input .draw-hit[data-string="${string}"][data-place="${fret}"]`);
+    const check = () => page.getByRole("button", { name: "Check" });
+    for (const leftHanded of [false, true]) {
+      await mountShape({ leftHanded });
+      const first = await run(() => T.input.el.innerHTML);
+      await mountShape({ leftHanded });
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      assert.equal(await page.locator(".input .draw-hit").count(), 3 * 16, "only the top three strings answer");
+      assert.equal(await page.locator(".input .draw-hit[data-from]").count(), 3);
+      assert.ok(first.includes("G string, fret 5, where you start"));
+      // tapping a string's neck area below the three does nothing
+      const box = await page.locator(".input .draw-fret").first().boundingBox();
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height - 40);
+      assert.equal(await page.locator('.input .draw-hit[aria-pressed="true"]').count(), 0);
+      await hit(3, 5).tap();
+      await hit(2, 7).tap();
+      await hit(2, 6).tap();
+      await check().tap({ force: true });
+      assert.deepEqual(await commits(), [], "blocked until three dots");
+      await hit(1, 14).tap();
+      assert.equal(await page.locator('.input .draw-hit[aria-pressed="true"]').count(), 3);
+      assert.match(await page.locator(".input [role=status]").textContent(), /high E string, fret 14/);
+      await check().tap();
+      await once("shape touch");
+      assert.deepEqual((await commits())[0], { frets: [5, 6, 14] });
+      await run(() => T.input.reveal({ wanted: null, given: T.commits[0], result: { right: false, frets: [5, 5, 3] } }));
+      assert.equal(await page.locator('.input .draw-hit[data-mark="wrong"]').count(), 2);
+      assert.equal(await page.locator('.input .draw-hit[data-mark="right"]').count(), 3);
+      assert.match(await page.locator(".input [role=status]").textContent(), /Wrong\. A nearest shape: G string fret 5, B string fret 5, high E string fret 3\./);
+      await clean(`shape left ${leftHanded}`);
+    }
+    // by keyboard: the tab stop starts on the lowest of the three strings, and arrows stay on them
+    await mountShape({});
+    await page.locator('.input .draw-fret >> nth=0').locator('button[tabindex="0"]').focus();
+    await press("ArrowRight", "ArrowRight", "ArrowRight", "Enter", "ArrowUp", "Enter", "ArrowUp", "ArrowUp", "Enter", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown");
+    assert.equal(await run(() => document.activeElement.dataset.string), "3", "arrows stop at the third string");
+    assert.deepEqual(await commits(), []);
+    await check().focus();
+    await press("Enter");
+    await once("shape keys");
+    assert.deepEqual((await commits())[0], { frets: [3, 3, 3] });
+    await run(() => T.input.reveal({ wanted: null, given: T.commits[0], result: { right: true, frets: [5, 5, 3] } }));
+    assert.equal(await page.locator('.input .draw-hit[data-mark="right"]').count(), 3);
+    await clean("shape");
+    for (const p of [NAMES_PUB, SHAPE_PUB]) {
+      await run((p) => { T.mountPub(p); T.input.destroy(); }, p);
+      const had = await seen();
+      await press("a", "Enter", "Backspace");
+      assert.equal((await seen()) - had, 3, `${p.drillId}: keys`);
+    }
+  }
 
   // numbers: one, several, and flats
   {
@@ -426,7 +604,8 @@ try {
   // nothing tells two questions with the same public part apart
   {
     const cases = [["home-note", {}], ["ends-home", {}], ["degree-id", {}], ["degree-seq", {}], ["sing-degree", { degrees: ["3"] }], ["echo", { keys: ["C"] }],
-      ["rhythm-tap", RHYTHM], ["fret-find", { item: "fret:5:D" }], ["fret-find", { instrument: "keyboard" }], ["sing-pattern", SEQ], ["staff-read", { accidentals: true }], ["spell-scale", { item: "scale:major:C" }]];
+      ["rhythm-tap", RHYTHM], ["fret-find", { item: "fret:5:D" }], ["fret-find", { instrument: "keyboard" }], ["sing-pattern", SEQ], ["staff-read", { accidentals: true }], ["spell-scale", { item: "scale:major:C" }],
+      ["interval-key", {}], ["ref-name", {}], ["chord-quality", {}], ["inversion-id", {}], ["progression-id", {}]];
     for (const [id, params] of cases) {
       for (const withMic of [false, true]) {
         const found = await run(({ id, params, withMic }) => {
@@ -449,7 +628,7 @@ try {
 
   // destroy() takes every listener with it
   {
-    for (const [id, params] of [["ends-home", {}], ["degree-seq", {}], ["spell-scale", {}], ["echo", {}], ["rhythm-tap", RHYTHM], ["sing-degree", {}], ["sing-pattern", SEQ], ["fret-find", {}]]) {
+    for (const [id, params] of [["ends-home", {}], ["degree-seq", {}], ["spell-scale", {}], ["echo", {}], ["rhythm-tap", RHYTHM], ["sing-degree", {}], ["sing-pattern", SEQ], ["fret-find", {}], ["progression-id", {}]]) {
       await mount(id, params, 1, { mic: true });
       await run(() => { T.input.start(T.q.sound ? { startTime: 0, seconds: 1 } : null); T.input.destroy(); T.clock = 100; });
       assert.equal(await run(() => T.listeners.size), 0, `${id}: mic`);
@@ -475,6 +654,13 @@ try {
     tap: ["rhythm-tap", RHYTHM, 1, {}, (q) => q.wanted.map((w, i) => w + (i === 1 ? 0.06 : i === 2 ? -0.06 : 0)).filter((_, i) => i !== 3)],
     sing: ["sing-degree", {}, 6, { mic: true }, () => ({ hz: 190, ms: 800 })],
     singAlong: ["sing-pattern", SEQ, 2, {}, () => ({ notes: [null, null, null, null, null] })],
+    columns: ["ref-name", {}, 4, {}, (q) => q.input.options.find((o) => o.id !== q.wanted).id],
+    numerals: ["progression-id", {}, 3, {}, (q) => q.wanted.map((w, i) => (i === 1 ? q.input.options.find((o) => o !== w) : w))],
+  };
+  // Inputs whose drills come later: a public part by hand, and what is pressed before the shot.
+  const PUBS = {
+    chordNames: [NAMES_PUB, ["a", "Shift+B", "m", "c", "#", "m", "d", "e", "f", "#", "m", "g", "#", "o"], [...CHORDS.slice(0, 3), "D", "Eb", "F#m", "G#°"], null],
+    shape: [SHAPE_PUB, [], { frets: [5, 6, 3] }, { right: false, frets: [5, 5, 3] }],
   };
   for (const [size, viewport] of [["360", { width: 360, height: 800 }], ["1440", { width: 1440, height: 900 }]]) {
     for (const [theme, name] of [["dark", "night"], ["light", "paper"]]) {
@@ -491,6 +677,18 @@ try {
         };
         await shot("before");
         await page.evaluate((g) => T.reveal(g), answer(q));
+        await shot("after");
+      }
+      for (const [kind, [pub, typed, given, result]] of Object.entries(PUBS)) {
+        await page.evaluate((p) => T.mountPub(p), pub);
+        for (const k of typed) await page.keyboard.press(k);
+        if (kind === "shape") for (const [s, f] of [[3, 5], [2, 6], [1, 3]]) await page.locator(`.input .draw-hit[data-string="${s}"][data-place="${f}"]`).click();
+        const shot = async (state) => {
+          await clean(`${kind} ${state} ${name} ${size}`);
+          await page.locator("#view").screenshot({ path: path.join(SHOTS, `input-${kind}-${size}-${name}${state === "after" ? "-revealed" : ""}.png`) });
+        };
+        await shot("before");
+        await page.evaluate(({ given, result }) => T.input.reveal({ wanted: null, given, result }), { given, result: result ?? marked(given) });
         await shot("after");
       }
       await context.close();

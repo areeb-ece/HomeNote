@@ -3,6 +3,7 @@
 import { h, icon } from "../ui.js";
 import { say, playButton } from "./bits.js";
 import { inputFor } from "./inputs/index.js";
+import { slice } from "./inputs/chart.js";
 import { createRun } from "../lib/session/run.js";
 import { drillInfo } from "../lib/drills/contract.js";
 import { prompt } from "./prompts.js";
@@ -23,10 +24,8 @@ export function askQuestion(el, ctx, question, { mic, limitSec = null, feedback 
   const { settings } = store.state.saved;
 
   /** A stretch of a long question, slower if asked for. The notes stay where they are in pitch. */
-  async function playPart(from, to, { speed = 1, loop = false } = {}) {
-    if (run.result) return null;
-    const events = run.sound().events.filter((e) => e.t >= from - 1e-6 && e.t < to - 1e-6).map((e) => ({ ...e, t: Math.max(0, e.t - from) / speed, dur: Math.min(e.dur, to - e.t) / speed }));
-    const got = await sound.play(events, { seconds: (to - from) / speed, loop });
+  async function playPart(from, to, { speed = 1, onEnd } = {}) {
+    const got = await sound.play(slice(run.sound().events, from, to, speed), { seconds: (to - from) / speed, onEnd });
     if (!alive) { got?.stop(); return null; }
     return (handle = got);
   }
