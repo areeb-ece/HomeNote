@@ -6,10 +6,12 @@ import { createAudio } from "./context.js";
 import { createGate } from "./gate.js";
 import { createBank } from "./bank.js";
 import { createPlayer, isPitched } from "./player.js";
+import { createMic } from "./mic.js";
 
 const KEY = Symbol("pitched");
 const NO_AUDIO = "This browser can't play sound, so open Home Note in a current browser.";
 const BLOCKED = "The browser is holding the sound back, so press play again.";
+const LOST = "The microphone was disconnected. Answer by hand, or open it again in Settings.";
 const SOON = 1; // seconds of a piece rendered before it starts; the rest follows
 
 /**
@@ -22,6 +24,7 @@ export function createSound({ store, ask, onProblem = () => {}, AudioContextClas
   const gate = createGate({ store, now, ask });
   const bank = createBank({ audio, render });
   const player = createPlayer({ audio, bank, key: KEY, onPitched: gate.note, timers, doc, perf });
+  const mic = createMic({ audio, onLost: (why) => { if (why === "ended") onProblem(LOST); } });
   let generation = 0, turn = 0;
 
   // Has to be called straight from the press: it unlocks before anything is awaited.
@@ -54,6 +57,15 @@ export function createSound({ store, ask, onProblem = () => {}, AudioContextClas
       bank.prepare(events, opts.sound, () => !stale()).catch(console.error);
       return handle;
     },
+    /**
+     * The true note of a cold check, the one pitch allowed before the check is kept: marking
+     * yourself needs it. Only the check itself calls this, once the person has sung.
+     */
+    async revealCold(note, seconds, { onEnd } = {}) {
+      const unlocked = press(), was = generation;
+      if (!(await unlocked) || was !== generation) { if (was === generation) onProblem(BLOCKED); return null; }
+      return player.play([{ t: 0, dur: seconds, notes: [note], sound: "keys" }], { onEnd }, KEY);
+    },
     async drone(notes, opts = {}) {
       const unlocked = press(), was = generation;
       if (!(await ready(unlocked, true, () => was !== generation))) return null;
@@ -71,5 +83,6 @@ export function createSound({ store, ask, onProblem = () => {}, AudioContextClas
     toAudioTime: (ms) => (audio.context ? player.performanceToAudio(ms) : null),
     toPerformanceTime: (t) => (audio.context ? player.audioTimeToPerformance(t) : null),
     sounds: render.SOUNDS,
+    mic,
   };
 }
