@@ -52,6 +52,7 @@ export function chartEditor({ bars, sections, parts, mode = "major", value = [],
     remember();
     fn();
     paint(sel.bar);
+    clearOfPad();
     said.replaceChildren(`Bar ${sel.bar + 1}, ${LABEL[sel.part].toLowerCase()}: `, ...(line().length ? line().flatMap((v) => [...entryText(sel.part, v), " "]) : ["empty"]));
     notify();
   }
@@ -85,11 +86,12 @@ export function chartEditor({ bars, sections, parts, mode = "major", value = [],
     drawKeys();
     const target = lines[sel.bar]?.[sel.part];
     if (focus) target?.focus({ preventScroll: true });
-    if (scroll || focus) {
-      // The keypad sticks to the bottom of the window, so the bar has to stop above it.
-      el.style.setProperty("--pad-space", `${pad.offsetHeight}px`);
-      boxes[sel.bar]?.scrollIntoView({ block: "nearest" });
-    }
+    if (scroll || focus) clearOfPad();
+  }
+  /** The keypad sticks to the bottom of the window, so the bar has to stop above it, also when its notes take another row. */
+  function clearOfPad() {
+    el.style.setProperty("--pad-space", `${pad.offsetHeight}px`);
+    boxes[sel.bar]?.scrollIntoView({ block: "nearest" });
   }
 
   let drawnKeys = "";

@@ -68,6 +68,22 @@ async function enter(page, bar, part, values) {
   }
 }
 
+/** Notes that run on to more rows make the bar taller, and it still has to end above the keypad. */
+async function longBar() {
+  const { page, button, context } = await open({ width: 360, height: 780, hasTouch: true, isMobile: true });
+  await button("Start").click();
+  await page.waitForSelector(".chart");
+  const place = () => page.evaluate(() => { const box = document.querySelectorAll(".chart-bar")[1].getBoundingClientRect(); return { height: box.height, gap: document.querySelector(".chart-pad").getBoundingClientRect().top - box.bottom }; });
+  await enter(page, 0, "chords", ["I"]);
+  await enter(page, 1, "melody", []);
+  const before = await place();
+  for (let i = 0; i < 16; i++) { await page.locator('.chart-keys [data-key="5"]').click(); await page.locator('.chart-keys [data-key="b"]').click(); }
+  const after = await place();
+  assert.ok(after.height > before.height, "a full bar takes more than one row");
+  assert.ok(after.gap >= -1, `the keypad covers ${-after.gap} px of a full bar`);
+  await context.close();
+}
+
 /* ── a practice song, on a phone ── */
 async function practice() {
   const { page, context, state, clean, shot, button } = await open({ width: 360, height: 780, hasTouch: true, isMobile: true });
@@ -93,7 +109,7 @@ async function practice() {
     await enter(page, i, part, values);
     if (i === 1 && part === "melody") {
       const [bar, pad] = await Promise.all([page.locator(".chart-bar").nth(1).boundingBox(), page.locator(".chart-pad").boundingBox()]);
-      assert.ok(bar.y + bar.height <= pad.y + 1, "the keypad doesn't cover the selected bar");
+      assert.ok(bar.y + bar.height <= pad.y + 1, `the keypad covers the selected bar: it ends at ${bar.y + bar.height}, the keypad starts at ${pad.y}`);
       await shot("entry-360");
     }
   }
@@ -261,6 +277,7 @@ async function early() {
 }
 
 try {
+  await longBar();
   await practice();
   await ownFile();
   await early();
