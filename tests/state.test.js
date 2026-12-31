@@ -14,7 +14,7 @@ const used = () => Object.assign(newState(), {
   cards: [{ id: "w04-1", front: "a", back: "b", from: "w04-1", box: 1, due: "2027-01-01", misses: 0, fast: 0, made: "2026-12-31" }],
   answers: [{ itemKey: "deg:major:3", drillId: "degree-id", right: true, ms: 1800, given: "3", wanted: "3", seed: 4, at: 8 }],
   tests: { "u1-1": [{ at: 3, score: 9, count: 10, passed: true, retest: false }] }, units: { 1: { repeated: false, retestOn: "2027-01-06" } },
-  ref: { stage: 1, checks: [{ at: 1, note: "E3", cents: -20, how: "mic", firstOfDay: true, valid: true }] },
+  ref: { stage: 1, skippedOn: null, checks: [{ at: 1, note: "E3", cents: -20, how: "mic", firstOfDay: true, valid: true }] },
 });
 
 test("a new document and a used one are both sound", () => {

@@ -28,7 +28,7 @@ export const newState = () => ({
   extra: [],                    // skills to practise more: { test, untilWeek }
   unlocked: [],                 // drills opened early
   placement: null,              // { at, startUnit, passed: [units] }
-  ref: { stage: 1, checks: [] }, // checks: { at, note, cents, how, firstOfDay, valid }
+  ref: { stage: 1, checks: [], skippedOn: null }, // checks: { at, note, cents, how, firstOfDay, valid }
   charts: [], pieces: [],
   lastPitchedAt: 0,             // when the app last made a pitched sound, for the cold check
   lastBackupAt: 0,
@@ -84,7 +84,7 @@ const document_ = shape({
   extra: list(shape({ test: text, untilWeek: num })),
   unlocked: list(text),
   placement: maybe(shape({ at: num, startUnit: int(1, 10), passed: list(int(1, 10)) })),
-  ref: shape({ stage: int(1, 5), checks: list(shape({ at: num, note: text, cents: maybe(num), how: text, firstOfDay: bool, valid: bool })) }),
+  ref: shape({ stage: int(1, 5), skippedOn: maybe(day), checks: list(shape({ at: num, note: text, cents: maybe(num), how: text, firstOfDay: bool, valid: bool })) }),
   charts: list(plain_), pieces: list(plain_),
   lastPitchedAt: num, lastBackupAt: num,
 });

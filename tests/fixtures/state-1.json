@@ -120,7 +120,8 @@
     "firstOfDay": true,
     "valid": true
    }
-  ]
+  ],
+  "skippedOn": null
  },
  "charts": [],
  "pieces": [],
