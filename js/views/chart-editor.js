@@ -6,6 +6,7 @@ import { showNumeral, sayNumeral, chordsInKey, chordKeys } from "../lib/numeral.
 const LABEL = { melody: "Melody", bass: "Bass", chords: "Chords" };
 const NUMBERS = ["1", "2", "3", "4", "5", "6", "7"];
 const MOST = 16, MAX_BARS = 64;
+const AIR = 8; // px kept clear around the bar being written
 const TEXT_FIELD = "input:not([type=button], [type=checkbox], [type=radio]), textarea, select, [contenteditable]:not([contenteditable=false])";
 const diatonic = (mode) => chordsInKey("C", mode).map((c) => c.numeral);
 
@@ -91,7 +92,12 @@ export function chartEditor({ bars, sections, parts, mode = "major", value = [],
   /** The keypad sticks to the bottom of the window, so the bar has to stop above it, also when its notes take another row. */
   function clearOfPad() {
     el.style.setProperty("--pad-space", `${pad.offsetHeight}px`);
-    boxes[sel.bar]?.scrollIntoView({ block: "nearest" });
+    if (!boxes[sel.bar]) return;
+    // Measured, because some browsers' scrollIntoView does nothing for a bar that is on screen behind the keypad.
+    const floor = pad.getBoundingClientRect().top - AIR, whole = boxes[sel.bar].getBoundingClientRect();
+    // In a window too low for the whole bar, the line being written is what has to show.
+    const { top, bottom } = whole.height <= floor - AIR ? whole : lines[sel.bar][sel.part].getBoundingClientRect();
+    if (bottom > floor) scrollBy(0, bottom - floor); else if (top < AIR) scrollBy(0, top - AIR);
   }
 
   let drawnKeys = "";

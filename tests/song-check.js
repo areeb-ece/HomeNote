@@ -68,9 +68,11 @@ async function enter(page, bar, part, values) {
   }
 }
 
-/** Notes that run on to more rows make the bar taller, and it still has to end above the keypad. */
+/** Notes that run on to more rows make the bar taller, and it still has to end above the keypad.
+ *  Older browsers leave a bar that is on screen where it is, keypad or not, so scrollIntoView is off here. */
 async function longBar() {
   const { page, button, context } = await open({ width: 360, height: 780, hasTouch: true, isMobile: true });
+  await page.evaluate(() => { Element.prototype.scrollIntoView = () => {}; });
   await button("Start").click();
   await page.waitForSelector(".chart");
   const place = () => page.evaluate(() => { const box = document.querySelectorAll(".chart-bar")[1].getBoundingClientRect(); return { height: box.height, gap: document.querySelector(".chart-pad").getBoundingClientRect().top - box.bottom }; });
