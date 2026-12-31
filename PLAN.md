@@ -1,9 +1,7 @@
 # Home Note: plan
 
-Status: **waiting for your approval.** No app code is written yet.
+Status: **approved on 2026-12-31**, with every recommendation below. Milestone 1 is being built. Section 12 lists what changed while building.
 
-What I need from you is in two places: the six decisions in [section 7](#7-decisions), and the
-questions in [section 6A](#6a-changes-what-the-course-teaches-or-tests-your-call). "Go with your recommendations" answers all of them.
 
 Contents: [1 Orchestration](#1-how-the-work-is-split-between-agents) ·
 [2 What I found](#2-what-i-found-in-the-sibling-repos) · [3 Module map](#3-module-map) ·

@@ -1,0 +1,16 @@
+{
+  "name": "homenote",
+  "version": "0.1.0",
+  "description": "Music theory and ear training as one 32-week course: lessons, drills, tests and songs that run entirely in the browser.",
+  "private": true,
+  "type": "module",
+  "author": "areeb",
+  "homepage": "https://areeb-ece.github.io/HomeNote/",
+  "license": "MIT",
+  "scripts": {
+    "test": "node spec/tools/check-data.mjs && node --test \"tests/*.test.js\"",
+    "test:browser": "node tests/browser-check.js",
+    "build:data": "node scripts/build-data.mjs",
+    "serve": "node tests/serve.js 8080"
+  }
+}
