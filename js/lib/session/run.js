@@ -12,8 +12,8 @@ export function createRun(question, { limitSec = null } = {}) {
   let started = null, result = null, given, plays = 0;
   return {
     pub: publicPart(question),
-    /** What to play. Null for silent questions. */
-    sound: () => question.sound,
+    /** What to play now. Null for silent questions. */
+    sound: () => (plays > 0 && question.again) || question.sound,
     canReplay: () => question.sound !== null && result === null && (question.replays === null || plays <= question.replays),
     /** Call when the question starts sounding, or is shown, with the time on one steady clock in ms. */
     begin(at) { plays++; started ??= at + question.clock * 1000; },

@@ -26,7 +26,12 @@ export function testQuestions(parts, seed, settings) {
   return parts.flatMap(({ test, count, params }) => {
     const item = itemOf(test), rng = createRng(hashSeed(`${seed} ${test}`));
     const all = { ...paramsOf(item.drill, withInstrument(item.drill, { ...item.params, ...params }, settings)), ...(item.drill === "rhythm-tap" && { grid: false }) };
-    return series(item.drill, all, rng, count ?? item.count).map((p) => ({ test, drillId: item.drill, params: p, seed: rng.int(1, 2 ** 31 - 1), limitSec: item.limitSec }));
+    let before = null;
+    return series(item.drill, all, rng, count ?? item.count).map((p) => {
+      const t = { test, drillId: item.drill, params: before === null ? p : { ...p, before }, seed: rng.int(1, 2 ** 31 - 1), limitSec: item.limitSec };
+      before = drillOf(item.drill).make(t.params, createRng(t.seed)).carry ?? null;
+      return t;
+    });
   });
 }
 export const unitParts = (unit) => testOf(unit).items.map((i) => ({ test: i.id }));

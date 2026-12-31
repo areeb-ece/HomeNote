@@ -6,12 +6,12 @@ import { createRng, hashSeed } from "../rng.js";
 import { dayOf } from "../date.js";
 import { SOUNDS } from "../synth/render.js";
 import { drillOf } from "../drills/index.js";
-import { paramsOf, keysFor } from "../drills/contract.js";
+import { paramsOf, keysFor, swapped } from "../drills/contract.js";
 import { weekDrills, lockedDrills, isEarOrPlayed } from "./course.js";
 import { currentMixups, mixupItems } from "./items.js";
 import { dueItems } from "./review.js";
 
-const { weights, order, levelUp, earlyUnlock, rescue } = rules;
+const { weights, order, levelUp, earlyUnlock, rescue, bassBoost } = rules;
 const NOT_FOR_TUNES = new Set(["driven", "bass"]); // too thick, or too low for a phone, to carry a melody
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -34,6 +34,7 @@ export function createPicker({ saved, now, seed, parts = ["ear"], plan = null, s
   const later = [];                      // { itemKey, at }: asked again at that count
   const level = new Map();               // drillId → how many changes have been made
   const since = new Map();               // drillId → answers since the last change
+  const carried = new Map();             // drillId → what its next question stays clear of
   let rescued = null, last = null;
 
   // Every item that can be asked, under the newest week that asks for it.
@@ -84,6 +85,8 @@ export function createPicker({ saved, now, seed, parts = ["ear"], plan = null, s
     if (n >= 1 && params.keys) params.keys = "random";
     if (n >= 2) params.sound = rng.pick(soundsFor(saved().settings));
     if (n >= 3 && params.octaves) params.octaves = 2;
+    if (carried.has(entry.drillId)) params.before = carried.get(entry.drillId);
+    if (params.bassDb && bassHeard(saved(), entry.drillId)) params.bassDb = 0;
     return params;
   }
 
@@ -101,6 +104,7 @@ export function createPicker({ saved, now, seed, parts = ["ear"], plan = null, s
         if (run.length < order.maxSameAnswerInRow || !run.every((s) => s.drillId === q.drillId && same(s.wanted, q.wanted))) break;
       }
       last = q;
+      if (q.carry != null) carried.set(q.drillId, q.carry);
       return q;
     },
     /**
@@ -113,7 +117,7 @@ export function createPicker({ saved, now, seed, parts = ["ear"], plan = null, s
       if (!result.right) {
         const [from, to] = order.wrongComesBackAfter;
         later.push({ itemKey: q.itemKey, at: n + rng.int(from, to) });
-        const part = result.parts[0], other = typeof part?.given === "string" && q.itemKey.endsWith(`:${part.wanted}`) ? q.itemKey.slice(0, -part.wanted.length) + part.given : null;
+        const part = result.parts[0], other = q.itemKey && typeof part?.given === "string" && typeof part.wanted === "string" ? swapped(q.itemKey, part.wanted, part.given) : null;
         if (other && other !== q.itemKey) later.push({ itemKey: other, at: n + rng.int(1, order.mixupPartnerWithin - 2) });
       }
       const count = (since.get(q.drillId) ?? 0) + 1, lately = recent(q.drillId, levelUp.of);
@@ -134,6 +138,11 @@ export function createPicker({ saved, now, seed, parts = ["ear"], plan = null, s
     },
     get count() { return seen.length; },
   };
+}
+/** The bass is played louder until the person hears it well without. */
+export function bassHeard(saved, drillId) {
+  const last = saved.answers.filter((a) => a.drillId === drillId).slice(-bassBoost.answers);
+  return last.length === bassBoost.answers && last.filter((a) => a.right).length >= bassBoost.removeAtShare * bassBoost.answers;
 }
 /** The sounds a tune may use, less the ones the person turned off. */
 export function soundsFor(settings) {

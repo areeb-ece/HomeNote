@@ -194,7 +194,11 @@ export default {
    "params": {
     "mode": "major"
    },
-   "targetMs": 4000
+   "targetMs": 4000,
+   "explain": {
+    "step": "A step: the two are neighbours in the scale.",
+    "leap": "A leap: at least one scale note lies between them."
+   }
   },
   {
    "id": "interval-key",
@@ -221,7 +225,10 @@ export default {
     "keys": "random"
    },
    "targetMs": 5000,
-   "notes": "Cue the key first: I IV V I in the drill key (i iv V i in minor), one chord per beat, then 400 ms of silence."
+   "notes": "Cue the key first: I IV V I in the drill key (i iv V i in minor), one chord per beat, then 400 ms of silence.",
+   "explain": {
+    "other": "{from} {way} to {to} in the key: a {name}, {size}."
+   }
   },
   {
    "id": "interval-free",
@@ -248,7 +255,10 @@ export default {
     "play": "melodic"
    },
    "targetMs": 5000,
-   "notes": "Never repeat a bottom note on neighbouring questions, or the ear uses the pitch instead of the distance."
+   "notes": "Never repeat a bottom note on neighbouring questions, or the ear uses the pitch instead of the distance.",
+   "explain": {
+    "other": "A {name}, {size} apart."
+   }
   },
   {
    "id": "chord-quality",
@@ -271,7 +281,10 @@ export default {
     ],
     "replays": 1
    },
-   "targetMs": 4000
+   "targetMs": 4000,
+   "explain": {
+    "other": "{name}: {feel}."
+   }
   },
   {
    "id": "inversion-id",
@@ -292,9 +305,15 @@ export default {
     "inversions": [
      0,
      1
-    ]
+    ],
+    "bassDb": 3
    },
-   "targetMs": 5000
+   "targetMs": 5000,
+   "explain": {
+    "0": "The root is lowest, so the chord sits firmly.",
+    "1": "The third is lowest. The chord feels lighter and wants to move on.",
+    "2": "The fifth is lowest. The chord sounds unfinished, as if it leans on the next one."
+   }
   },
   {
    "id": "bass-move",
@@ -316,10 +335,15 @@ export default {
     ],
     "length": 4,
     "replays": 2,
-    "keys": "random"
+    "keys": "random",
+    "bassDb": 3
    },
    "targetMs": 15000,
-   "notes": "Cue the key first: I IV V I in the drill key (i iv V i in minor), one chord per beat, then 400 ms of silence."
+   "notes": "Cue the key first: I IV V I in the drill key (i iv V i in minor), one chord per beat, then 400 ms of silence.",
+   "explain": {
+    "right": "Every bass note.",
+    "wrong": "Hum the lowest sound of each chord, then find each one as a number."
+   }
   },
   {
    "id": "progression-id",
@@ -345,7 +369,11 @@ export default {
     "keys": "random"
    },
    "targetMs": 20000,
-   "notes": "Cue the key first: I IV V I in the drill key (i iv V i in minor), one chord per beat, then 400 ms of silence."
+   "notes": "Cue the key first: I IV V I in the drill key (i iv V i in minor), one chord per beat, then 400 ms of silence.",
+   "explain": {
+    "right": "Every chord.",
+    "wrong": "Follow the bass first. Then ask whether each chord is major or minor."
+   }
   },
   {
    "id": "cadence-id",
@@ -361,7 +389,15 @@ export default {
    "params": {
     "level": "open-closed"
    },
-   "targetMs": 5000
+   "targetMs": 5000,
+   "explain": {
+    "closed": "Closed: it ends on I, and nothing needs to follow.",
+    "open": "Open: it stops on V, like a question.",
+    "authentic": "V to I. The 7 rises to 1, which is the firmest close.",
+    "plagal": "IV to I. A softer close, the \"amen\" ending.",
+    "half": "It stops on V, like a question.",
+    "deceptive": "V promised I, and vi came instead."
+   }
   },
   {
    "id": "mode-id",
@@ -384,7 +420,11 @@ export default {
      "major"
     ]
    },
-   "targetMs": 8000
+   "targetMs": 8000,
+   "explain": {
+    "telling": "{name} is {base} with a {note}. That is its telling note.",
+    "plain": "{name}, with a plain {note}. The other modes bend it."
+   }
   },
   {
    "id": "outside-detect",
@@ -467,10 +507,22 @@ export default {
     "line": "top",
     "length": 4,
     "replays": 3,
-    "keys": "random"
+    "keys": "random",
+    "chords": [
+     "I",
+     "ii",
+     "iii",
+     "IV",
+     "V",
+     "vi"
+    ]
    },
    "targetMs": 20000,
-   "notes": "Cue the key first: I IV V I in the drill key (i iv V i in minor), one chord per beat, then 400 ms of silence."
+   "notes": "Cue the key first: I IV V I in the drill key (i iv V i in minor), one chord per beat, then 400 ms of silence.",
+   "explain": {
+    "right": "The whole line.",
+    "wrong": "Listen again for that line only, and hum it before you count."
+   }
   },
   {
    "id": "echo",
@@ -562,7 +614,12 @@ export default {
     "level": 1,
     "maxMistakes": null
    },
-   "targetMs": 0
+   "targetMs": 0,
+   "explain": {
+    "right": "Every note and chord is right.",
+    "one": "One mistake. Play that bar again and compare.",
+    "wrong": "{n} mistakes. Play those bars again and compare."
+   }
   },
   {
    "id": "ref-cold",
@@ -606,10 +663,16 @@ export default {
      "E",
      "A"
     ],
-    "foilShare": 0.45
+    "foilShare": 0.45,
+    "minJump": 13
    },
    "targetMs": 5000,
-   "notes": "After each answer play 20 s of soft noise, skippable after 8 s, so the last note fades from memory."
+   "notes": "After each answer play 20 s of soft noise, skippable after 8 s, so the last note fades from memory.",
+   "explain": {
+    "ref": "It was {note}, one of yours.",
+    "near": "It was {note}: {step} {side} {anchor}.",
+    "none": "It was {note}, not one of yours."
+   }
   },
   {
    "id": "ref-name",
@@ -627,7 +690,11 @@ export default {
     "minJump": 13
    },
    "targetMs": 10000,
-   "notes": "Neighbouring questions are more than an octave apart. Same noise gap as ref-detect."
+   "notes": "Neighbouring questions are more than an octave apart. Same noise gap as ref-detect.",
+   "explain": {
+    "anchor": "{note} is one of the notes you know from memory.",
+    "near": "{anchor}, then {step} {way}: {note}."
+   }
   },
   {
    "id": "rhythm-tap",

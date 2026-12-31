@@ -12,10 +12,24 @@ import * as fretFind from "./fret-find.js";
 import * as staffRead from "./staff-read.js";
 import * as spellScale from "./spell-scale.js";
 import * as keySignature from "./key-signature.js";
+import * as stepLeap from "./step-leap.js";
+import * as intervalKey from "./interval-key.js";
+import * as intervalFree from "./interval-free.js";
+import * as chordQuality from "./chord-quality.js";
+import * as inversionId from "./inversion-id.js";
+import * as bassMove from "./bass-move.js";
+import * as progressionId from "./progression-id.js";
+import * as cadenceId from "./cadence-id.js";
+import * as modeId from "./mode-id.js";
+import * as lineFollow from "./line-follow.js";
+import * as dictation from "./dictation.js";
+import * as refDetect from "./ref-detect.js";
+import * as refName from "./ref-name.js";
 import { createRng } from "../rng.js";
 import { paramsOf } from "./contract.js";
 
-const LIST = [homeNote, endsHome, degreeId, degreeSeq, singDegree, singPattern, echo, refCold, rhythmTap, fretFind, staffRead, spellScale, keySignature];
+const LIST = [homeNote, endsHome, degreeId, degreeSeq, singDegree, singPattern, echo, refCold, rhythmTap, fretFind, staffRead, spellScale, keySignature,
+  stepLeap, intervalKey, intervalFree, chordQuality, inversionId, bassMove, progressionId, cadenceId, modeId, lineFollow, dictation, refDetect, refName];
 export const DRILLS = new Map(LIST.map((d) => [d.id, d]));
 export const drillOf = (id) => {
   const d = DRILLS.get(id);
