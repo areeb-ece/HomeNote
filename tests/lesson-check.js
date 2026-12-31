@@ -36,7 +36,7 @@ export async function checkLessons({ open, base, shots, design, frame }) {
     assert.equal(await started(page), 0, "nothing sounds after Not now");
     assert.equal(await page.getByRole("button", { name: "First" }).getAttribute("aria-pressed"), "false");
     await page.getByRole("button", { name: "First" }).tap();
-    await page.getByRole("button", { name: "Skip today's check" }).tap();
+    await page.getByRole("button", { name: "Skip today" }).tap();
     await page.waitForFunction(() => window.__started.length > 0);
     // the answer comes only after both have been heard
     assert.equal(await page.getByRole("button", { name: "Show the answer" }).isVisible(), false);
@@ -56,7 +56,7 @@ export async function checkLessons({ open, base, shots, design, frame }) {
     await page.evaluate(skipped);
     await page.evaluate(async (at) => {
       const { newState } = await import(at);
-      const s = newState(); s.ref.skippedOn = window.__today;
+      const s = newState(); s.setUp = true; s.ref.skippedOn = window.__today;
       localStorage.setItem("homenote.v1", JSON.stringify(s));
       window.dispatchEvent(new StorageEvent("storage", { key: "homenote.v1", newValue: localStorage.getItem("homenote.v1") }));
     }, base + "js/lib/state/schema.js");

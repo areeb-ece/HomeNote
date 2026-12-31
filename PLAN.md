@@ -545,3 +545,12 @@ Nothing here happens without your say-so.
 | `degree-id` places its note in a window that doesn't move with the key | Otherwise the note is always above home and counting up works |
 | `home-note` offers the first and last note of the phrase every time, never the relative key's home | Remembering where it started or stopped scores no better than guessing |
 | Drill explanations are in `drills.json` (`explain`) | They are course content |
+| The app offers weeks 1 to 5 for now (`READY_WEEKS` in `session/course.js`). After that Today says so, and Practice stays open | Milestone 3 has the drills for units 1 and 2 only |
+| Without a mic the cold note is played before you say how close you were, and it is the one pitched sound allowed before the check is saved | You can't judge a note you haven't heard. With a mic it is saved first |
+| Skipping Main means the day comes round again. Skipping anything else doesn't | Main is where the new idea is |
+| A pass test that runs out of time goes on from the same question next time | A long test shouldn't be answered in a hurry, or twice |
+| Tests show no answers until the end | Otherwise the later questions are easier than the earlier ones |
+| Drills not reached yet can be tried from Practice, with a note saying when the course gets there | You may already know some of it |
+| "In two keys" is asked from week 3, when keys have been taught, and only where a lesson has a home note | In week 1 the words mean nothing yet |
+| Project day has the task, a home note to hold, a metronome, the library tunes from week 4 on, and a notes box. The notes show in the Sketchpad | As planned, until milestone 4 |
+| Singing along is marked by you unless you use headphones | The held home note reaches the mic, and it is often one of the notes you sing |

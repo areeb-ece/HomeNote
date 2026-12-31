@@ -16,6 +16,7 @@ import path from "node:path";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { serve, ROOT, BASE_PATH } from "./serve.js";
+import { newState } from "../js/lib/state/schema.js";
 import { checkLessons } from "./lesson-check.js";
 
 // Playwright from this folder's node_modules, or a machine-wide install.
@@ -28,9 +29,12 @@ const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePa
 fs.mkdirSync(SHOTS, { recursive: true });
 
 const frame = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+// Someone who has been here before, so the first run doesn't take over every screen.
+const known = JSON.stringify({ ...newState(), setUp: true });
 async function open(viewport, init, more = {}) {
   const context = await browser.newContext({ viewport, ...more });
   if (init) await context.addInitScript(init);
+  await context.addInitScript((text) => { try { localStorage.getItem("homenote.v1") ?? localStorage.setItem("homenote.v1", text); } catch { /* storage is off in one check */ } }, known);
   const page = await context.newPage();
   const errors = [], outside = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -60,7 +64,7 @@ const SCREENS = {
   today: ["Today", "#/"], practice: ["Practice", "#/practice"], song: ["Song lab", "#/song"], sketch: ["Sketchpad", "#/sketch"],
   course: ["Course", "#/course"], reference: ["Reference", "#/reference"], progress: ["Progress", "#/progress"], settings: ["Settings", "#/settings"],
 };
-const TYPED = { session: ["Session", "#/session"], lesson: ["Beat, bar and 4/4 time", "#/lesson/w01-1"], drill: ["Practice", "#/practice/intervals"], start: ["Start here", "#/start"], unknown: ["Today", "#/nowhere"] };
+const TYPED = { session: ["Cold note", "#/session"], lesson: ["Beat, bar and 4/4 time", "#/lesson/w01-1"], drill: ["Name the scale note", "#/practice/degree-id"], start: ["Start here", "#/start"], unknown: ["Today", "#/nowhere"] };
 const BOTTOM = ["today", "practice", "song", "course"];
 
 const heading = (page, text) => page.waitForFunction((t) => document.querySelector("#view h1")?.textContent === t, text);
@@ -223,7 +227,7 @@ try {
     await page.waitForFunction(() => { try { return JSON.parse(localStorage.getItem("homenote.v1")).position.week === 1; } catch { return false; } });
     assert.equal(await page.locator(".notice").count(), 0);
     await page.reload();
-    await heading(page, "Today");
+    await heading(page, "Start here");
     assert.equal(await page.locator(".notice").count(), 0);
     await clean("unreadable progress");
     await context.close();

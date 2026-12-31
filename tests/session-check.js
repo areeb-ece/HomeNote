@@ -1,0 +1,250 @@
+/* Whole sessions in a real browser: from the first visit to the end of unit 2, by a student who
+ * answers right; by keyboard and by touch alone; with and without a microphone. */
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { serve, BASE_PATH } from "./serve.js";
+import { lapse, expose, student } from "./lapse.js";
+import { newState } from "../js/lib/state/schema.js";
+import { dayOf } from "../js/lib/date.js";
+
+const { chromium } = await import("playwright").catch(() => createRequire(import.meta.url)("playwright"));
+const { server, origin, design } = await serve();
+const base = origin + BASE_PATH, KEY = "homenote.v1";
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+
+/** change(saved) starts someone part of the way; null is a first visit. */
+async function open(change, { speed = 0, hash = "", init = null, ...more } = {}) {
+  const context = await browser.newContext({ viewport: { width: 1000, height: 800 }, ...more }), saved = newState();
+  if (change) { saved.setUp = true; change(saved); await context.addInitScript(([k, t]) => { localStorage.getItem(k) ?? localStorage.setItem(k, t); }, [KEY, JSON.stringify(saved)]); }
+  if (speed) await context.addInitScript(lapse, speed);
+  if (init) await context.addInitScript(init);
+  const page = await context.newPage(), errors = [];
+  await expose(page);
+  page.on("pageerror", (e) => errors.push(e.stack));
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  await page.goto(base + hash);
+  await page.waitForSelector("#view h1");
+  if (design) await page.evaluate(() => window.SiteDesign?.set({ motion: false }));
+  // Saving waits a moment, so ask for it once that has passed.
+  const state = async () => { await page.waitForTimeout(700); return JSON.parse(await page.evaluate((k) => localStorage.getItem(k), KEY)); };
+  const close = async () => { assert.deepEqual(errors, []); await context.close(); };
+  return { page, errors, state, close, button: (name) => page.getByRole("button", { name, exact: typeof name === "string" }) };
+}
+const heading = (page, text) => page.waitForFunction((t) => document.querySelector("#view h1")?.textContent === t, text);
+const checked = (s) => { s.ref.skippedOn = dayOf(Date.now()); };
+
+/* ── from the first visit to the end of unit 2 ── */
+async function wholeWay() {
+  const { page, state, close, button } = await open(null, { speed: 40 });
+  await heading(page, "Start here");
+  for (let i = 0; i < 12 && !(await button("Next: your instrument").count()); i++) await button("Next").click();
+  await button("Next: your instrument").click();
+  for (const name of ["Your instrument", "Microphone", "Tap timing"]) { await heading(page, name); await button("Next").click(); }
+  await button("Start at week 1").click();
+  await heading(page, "Today");
+  await button("30").click();
+  let last = "";
+  for (let day = 0; day < 40; day++) {
+    const { position } = await state();
+    if (position.week > 5) break;
+    if (process.env.VERBOSE) console.log(new Date().toISOString().slice(14, 19), JSON.stringify(position));
+    const at = JSON.stringify(position);
+    assert.notEqual(at, last, "each session moves the course on");
+    last = at;
+    // the day off is a button on Today
+    if (position.day === 7) await button(/^Start week/).click();
+    else {
+      await button("Start").click();
+      // the first day is played in full; after that the parts around Main are skipped
+      const got = await page.evaluate(student, { skill: 1, full: day === 0 });
+      assert.ok(got.ended, `week ${position.week}, day ${position.day}: ${JSON.stringify(got).slice(0, 1500)}`);
+      await page.getByRole("link", { name: "Back to Today" }).click();
+    }
+    await page.evaluate(() => { window.__skip += 864e5; location.hash = "#/settings"; });
+    await heading(page, "Settings");
+    await page.evaluate(() => { location.hash = "#/today"; });
+    await heading(page, "Today");
+  }
+  const end = await state();
+  assert.deepEqual(end.position, { week: 6, day: 1, part: 1 });
+  assert.deepEqual(Object.keys(end.units), ["1", "2"]);
+  const tests = Object.entries(end.tests);
+  assert.ok(tests.length >= 6 && tests.every(([, runs]) => runs[0].passed), JSON.stringify(end.tests));
+  assert.equal(end.sessions.length, 30);
+  assert.ok(end.cards.length >= 14, `${end.cards.length} cards`);
+  await page.getByRole("heading", { name: "Week 6" }).waitFor();
+  await close();
+}
+
+/* ── the same day again after leaving in the middle ── */
+async function leaving() {
+  const { page, state, close, button } = await open(checked, { hash: "#/today" });
+  await button("Start").click();
+  await heading(page, "Ear");
+  await button("Skip this part").click();
+  await heading(page, "Rhythm");
+  await button("Quit and come back later").click();
+  await heading(page, "Today");
+  assert.equal((await state()).position.day, 1);
+  await page.reload();
+  await button("Go on where you stopped").click();
+  await heading(page, "Rhythm");
+  await button("Pause").click();
+  await page.getByText("Paused.").waitFor();
+  await button("Go on").click();
+  for (const next of ["Main", "Play and write", "Exit", "Done for now"]) { await button("Skip this part").click(); await heading(page, next); }
+  const s = await state();
+  assert.deepEqual(s.position, { week: 1, day: 1, part: 1 }, "without Main the day comes round again");
+  assert.equal(s.current, null);
+  await close();
+}
+
+/* ── the keyboard alone, and touch alone: a first lesson, start to finish ── */
+async function byHand(label, act, more) {
+  const { page, state, close } = await open(checked, { hash: "#/today", ...more });
+  const go = (name) => act(page, page.getByRole("button", { name, exact: typeof name === "string" }).or(page.getByRole("link", { name })).first());
+  await go("Start");
+  await heading(page, "Ear");
+  await go("Skip this part");
+  await heading(page, "Rhythm");
+  await go("Skip this part");
+  await heading(page, "Main");
+  for (const next of ["sing", "play", "name", "write"]) await go(`Next: ${next}`);
+  await go("Finish the lesson");
+  await go("Start");
+  await go("Done");
+  await go("Start");
+  await page.locator("#exitNote").waitFor();
+  await page.locator("#exitNote").pressSequentially("A bar holds four beats");
+  await go("Make it a card");
+  await heading(page, "Done for now");
+  await go("Back to Today");
+  await heading(page, "Today");
+  const s = await state();
+  assert.deepEqual(s.position, { week: 1, day: 2, part: 1 }, label);
+  assert.ok(s.cards.some((c) => c.back === "A bar holds four beats"), label);
+  await close();
+}
+/** Tab until it is reached, then Enter; a ring has to show where the person is. */
+async function byKey(page, target) {
+  await target.waitFor();
+  for (let i = 0; i < 60; i++) {
+    if (await target.evaluate((el) => el === document.activeElement)) {
+      assert.ok(await target.evaluate((el) => el.matches(":focus-visible") && getComputedStyle(el).outlineStyle !== "none"), "the focused button shows a ring");
+      await page.keyboard.press("Enter");
+      return;
+    }
+    await page.keyboard.press("Tab");
+  }
+  assert.fail(`Tab never reaches ${target}`);
+}
+
+/* ── nothing gives an answer away ── */
+async function noLeaks() {
+  const { page, close } = await open(checked, { hash: "#/course", speed: 1 });
+  const got = await page.evaluate(async () => {
+    const at = (p) => import(new URL(p, document.baseURI));
+    const [{ DRILLS, makeQuestion }, { askQuestion }, { newState }] = await Promise.all([at("js/lib/drills/index.js"), at("js/views/question.js"), at("js/lib/state/schema.js")]);
+    const out = {}, box = document.createElement("div");
+    document.querySelector("#view").append(box);
+    const quiet = { play: async () => ({ startTime: 0, stop() {} }), now: () => 0, toPerformanceTime: (t) => t, toAudioTime: (t) => t, prepare() {}, stopAll() {}, drone: async () => null, metronome: async () => null };
+    const ctx = { store: { state: { saved: newState() } }, sound: quiet, notice() {} };
+    for (const id of DRILLS.keys()) {
+      if (id === "ref-cold") continue;
+      const pages = new Map();
+      for (let seed = 1; seed <= 60; seed++) {
+        const q = makeQuestion(id, id === "rhythm-tap" ? { patterns: ["r01a"] } : {}, seed), key = JSON.stringify([q.show, q.input]);
+        box.replaceChildren();
+        const off = askQuestion(box, ctx, q, { mic: null, onDone() {} });
+        await null; await null; await null;
+        const seen = pages.get(key) ?? { html: new Set(), wanted: new Set() };
+        seen.html.add(box.innerHTML + document.title); seen.wanted.add(JSON.stringify(q.wanted));
+        pages.set(key, seen);
+        off();
+      }
+      out[id] = { most: Math.max(...[...pages.values()].map((p) => p.html.size)), mixed: [...pages.values()].filter((p) => p.wanted.size > 1).length };
+    }
+    return out;
+  });
+  for (const [id, { most }] of Object.entries(got)) assert.equal(most, 1, `${id}: the page before the answer depends on more than what is shown`);
+  for (const id of ["home-note", "ends-home", "degree-id", "degree-seq", "echo"]) assert.ok(got[id].mixed > 0, `${id}: no two questions looked alike, so nothing was compared: ${JSON.stringify(got[id])}`);
+  await close();
+}
+
+/* ── no pitched sound before the cold check ── */
+async function coldFirst() {
+  const { page, close, button } = await open(() => {}, { speed: 1, hash: "#/practice/home-note" });
+  await button("Start").click();
+  await page.locator("dialog[open]").waitFor();
+  assert.deepEqual(await page.evaluate(() => window.__started), [], "nothing has sounded");
+  await page.locator("dialog[open]").getByRole("button", { name: "Skip today" }).click();
+  await page.waitForFunction(() => window.__started.length > 0);
+  await close();
+}
+
+/* ── the microphone ── */
+const hum = (hz) => `navigator.mediaDevices.getUserMedia = async () => { const c = new AudioContext(), o = c.createOscillator(), g = c.createGain(), d = c.createMediaStreamDestination(); o.type = "triangle"; o.frequency.value = ${hz}; g.gain.value = 0.3; o.connect(g).connect(d); o.start(); await c.resume(); return d.stream; };`;
+async function microphone() {
+  const withMic = (s) => { s.settings.mic = true; };
+  // heard: E is held, 20 cents high
+  const e = await open(withMic, { hash: "#/today", init: hum(164.81 * 2 ** (20 / 1200)) });
+  await e.button("Check now").click();
+  await e.button("It's been quiet").click();
+  await e.page.getByText(/^(19|20|21) cents high/).waitFor({ timeout: 8000 });
+  const [check] = (await e.state()).ref.checks;
+  assert.equal(check.how, "mic");
+  assert.ok(Math.abs(check.cents - 20) <= 2);
+  await e.close();
+
+  // refused: it says so, and the same drill goes on by hand
+  const r = await open((s) => { withMic(s); checked(s); }, { hash: "#/practice/sing-degree", init: `navigator.mediaDevices.getUserMedia = async () => { throw new DOMException("no", "NotAllowedError"); };` });
+  await r.button("Start").click();
+  await r.button(/^I've sung it/).click();
+  assert.ok(await r.page.locator(".notice").count(), "a refused microphone is explained");
+  await r.button(/^Matched/).click();
+  await r.button("Next").click();
+  assert.equal((await r.state()).answers.length, 1);
+  await r.close();
+}
+
+/* ── every drill starts from Practice, at the start of the course and at week 5 ── */
+async function practice() {
+  for (const week of [1, 5]) {
+    const { page, close, button } = await open((s) => { checked(s); s.position = { week, day: 6, part: 1 }; }, { hash: "#/practice", speed: 1 });
+    const links = await page.locator(".drills a").evaluateAll((all) => all.map((a) => a.getAttribute("href")));
+    assert.ok(links.length >= 11);
+    for (const link of links) {
+      await page.goto(base + link);
+      await button("Start").click();
+      await page.locator(".input").waitFor();
+      await button("Stop here").click();
+      await button("Start").waitFor();
+    }
+    await close();
+  }
+}
+
+/* ── a backup, a reset and a restore ── */
+async function backup() {
+  const { page, state, close, button } = await open((s) => { checked(s); s.position = { week: 3, day: 2, part: 1 }; }, { hash: "#/settings" });
+  const [file] = await Promise.all([page.waitForEvent("download"), button("Download a backup").click()]);
+  await button("Start over").click();
+  await button("Erase everything").click();
+  await heading(page, "Start here");
+  assert.equal((await state()).setUp, false);
+  await page.goto(base + "#/settings");
+  await heading(page, "Settings");
+  await page.locator("#restoreFile").setInputFiles({ name: "x.json", mimeType: "application/json", buffer: Buffer.from("{}") });
+  await page.getByText("Nothing was changed.").waitFor();
+  await page.locator("#restoreFile").setInputFiles(await file.path());
+  await button("Replace with the file").click();
+  assert.deepEqual((await state()).position, { week: 3, day: 2, part: 1 });
+  await close();
+}
+
+try {
+  const only = process.argv[2];
+  const all = { leaving, keyboard: () => byHand("keyboard", byKey), touch: () => byHand("touch", (page, target) => target.tap(), { hasTouch: true, viewport: { width: 360, height: 740 } }), noLeaks, coldFirst, microphone, practice, backup, wholeWay };
+  for (const [name, run] of Object.entries(all)) { if (only && only !== name) continue; const t = Date.now(); await run(); console.log(`ok ${name} (${Math.round((Date.now() - t) / 1000)} s)`); }
+  console.log("session check passed");
+} finally { await browser.close(); server.close(); }
