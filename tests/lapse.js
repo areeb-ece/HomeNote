@@ -117,6 +117,8 @@ export async function student({ skill = 1, full = false, until = "end" }) {
     if (title === "Done for now") return { log, ended: true };
     if (until !== "end" && title === until) return { log, ended: false };
     if (!document.querySelector(".player-bar")) return { log, ended: false, gone: title };
+    // Past midnight the new day's cold check is due, in the middle of whatever is going on.
+    if (document.querySelector("dialog[open]") && press("Skip today")) { log.push("cold"); await wait(20); continue; }
     if (title === "Cold note") { if (press("Skip today")) { log.push("cold"); } continue; }
     // Of a project day, one part done is enough to count.
     if (!full && !["Main", "Song"].includes(title)) {
@@ -163,7 +165,7 @@ export async function student({ skill = 1, full = false, until = "end" }) {
     // Enough of a mixed day: its time runs out while an answer is on the page. Tests show none.
     if (!full && title === "Main" && document.querySelector(".verdict") && ++marked === 4) window.__jump(36e5);
     if (press("That's all for today") || press("Next") || press("Next note") || press("Start") || press(/^Next: /) || press("Finish the lesson") || press("Done") || press("Finish without a card") || press(/^Show the answer$/) || press("Knew it")) { idle = 0; continue; }
-    if (++idle > 4000) return { log, stuck: document.querySelector("#view").innerText.slice(0, 600), cells: window.__cells };
+    if (++idle > 4000) return { log, stuck: document.querySelector("#view").innerText.slice(0, 600), cells: window.__cells, now: { drill: window.__question?.drillId, asked: asked === window.__question, since: Math.round(at()), seconds: window.__question?.sound?.seconds, input: document.querySelector(".input")?.outerHTML.slice(0, 500), started: window.__started.length } };
   }
   return { log, stuck: "too long" };
 }
