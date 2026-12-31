@@ -240,7 +240,7 @@ export function chartEditor({ bars, sections, parts, mode = "major", value = [],
     if (!pairs.size) { mixed.replaceChildren(); return; }
     mixed.replaceChildren(h("h3", { text: "What was mixed up" }), h("ul", { class: "chart-pairs" }, [...pairs.values()].map(({ part, wanted, given, bars: where, n }) => h("li", null,
       h("b", { text: `${LABEL[part]}: ` }),
-      wanted == null ? ["wrote ", entryText(part, given), " where nothing was played"] : ["heard ", entryText(part, wanted), ", wrote ", given == null ? "nothing" : entryText(part, given)],
+      wanted == null ? ["you wrote ", entryText(part, given), " where nothing was played"] : ["it was ", entryText(part, wanted), ", you wrote ", given == null ? "nothing" : entryText(part, given)],
       `, ${where.length === 1 ? "bar" : "bars"} ${where.join(", ")}`, n > where.length ? ` (${n} times)` : ""))));
   }
 

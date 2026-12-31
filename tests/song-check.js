@@ -109,7 +109,7 @@ async function practice() {
   await page.locator(".chart-pairs li").first().waitFor();
   assert.equal(await page.locator(".chart-pairs li").count(), 1);
   const said = await page.locator(".chart-pairs li").textContent();
-  assert.ok(said.includes("heard ") && said.includes(`wrote ${wrong}`) && said.includes("bar 2"), said);
+  assert.ok(said.includes("it was ") && said.includes(`you wrote ${wrong}`) && said.includes("bar 2"), said);
   assert.equal(await page.locator('.chart-entry[data-mark="wrong"]').count(), 1);
   assert.equal(await page.locator(".chart-pad").count(), 0);
   await page.getByText("One mistake.").waitFor();
