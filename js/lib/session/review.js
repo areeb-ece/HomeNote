@@ -33,7 +33,7 @@ export function recordAnswer(saved, { drillId, seed, result, ms, targetMs, at })
   let { answers, history } = saved;
   const items = { ...saved.items }, mixups = { ...saved.mixups };
   for (const part of result.parts) {
-    ({ answers, history } = addAnswer({ answers, history }, { itemKey: part.itemKey, drillId, right: part.right, ms, given: part.given, wanted: part.wanted, seed, at }));
+    ({ answers, history } = addAnswer({ answers, history }, { itemKey: part.itemKey, drillId, right: part.right, ms, given: part.given ?? null, wanted: part.wanted ?? null, seed, at }));
     const was = items[part.itemKey], times = answers.filter((a) => a.itemKey === part.itemKey).slice(-10).map((a) => a.ms);
     items[part.itemKey] = {
       box: 1, due: today, movedOn: null, ...was, seen: (was?.seen ?? 0) + 1, right: (was?.right ?? 0) + (part.right ? 1 : 0),

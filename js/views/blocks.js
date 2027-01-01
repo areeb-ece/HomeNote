@@ -4,19 +4,21 @@
 import { h, clear, plainMusic } from "../ui.js";
 import rules from "../lib/content/rules.js";
 import rhythms from "../lib/content/rhythms.js";
-import { drillInfo } from "../lib/drills/contract.js";
+import { drillInfo, paramsOf } from "../lib/drills/contract.js";
 import { drillOf } from "../lib/drills/index.js";
 import { createRng, hashSeed } from "../lib/rng.js";
 import { dayOf } from "../lib/date.js";
-import { patternOf } from "../lib/rhythm.js";
+import { patternOf, isPoly } from "../lib/rhythm.js";
 import { createPicker } from "../lib/session/choose.js";
-import { weekOf, lessonOf, unitOf } from "../lib/session/course.js";
+import { weekOf, lessonOf, unitOf, withInstrument } from "../lib/session/course.js";
 import { recordAnswer, addCard, dueCards, gradeCard, wantsReword, rewordCard, dropCard } from "../lib/session/review.js";
-import { testQuestions, unitParts, score, finishUnitTest } from "../lib/session/tests.js";
+import { testQuestions, unitParts, keptParts, score, finishUnitTest, checkpointParts, keepScores, practiceOf } from "../lib/session/tests.js";
 import { tuneEvents, tunesBy } from "../lib/gen/tune.js";
 import { say, droneButton, clickButton, playButton } from "./bits.js";
 import { STEPS } from "./lesson-steps.js";
 import { askQuestion } from "./question.js";
+import { practiceSong, practiceChart } from "./song-lab.js";
+import { refNotes } from "./ref-notes.js";
 import { rhythmGrid } from "./draw/rhythm-grid.js";
 
 const button = (text, run, primary = false) => h("button", { type: "button", class: primary ? "sd-btn sd-primary" : "sd-btn", text, on: { click: run } });
@@ -124,9 +126,10 @@ function ear(el, ctx, block, { done, over, elapsed }) {
 /* ── rhythm: hear and tap, then play ── */
 function rhythm(el, ctx, block, { done, over, elapsed }) {
   const pattern = patternOf(block.pattern), focus = rhythms.focuses.find((f) => f.name === pattern.focus), s = stage(el, ctx);
-  const drills = [{ drill: "rhythm-tap", params: { patterns: [pattern.id], toleranceMs: pattern.week >= rules.rhythm.fineFromWeek ? rules.rhythm.fineToleranceMs : drillInfo("rhythm-tap").params.toleranceMs } }];
+  const poly = isPoly(pattern), beats = poly ? Math.min(pattern.beats, 4) : pattern.beatsPerBar;
+  const drills = [poly ? { drill: "poly-tap", params: { patterns: [pattern.id] } } : { drill: "rhythm-tap", params: { patterns: [pattern.id], toleranceMs: pattern.week >= rules.rhythm.fineFromWeek ? rules.rhythm.fineToleranceMs : drillInfo("rhythm-tap").params.toleranceMs } }];
   const tap = () => s.show((box) => questions(box, ctx, pickerFor(ctx, { drills, pace: false }), { enough: () => elapsed() >= block.minutes * 40 || over(), onEnd: play }));
-  const play = () => s.show((box) => { box.append(lead("Now play it on your instrument, on one note, with the click."), rhythmGrid({ pattern, label: "The rhythm", counts: true }), clickButton(ctx.sound, { bpm: pattern.bpm, beatsPerBar: pattern.beatsPerBar }), h("div", { class: "actions end" }, button("Next", () => { s.end(); done(); }, true))); });
+  const play = () => s.show((box) => { box.append(lead(poly ? "Now play it with the click: one rhythm on your instrument, the other with your foot or a hand." : "Now play it on your instrument, on one note, with the click."), rhythmGrid({ pattern, label: "The rhythm", counts: true }), clickButton(ctx.sound, { bpm: pattern.bpm, beatsPerBar: beats }), h("div", { class: "actions end" }, button("Next", () => { s.end(); done(); }, true))); });
   s.show((box) => { box.append(h("h3", null, say(focus.name[0].toUpperCase() + focus.name.slice(1))), h("p", null, say(focus.about)), h("p", null, say(focus.count)), rhythmGrid({ pattern, label: "The rhythm", counts: true }), h("div", { class: "actions" }, button("Start", tap, true))); });
   return () => s.end();
 }
@@ -163,13 +166,22 @@ function mixed(el, ctx, block, { done, over }) {
   return () => s.end();
 }
 
-/** A unit's pass test, or its retest. Answers stay unmarked until the end, and it can stop after any question. */
-function unitTest(el, ctx, block, unit, { retest, done, over, save }) {
-  const { store } = ctx, parts = unitParts(unit), s = stage(el, ctx);
-  const run = (block.test ??= { unit, seed: seedNow(`test ${unit}`), done: [] }), list = testQuestions(parts, run.seed, store.state.saved.settings);
+const SAYS = {
+  passed: "Every part passed.", narrow: "One part was just short, so it gets extra practice for two weeks and you carry on.",
+  repeat: "This unit needs another pass. Its last week comes round once more, then you move on either way.", moveOn: "Some parts were short. You carry on, and they stay in your practice.",
+  piece: "Your piece isn't there yet. You carry on, and it waits for you in the Sketchpad.", last: "What was short stays in your practice.",
+};
+/**
+ * A test. Answers stay unmarked until the end, and it can stop after any question.
+ * @param {{ parts: object[], title: string, whole?: boolean, onScore(results): string }} o
+ *   whole: it doesn't stop when time is up. more(): parts already scored elsewhere. onScore keeps the results and says what they mean.
+ */
+function test(el, ctx, block, { parts, title, whole = false, more = () => [], onScore }, { done, over, save }) {
+  const { store } = ctx, s = stage(el, ctx);
+  const run = (block.test ??= { seed: seedNow(`test ${title}`), done: [] }), list = testQuestions(parts, run.seed, store.state.saved.settings);
   const next = () => {
     if (run.done.length >= list.length) { finish(); return; }
-    if (run.done.length && over() && !retest) { s.end(); done("partial"); return; }
+    if (run.done.length && over() && !whole) { s.end(); done("partial"); return; }
     const t = list[run.done.length], before = list[run.done.length - 1], label = score([{ test: t.test }], [])[0].label;
     if (before?.test !== t.test) s.show((box) => { box.append(h("h3", null, say(label)), h("p", { text: t.limitSec ? `${t.limitSec} seconds for each one. You'll see how it went at the end.` : "Take the time you need. You'll see how it went at the end." }), h("div", { class: "actions" }, button("Start", () => ask(t), true))); });
     else ask(t);
@@ -179,36 +191,75 @@ function unitTest(el, ctx, block, unit, { retest, done, over, save }) {
     onAnswer(result, question) { keepAnswer(ctx, result, question); run.done.push({ test: t.test, right: result.right }); save(); },
     onDone: next,
   }));
-  const SAYS = {
-    passed: "Every part passed.", narrow: "One part was just short, so it gets extra practice for two weeks and you carry on.",
-    repeat: "This unit needs another pass. Its last week comes round once more, then you move on either way.", moveOn: "Some parts were short. You carry on, and they stay in your practice.",
-  };
   const finish = () => {
-    const results = score(parts, run.done), r = finishUnitTest(store.state.saved, unit, results, { at: Date.now(), retest });
-    store.patch("saved", r.patch);
-    if (r.next) block.next = r.next;
+    const results = [...score(parts, run.done), ...more()], line = onScore(results);
     block.test = null;
     s.show((box) => {
-      box.append(h("h3", { text: retest ? `${unitOf(unit).name}, a week later` : `${unitOf(unit).name}` }),
+      box.append(h("h3", { text: title }),
         h("table", { class: "sd-table" }, h("thead", null, h("tr", null, h("th", { scope: "col", text: "Part" }), h("th", { scope: "col", text: "Right" }), h("th", { scope: "col", text: "To pass" }), h("th", { scope: "col", text: "Result" }))),
-          h("tbody", null, results.map((x) => h("tr", null, h("th", { scope: "row" }, say(x.label)), h("td", { text: `${x.score} of ${x.count}` }), h("td", { text: String(x.need) }), h("td", { text: x.passed ? "Passed" : "Not yet" }))))),
-        h("p", { text: retest && r.verdict !== "passed" ? "What slipped goes back into your practice." : SAYS[r.verdict] }), h("div", { class: "actions end" }, button("Next", () => { s.end(); done(); }, true)));
+          h("tbody", null, results.map((x) => h("tr", null, h("th", { scope: "row" }, say(x.label)), h("td", { class: "one-word", text: `${x.score} of ${x.count}` }), h("td", { text: String(x.need) }), h("td", { class: "one-word", text: x.passed ? "Passed" : "Not yet" }))))),
+        h("p", { text: line }), h("div", { class: "actions end" }, button("Next", () => { s.end(); done(); }, true)));
     });
   };
   next();
   return () => s.end();
 }
+const KEPT = (results) => (results.every((r) => r.passed) ? SAYS.passed : "What slipped goes back into your practice.");
+/** A unit's pass test, or its retest a week later. */
+const unitTest = (el, ctx, block, unit, { retest, title = unitOf(unit).name, whole = false, ...player }) => test(el, ctx, block, {
+  parts: unitParts(unit), title, whole, more: () => keptParts(ctx.store.state.saved, unit),
+  onScore(results) {
+    const { store } = ctx, r = finishUnitTest(store.state.saved, unit, results, { at: Date.now(), retest });
+    store.patch("saved", r.patch);
+    if (r.next) block.next = r.next;
+    if (retest) return KEPT(results);
+    // A piece has no drill to repeat, and after the last week there are no two weeks to count.
+    const short = results.filter((x) => !x.passed), goesOn = r.verdict === "narrow" || r.verdict === "moveOn";
+    if (goesOn && short.every((x) => practiceOf(x.test).drill === "explain")) return SAYS.piece;
+    return goesOn && weekOf(store.state.saved.position.week).kind === "capstone" ? SAYS.last : SAYS[r.verdict];
+  },
+}, player);
+/** Half of everything so far, or on the retest day the two parts that were repaired, in full. */
+function checkpoint(el, ctx, block, player) {
+  const { store } = ctx, again = block.which === "again", titles = { written: "On paper", ear: "By ear", again: "The two you repaired" };
+  return test(el, ctx, block, {
+    parts: again ? block.tests.map((id) => ({ test: id })) : checkpointParts(store.state.saved.position, block.which), title: titles[block.which],
+    onScore(results) {
+      store.patch("saved", keepScores(store.state.saved, results, Date.now(), { extra: again }));
+      return again ? KEPT(results) : results.every((r) => r.passed) ? SAYS.passed : "The next days go to what was weakest.";
+    },
+  }, player);
+}
+/** Nothing but the drill that went worst. */
+function repair(el, ctx, block, { done, over }) {
+  const { saved } = ctx.store.state, { drill, params } = practiceOf(block.test), box = h("div");
+  el.append(box);
+  return questions(box, ctx, pickerFor(ctx, { drills: [{ drill, params: withInstrument(drill, params, saved.settings) }] }), { enough: () => over(), onEnd: done });
+}
+/** A song to write down. The chart is kept, so the next of these days goes on with it. */
+function transcribe(el, ctx, block, { done }) {
+  const { saved } = ctx.store.state, { charts } = saved, [{ params }] = weekOf(block.week).main;
+  let chart = charts.find((c) => c.song?.forWeek === block.week && !c.checked);
+  if (!chart) { chart = practiceChart(saved, paramsOf("dictation", params), { forWeek: block.week }); ctx.store.patch("saved", { charts: [...charts, chart] }); }
+  const box = h("div", { class: "stack" }), later = h("p", { class: "sd-note", text: "Stop whenever you like. What you've written is kept, and you can go on with it next time or in the Song lab." });
+  el.append(lead(drillInfo("dictation").ask), box, later, h("div", { class: "actions end" }, button("That's all for today", () => done(), true)));
+  return practiceSong(box, ctx, chart, { onMarked: () => { later.hidden = true; } });
+}
+const MAIN = { lesson: lessonSteps, checkpoint, repair, transcribe, unitRetest: (el, ctx, block, player) => unitTest(el, ctx, block, block.unit, { ...player, retest: true }), passTest: (el, ctx, block, player) => unitTest(el, ctx, block, block.unit, { ...player, retest: false }) };
 function main(el, ctx, block, player) {
   let off = null;
-  const rest = () => { off?.(); clear(el); off = block.type === "lesson" ? lessonSteps(el, ctx, block, player) : block.type === "passTest" ? unitTest(el, ctx, block, block.unit, { ...player, retest: false }) : mixed(el, ctx, block, player); };
+  const rest = () => { off?.(); clear(el); off = (MAIN[block.type] ?? mixed)(el, ctx, block, player); };
   // An older unit's retest comes first, and keeps its own place in case it is left half way.
-  if (block.retest) { const again = (block.again ??= {}); off = unitTest(el, ctx, again, block.retest, { ...player, retest: true, done: () => { block.retest = null; player.save(); rest(); } }); } else rest();
+  if (block.retest) { const again = (block.again ??= {}); off = unitTest(el, ctx, again, block.retest, { ...player, retest: true, whole: true, title: `${unitOf(block.retest).name}, a week later`, done: () => { block.retest = null; player.save(); rest(); } }); } else rest();
   return () => off?.();
 }
 
 /* ── play and write, exit, and the project day ── */
+/** Out of the session, which waits where it is. */
+const tool = (what) => h("a", { class: "sd-btn", href: what === "song" ? "#/song" : "#/sketch", text: what === "song" ? "Open the Song lab" : "Open the Sketchpad" });
+const COMEBACK = "This part waits for you on Today.";
 function tasks(el, ctx, list, { done, home = null }) {
-  el.append(...list.flatMap(([title, text]) => [h("h3", { text: title }), h("p", null, say(text))]), h("div", { class: "actions" }, home ? droneButton(ctx.sound, home, "Hold the home note") : null, clickButton(ctx.sound)), h("div", { class: "actions end" }, button("Done", () => done(), true)));
+  el.append(...list.flatMap(([title, text]) => [h("h3", { text: title }), h("p", null, say(text))]), h("div", { class: "actions" }, tool("write"), home ? droneButton(ctx.sound, home, "Hold the home note") : null, clickButton(ctx.sound)), h("p", { class: "sd-note", text: COMEBACK }), h("div", { class: "actions end" }, button("Done", () => done(), true)));
   return () => {};
 }
 function play(el, ctx, block, player) {
@@ -247,12 +298,12 @@ function tuneList(ctx, week) {
 function project(what) {
   return (el, ctx, block, { done }) => {
     const { week } = ctx.store.state.saved.position;
-    el.append(h("p", { class: "lead" }, say(weekOf(week)[what])), ...(what === "song" ? [h("p", { text: "Use songs you know well, from wherever you usually play them." }), tuneList(ctx, week)] : []),
-      drones(ctx), clickButton(ctx.sound), notesBox(ctx), h("div", { class: "actions end" }, button("Done", () => done(), true)));
+    el.append(h("p", { class: "lead" }, say(weekOf(week)[what])), ...(block.all ? [h("p", null, say(weekOf(week).write))] : []), ...(what === "song" && weekOf(week).kind !== "capstone" ? [h("p", { text: "Use a song you know well. The Song lab can loop and slow a file you have, or write a practice song for you." }), tuneList(ctx, week)] : []),
+      h("div", { class: "actions" }, tool(what)), h("p", { class: "sd-note", text: COMEBACK }), drones(ctx), clickButton(ctx.sound), notesBox(ctx), h("div", { class: "actions end" }, button("Done", () => done(), true)));
     return () => {};
   };
 }
 const song = project("song"), write = project("write");
 const quiz = (el, ctx, block, player) => questions(el, ctx, pickerFor(ctx, { parts: ["ear", "written"] }), { enough: () => player.over(), onEnd: player.done });
 
-export const BLOCKS = { recall, ear, rhythm, main, play, exit, song, write, quiz };
+export const BLOCKS = { ref: refNotes, recall, ear, rhythm, main, play, exit, song, write, quiz };

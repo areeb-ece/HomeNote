@@ -545,12 +545,36 @@ Nothing here happens without your say-so.
 | `degree-id` places its note in a window that doesn't move with the key | Otherwise the note is always above home and counting up works |
 | `home-note` offers the first and last note of the phrase every time, never the relative key's home | Remembering where it started or stopped scores no better than guessing |
 | Drill explanations are in `drills.json` (`explain`) | They are course content |
-| The app offers weeks 1 to 5 for now (`READY_WEEKS` in `session/course.js`). After that Today says so, and Practice stays open | Milestone 3 has the drills for units 1 and 2 only |
 | Without a mic the cold note is played before you say how close you were, and it is the one pitched sound allowed before the check is saved | You can't judge a note you haven't heard. With a mic it is saved first |
 | Skipping Main means the day comes round again. Skipping anything else doesn't | Main is where the new idea is |
 | A pass test that runs out of time goes on from the same question next time | A long test shouldn't be answered in a hurry, or twice |
 | Tests show no answers until the end | Otherwise the later questions are easier than the earlier ones |
 | Drills not reached yet can be tried from Practice, with a note saying when the course gets there | You may already know some of it |
 | "In two keys" is asked from week 3, when keys have been taught, and only where a lesson has a home note | In week 1 the words mean nothing yet |
-| Project day has the task, a home note to hold, a metronome, the library tunes from week 4 on, and a notes box. The notes show in the Sketchpad | As planned, until milestone 4 |
+| Project day has the task, a home note to hold, a metronome, the library tunes from week 4 on, a notes box, and a way into the Song lab and the Sketchpad. The session waits where it was | Leaving a session half way was already safe |
 | Singing along is marked by you unless you use headphones | The held home note reaches the mic, and it is often one of the notes you sing |
+| "Your notes" (`ref-detect`, `ref-name`) is a block of its own after the cold check, 1 minute of a 20 or 30 minute session and 3 of a longer one, taken from the cold note's minutes (`refPractice` in `rules.json`) | The spec wants it right after the cold check and names no minutes |
+| On day 5 of stage 4 that block is the stage's own test: 8 notes, 5 seconds each, no feedback | The pass rule needs answers without feedback from several days |
+| Checkpoint tests ask half of each finished unit's questions, on paper one day and by ear the next (`checkpoint` in `rules.json`). The repair days take the two parts furthest below their mark | The spec says "mixed test" without a size. In full they would take two hours |
+| A chord counts as right on a chart whatever its bass note. The bass has a row of its own | Otherwise one mistake would count twice |
+| `dictation` with no `maxMistakes` is right only without mistakes | It has a number only in the tests |
+| The bass is 3 dB louder in `bass-move` and `inversion-id` until 80% of the last 20 are right | The spec gives both numbers |
+| `voice-lead` in practice accepts only the smallest movement. Two shapes of one chord always differ by an even number of half steps, so "within 1 half step" lets nothing more in | Kept as written. Say so if you'd like it to allow 2 |
+| `interval-name` leaves out B#, E#, Cb and Fb as given notes | Right on paper, confusing in week 6 |
+| The chord-shape question draws three short necks on a phone instead of one long one | Nothing has to scroll sideways |
+| The Song lab keeps one half-finished practice song at a time, and own-file charts for good | Practice songs are made fresh |
+| Sketchpad: tabs instead of stacked tracks, and the tab view is read-only | The roll needs the room on a phone |
+| Weeks 31 and 32: each unit retest takes Main and Play, and stops and carries on like any test. The song is a practice song at the week's level, kept in the Song lab, with a "That's all for today" at any point. The second of the two days goes on with it, or starts a new one if it was marked | From `capstoneDays` and Q7 |
+| The last test's "Retest units 2 to 6" is scored from those five days, not asked again. Missing only that part puts what slipped into practice | Asked again in full it would take about two hours |
+| After the last project the course ends on Today. Any session after that is a mixed review with "Your notes" first. Unit 10 has no retest a week later | The spec stops at week 32 |
+| In stage 5, `ref-name` takes turns with `home-note`: hear a tune, find home and name it out of all twelve notes | The spec gives `nameIt` without saying how |
+| Placement goes on past a unit whose written part is right and whose ear part isn't, from Unit 2 on, and brings those ear drills along until the end of the unit it starts at | From "Passed the written tasks but not the ear ones". Unit 1 has to pass in full |
+| `key-change`: nine chords, half the questions stay, and half of those that stay use a borrowed chord. "I heard an outside note" is then no proof of a move | Every move to 5, 6 or 2 brings in an outside note |
+| `rhythm-id`: the wrong choices are other rhythms of the course, or copies with one hit moved, added or left out. The right one is hardly closer to the rest than any other (picking the closest wins 30%, against 25% by chance) | Otherwise "the middle one" would be right |
+| `form-map`: sections of 4, 8 or 12 bars that differ in chords and in two of drums, range and rhythm. "Play again" once, as the spec says | |
+| `explain` in weeks 28 to 30 asks about one of the last four lessons. The lesson's own words and three points appear only after yours, which aren't kept. In a test each point of the checklist is one question | |
+| Two-hand rhythms are marked one hand at a time, within 70 ms or 40% of the gap | As for other rhythms |
+| A drill with fewer than four items may ask the same one twice running. `02-app-spec.md` says never | With two items, "not that one again" is the answer. Answers not leaking is the harder rule |
+| Which answers are offered comes from one list of the course at a time, and that list is used whole | Where a week has a short and a long list, the long one was only used for its new items, so seeing five choices meant one of the two new ones |
+| A question that is paused half way starts over, except a chart or a map of sections, which keep what is written | Silence was marked as the answer |
+| In weeks 31 and 32 a unit retest that is due waits for the course's own five | Those days are full |

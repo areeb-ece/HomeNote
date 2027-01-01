@@ -106,8 +106,8 @@ export function attachMenu(button, items) {
   });
 }
 
-// Neither site font has the accidental signs, so they are drawn. Sizes are in em as
-// attributes, so they follow the text around them.
+// Neither site font has the accidental signs, so they are drawn. Sizes are in em,
+// so they follow the text around them.
 const SHARP = "M3.2 3v17M6.8 2v17M1.2 9l7.6-2M1.2 16l7.6-2";
 const FLAT = "M2.5 2v18c3-1.5 5.5-3.5 5.5-6 0-2.8-3-3-5.5-.8";
 const SIGNS = {
@@ -119,7 +119,10 @@ const SIGNS = {
 };
 function sign(ch) {
   const s = SIGNS[ch], svg = document.createElementNS(SVGNS, "svg"), path = document.createElementNS(SVGNS, "path");
-  for (const [k, v] of Object.entries({ class: "acc", viewBox: `0 0 ${s.w} 22`, width: `${(s.w / 22).toFixed(3)}em`, height: "1em", fill: "none", stroke: "currentColor", "stroke-width": 1.7, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false" })) svg.setAttribute(k, v);
+  for (const [k, v] of Object.entries({ class: "acc", viewBox: `0 0 ${s.w} 22`, fill: "none", stroke: "currentColor", "stroke-width": 1.7, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false" })) svg.setAttribute(k, v);
+  // On the element itself: a button gives every icon in it a fixed size.
+  svg.style.setProperty("width", `${(s.w / 22).toFixed(3)}em`);
+  svg.style.setProperty("height", "1em");
   path.setAttribute("d", s.d);
   svg.append(path);
   return svg;
@@ -129,9 +132,9 @@ function sign(ch) {
  * "E flat major"). Data written in ascii goes through plainMusic first.
  */
 export function noteText(text) {
-  return h("span", { class: "note-text" }, musicParts(text).map((p) => (p.sign
-    ? [sign(p.sign), h("span", { class: "sr-only", text: p.word })]
-    : p.text)));
+  const draw = (part) => musicParts(part).map((p) => (p.sign ? [sign(p.sign), h("span", { class: "sr-only", text: p.word })] : p.text));
+  // A line may break beside a drawn sign, which would leave the "m" of a chord on a line of its own.
+  return h("span", { class: "note-text" }, text.split(/(\s+)/).map((word) => (/[♭♯]/.test(word) && /\S[♭♯]|[♭♯]\S/.test(word) ? h("span", { class: "one-word" }, draw(word)) : draw(word))));
 }
 
 /** Storage that may be missing or blocked: reads give null, writes are dropped. */

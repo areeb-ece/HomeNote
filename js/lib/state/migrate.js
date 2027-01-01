@@ -7,7 +7,10 @@ import { SCHEMA, problemWith } from "./schema.js";
  * STEPS[n] turns schema n into schema n + 1. Never edit a step that has shipped: add one,
  * and add a file in that older shape to tests/fixtures/.
  */
-export const STEPS = {};
+export const STEPS = {
+  // Notes named without help, and songs that start on a reference note.
+  1: (doc) => ({ ...doc, ref: { ...doc.ref, named: [], cues: [] } }),
+};
 
 /** @returns {{ state: object } | { error: "broken" | "newer", message: string }} */
 export function readState(json, steps = STEPS, target = SCHEMA) {

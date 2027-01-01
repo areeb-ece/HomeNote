@@ -73,6 +73,19 @@ export function createSound({ store, ask, onProblem = () => {}, AudioContextClas
     },
     metronome(opts) { press(); return audio.available ? player.metronome(opts) : null; },
     noise(seconds, opts) { press(); return audio.available ? player.noise(seconds, opts) : null; },
+    /**
+     * For sound that isn't made here, such as the person's own recording: the same door, straight
+     * from the press. Call heard() while it plays, so the cold check knows about it.
+     * @returns {Promise<boolean>} whether it may play
+     */
+    async outside() {
+      press();
+      generation++;
+      player.stopAll();
+      const was = generation;
+      return (await gate.allow()) && was === generation;
+    },
+    heard: gate.note,
     /** Silence now, and drop whatever was still waiting to start. */
     stopAll() { generation++; player.stopAll(); },
     /** Render ahead. Does nothing before the first press, when there is no sound card yet. */

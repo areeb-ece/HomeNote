@@ -34,16 +34,21 @@ export function createInput(env, kind) {
      * which then goes no further, so the same press can't also move the player on.
      */
     keys(fn) {
+      let used = null;
       const down = (e) => {
         if (locked || e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
         if (!el.isConnected || document.querySelector("dialog[open]") || e.target.closest?.(TEXT_FIELD)) return;
         if (!fn(e)) return;
         e.preventDefault();
         e.stopImmediatePropagation();
+        used = e.key;
       };
+      // Firefox presses a focused button when Space comes up, whatever was done with it going down.
+      const up = (e) => { if (used === " " && e.key === " ") e.preventDefault(); used = null; };
       // on the way down, so it comes first whenever the player's own listener was added
       document.addEventListener("keydown", down, true);
-      cleanups.add(() => document.removeEventListener("keydown", down, true));
+      document.addEventListener("keyup", up, true);
+      cleanups.add(() => { document.removeEventListener("keydown", down, true); document.removeEventListener("keyup", up, true); });
     },
     every(ms, fn) {
       const id = setInterval(fn, ms), stop = () => clearInterval(id);

@@ -120,6 +120,8 @@ const KINDS = ["lesson", "mixed", "selfTest", "project", "off", "writtenTest", "
 for (const [name, days] of [["days", course.session.days], ["checkpointDays", course.session.checkpointDays], ...Object.entries(course.session.capstoneDays)]) ok(days.length === 7 && days.every((d, i) => d.day === i + 1 && KINDS.includes(d.kind)), `session ${name}`);
 for (const w of course.weeks) if (w.kind === "capstone") ok(course.session.capstoneDays[w.week], `week ${w.week}: no capstone days`);
 for (const r of course.referencePitch) if (r.pass) ok(r.pass.hits <= r.pass.of, `reference stage ${r.stage}: pass`);
+for (const [m, n] of Object.entries(rules.refPractice.minutes)) ok(n < course.session.minutes[m]?.cold, `refPractice: ${m}`);
+ok(rules.checkpoint.share > 0 && rules.checkpoint.share <= 1, "checkpoint share");
 ok(rules.review.boxesDays.every((d, i, a) => !i || d > a[i - 1]), "review boxes do not grow");
 for (const k of ["firstQuiz", "otherDays"]) { const { listenFirstMinutes, ...s } = rules.pools[k]; ok(Math.abs(sum(s) - 1) < 1e-9, `pool ${k} does not add up to 1`); }
 const testIds = new Set();

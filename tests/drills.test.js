@@ -1,101 +1,28 @@
-// One harness for every drill: the same seed makes the same question, the right answer passes,
-// wrong ones fail, nothing gives the answer away, and no lazy way of guessing beats chance.
+// The drills of weeks 1 to 5.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { holdsUp, paramsUsed, share, near } from "./drill-harness.js";
 import { DRILLS, makeQuestion } from "../js/lib/drills/index.js";
-import { paramsOf, publicPart, drillInfo } from "../js/lib/drills/contract.js";
+import { paramsOf } from "../js/lib/drills/contract.js";
 import { createRng } from "../js/lib/rng.js";
-import { midi, nameOf, pitchClass } from "../js/lib/note.js";
-import { hz } from "../js/lib/note.js";
+import { midi, nameOf, pitchClass, hz } from "../js/lib/note.js";
 import { fretsOf } from "../js/lib/guitar.js";
-import course from "../js/lib/content/course.js";
 import rhythms from "../js/lib/content/rhythms.js";
 
-/** Every set of params the first five weeks and the tests use, plus the defaults. */
-const weeks = course.weeks.filter((w) => w.week <= 5);
-const PARAMS = {};
-for (const id of DRILLS.keys()) PARAMS[id] = [id === "rhythm-tap" ? { patterns: rhythms.patterns.map((p) => p.id) } : {}];
-for (const w of weeks) for (const d of [...w.sing, ...w.ear, ...w.written]) PARAMS[d.drill].push(d.params);
-PARAMS.echo.push({ source: "tunes", keyCount: 2 });
-PARAMS["home-note"].push({ modes: ["minor"] });
-PARAMS["ends-home"].push({ modes: ["minor"] });
-PARAMS["fret-find"].push({ instrument: "keyboard" });
-PARAMS["key-signature"].push({ modes: ["minor"] });
-PARAMS["spell-scale"].push({ scales: ["naturalMinor", "harmonicMinor", "dorian"], roots: "drillKeysMinor" });
-
-const CORRECT = {
-  "sing-degree": (q) => ({ hz: hz(q.note) * 2, ms: 900 }),
-  "sing-pattern": (q) => ({ notes: q.notes.map((n) => ({ hz: hz(n) / 2, ms: 300 })) }),
-  echo: (q) => ({ notes: q.melody.map((e) => midi(e.notes[0])) }),
-  "ref-cold": (q) => ({ hz: hz(q.wanted + "3"), ms: 800 }),
-  "rhythm-tap": (q) => q.wanted,
-  "fret-find": (q) => (q.show.string ? { string: q.show.string, fret: fretsOf(q.wanted, q.show.string, q.maxFret)[0] } : { midi: 60 + pitchClass(q.wanted) }),
-  "staff-read": (q) => [q.wanted],
-};
-const WRONG = {
-  "sing-degree": (q) => ({ hz: hz(q.note) * 2 ** (1 / 12), ms: 900 }),
-  "sing-pattern": (q) => ({ notes: q.notes.map((n, i) => (i ? { hz: hz(n), ms: 300 } : { hz: hz(n) * 1.1, ms: 300 })) }),
-  echo: (q) => ({ notes: q.melody.map((e, i) => midi(e.notes[0]) + (i === 1 ? 1 : 0)) }),
-  "ref-cold": (q) => ({ hz: hz(q.wanted + "3") * 2 ** (51 / 1200), ms: 800 }),
-  "rhythm-tap": (q) => q.wanted.map((t) => t + q.tolerance * 1.2),
-  "fret-find": (q) => (q.show.string ? { string: q.show.string, fret: fretsOf(q.wanted, q.show.string, 12)[0] + 1 } : { midi: 61 + pitchClass(q.wanted) }),
-  "staff-read": (q) => [q.wanted[0] === "A" ? "B" : "A"],
-  "degree-seq": (q) => q.wanted.map((d, i) => (i ? d : d === "1" ? "2" : "1")),
-  "spell-scale": (q) => q.wanted.map((n, i) => (i === 3 ? "C##" : n)),
-};
-const correct = (q) => (CORRECT[q.drillId] ?? ((x) => x.wanted))(q);
-const wrong = (q) => (WRONG[q.drillId] ?? ((x) => x.input.options.map((o) => o.id ?? o).find((o) => o !== x.wanted)))(q);
-
-for (const [id, drill] of DRILLS) for (const [n, params] of PARAMS[id].entries()) test(`${id} (${n}): 500 questions hold up`, () => {
-  const p = paramsOf(id, params), keys = new Set(drill.items(p));
-  const seconds = new Set();
-  for (let seed = 1; seed <= 500; seed++) {
-    const q = makeQuestion(id, params, seed);
-    assert.deepEqual(makeQuestion(id, params, seed), q, "the same seed gives the same question");
-    if (q.itemKey) assert.ok(keys.has(q.itemKey), `${q.itemKey} is one of items()`);
-    if (q.sound) {
-      let last = 0;
-      for (const e of q.sound.events) {
-        assert.ok(e.t >= 0 && e.dur > 0 && e.t + e.dur <= q.sound.seconds + 1e-6, `event inside the sound, seed ${seed}`);
-        for (const note of e.notes ?? []) assert.ok(midi(note) >= 40 && midi(note) <= 84, `${note} is in range`);
-        last = Math.max(last, e.t);
-      }
-      assert.ok(q.clock <= q.sound.seconds, "the clock starts by the end of the sound");
-      seconds.add(q.sound.seconds.toFixed(3));
-    }
-    const good = drill.grade(q, correct(q)), bad = drill.grade(q, wrong(q));
-    assert.equal(good.right, true, `the right answer passes, seed ${seed}`);
-    assert.equal(bad.right, false, `a wrong answer fails, seed ${seed}`);
-    for (const r of [good, bad]) {
-      assert.equal(typeof r.explain, "string");
-      assert.doesNotMatch(r.explain, /undefined|null|\{/);
-      for (const part of r.parts) assert.deepEqual(Object.keys(part).sort(), ["given", "itemKey", "right", "wanted"]);
-    }
-    const none = drill.grade(q, undefined);
-    assert.equal(none.right, false, "no answer is not right");
-    // nothing but these may reach the screen
-    const pub = publicPart(q);
-    assert.deepEqual(Object.keys(pub).sort(), ["drillId", "input", "replays", "show", "sounds"]);
-    if (!NAMED.has(id)) assert.ok(!JSON.stringify(pub).includes(JSON.stringify(q.itemKey)), "the item key stays back");
-    for (const line of Object.values(drill.hear?.(q, wrong(q)) ?? {})) if (line) for (const e of line) assert.ok(e.t >= -1e-9 && e.dur > 0);
-  }
-  if (drillInfo(id).family === "ear") assert.equal(seconds.size, 1, "every question sounds for the same time");
-  // asked for by name, an item comes back
-  for (const item of keys) assert.equal(makeQuestion(id, { ...params, item }, 7).itemKey, item);
-});
-// These show what to do, so what they ask for is on screen by design.
-const NAMED = new Set(["sing-degree", "sing-pattern", "ref-cold", "fret-find"]);
-
-/** The share of `count` questions that a way of guessing gets right. */
-function share(id, params, guess, count = 4000) {
-  let right = 0;
-  for (let seed = 1; seed <= count; seed++) {
-    const q = makeQuestion(id, params, seed * 7919), rng = createRng(seed);
-    if (DRILLS.get(id).grade(q, guess(q, rng)).right) right++;
-  }
-  return right / count;
-}
-const near = (value, chance, what, slack = 0.035) => assert.ok(value <= chance + slack, `${what} gets ${(value * 100).toFixed(1)}%, chance is ${(chance * 100).toFixed(1)}%`);
+const more = (id, ...params) => ({ params: [...paramsUsed(id), ...params] });
+holdsUp("home-note", more("home-note", { modes: ["minor"] }));
+holdsUp("ends-home", more("ends-home", { modes: ["minor"] }));
+holdsUp("degree-id");
+holdsUp("degree-seq", { wrong: (q) => q.wanted.map((d, i) => (i ? d : d === "1" ? "2" : "1")) });
+holdsUp("sing-degree", { shown: true, correct: (q) => ({ hz: hz(q.note) * 2, ms: 900 }), wrong: (q) => ({ hz: hz(q.note) * 2 ** (1 / 12), ms: 900 }) });
+holdsUp("sing-pattern", { shown: true, correct: (q) => ({ notes: q.notes.map((n) => ({ hz: hz(n) / 2, ms: 300 })) }), wrong: (q) => ({ notes: q.notes.map((n, i) => ({ hz: hz(n) * (i ? 1 : 1.1), ms: 300 })) }) });
+holdsUp("echo", { ...more("echo", { source: "tunes", keyCount: 2 }), correct: (q) => ({ notes: q.melody.map((e) => midi(e.notes[0])) }), wrong: (q) => ({ notes: q.melody.map((e, i) => midi(e.notes[0]) + (i === 1 ? 1 : 0)) }) });
+holdsUp("ref-cold", { shown: true, correct: (q) => ({ hz: hz(q.wanted + "3"), ms: 800 }), wrong: (q) => ({ hz: hz(q.wanted + "3") * 2 ** (51 / 1200), ms: 800 }) });
+holdsUp("rhythm-tap", { params: [{ patterns: rhythms.patterns.map((p) => p.id) }, ...paramsUsed("rhythm-tap").filter((p) => p.patterns)], correct: (q) => q.wanted, wrong: (q) => q.wanted.map((t) => t + q.tolerance * 1.2) });
+holdsUp("fret-find", { ...more("fret-find", { instrument: "keyboard" }), shown: true, correct: (q) => (q.show.string ? { string: q.show.string, fret: fretsOf(q.wanted, q.show.string, q.maxFret)[0] } : { midi: 60 + pitchClass(q.wanted) }), wrong: (q) => (q.show.string ? { string: q.show.string, fret: fretsOf(q.wanted, q.show.string, 12)[0] + 1 } : { midi: 61 + pitchClass(q.wanted) }) });
+holdsUp("staff-read", { correct: (q) => [q.wanted], wrong: (q) => [q.wanted[0] === "A" ? "B" : "A"] });
+holdsUp("spell-scale", { ...more("spell-scale", { scales: ["naturalMinor", "harmonicMinor", "dorian"], roots: "drillKeysMinor" }), wrong: (q) => q.wanted.map((n, i) => (i === 3 ? "C##" : n)) });
+holdsUp("key-signature", more("key-signature", { modes: ["minor"] }));
 
 test("home-note can't be guessed from position, the first note, the last note, or height", () => {
   const cls = (n) => pitchClass(n), first = (q) => cls(q.melody[0].notes[0]), last = (q) => cls(q.melody[q.melody.length - 1].notes[0]);

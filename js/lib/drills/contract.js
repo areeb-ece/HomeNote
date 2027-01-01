@@ -27,6 +27,8 @@ export const paramsOf = (id, params = {}) => ({ ...drillInfo(id).params, ...para
  *   sound: { events, seconds } or null. clock: seconds into the sound when the answer clock starts.
  *   replays: how often it may be heard again, null for as often as wanted.
  *   input: { kind, … } what the person answers with. show: what may be seen before answering.
+ *   again: { events, seconds } to play from the second listen on, when that differs.
+ *   carry: what the next question of this drill gets as params.before, so it can stay clear of it.
  */
 export function question(drillId, rng, { itemKey, wanted, sound = null, clock = sound?.seconds ?? 0, replays = null, input, show = {}, key = null, ...own }) {
   return { drillId, seed: rng.seed, itemKey, wanted, key, sound, clock, replays, input, show, ...own };
@@ -36,7 +38,8 @@ export const publicPart = (q) => ({ drillId: q.drillId, input: q.input, show: q.
 /** A line of explanation from drills.json, with {names} filled in. "" when there is none. */
 export function explain(drillId, key, values = {}) {
   const text = drillInfo(drillId).explain?.[key] ?? drillInfo(drillId).explain?.other ?? "";
-  return text.replace(/\{(\w+)\}/g, (_, name) => values[name] ?? "");
+  // "a octave" and "A augmented fourth" need an "an". A capital A can also be a note.
+  return text.replace(/\{(\w+)\}/g, (_, name) => values[name] ?? "").replace(/\ba (?=[aeio])/g, "an ").replace(/\bA (?=octave|augmented)/g, "An ");
 }
 /** One thing asked, one thing answered. */
 export function single(q, given, right, { spelling = false, explain: line = "" } = {}) {
@@ -47,3 +50,15 @@ export function single(q, given, right, { spelling = false, explain: line = "" }
 export const keysFor = (params, mode = "major") => (Array.isArray(params.keys) ? params.keys : mode === "major" ? theory.naming.drillKeysMajor : theory.naming.drillKeysMinor);
 /** The last part of an item key: "deg:major:3" → "3". */
 export const lastPart = (itemKey) => itemKey.slice(itemKey.lastIndexOf(":") + 1);
+export const capital = (text) => text[0].toUpperCase() + text.slice(1);
+/** An item key with one of its parts swapped: ("intk:M3:up", "M3", "m3") → "intk:m3:up". Null when it isn't there. */
+export function swapped(itemKey, wanted, given) {
+  const parts = itemKey.split(":"), at = parts.lastIndexOf(wanted);
+  return at < 1 ? null : parts.with(at, given).join(":");
+}
+/** A line of scale numbers, one mark for each. Mix-ups between them count with the single-note drills. */
+export function markLine(q, given, { same = (a, b) => a === b, keyOf = (d) => `deg:${q.key.mode}:${d}` } = {}) {
+  const list = Array.isArray(given) ? given : [];
+  const notes = q.wanted.map((wanted, i) => ({ itemKey: keyOf(wanted, i), wanted, given: list[i] ?? null, right: list[i] != null && same(list[i], wanted) }));
+  return { notes, right: list.length === q.wanted.length && notes.every((n) => n.right) };
+}

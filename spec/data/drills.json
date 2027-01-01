@@ -24,7 +24,8 @@
    "noMic": "Tap one of the three candidates.",
    "explain": {
     "right": "{home} is home. The phrase settles there.",
-    "wrong": "{home} is home. Play the two endings and listen for which one feels finished."
+    "wrong": "{home} is home. Play the two endings and listen for which one feels finished.",
+    "named": "{home} is home. Hum it first, then name it by the way there from the nearest note you know."
    }
   },
   {
@@ -193,7 +194,11 @@
    "params": {
     "mode": "major"
    },
-   "targetMs": 4000
+   "targetMs": 4000,
+   "explain": {
+    "step": "A step: the two are neighbours in the scale.",
+    "leap": "A leap: at least one scale note lies between them."
+   }
   },
   {
    "id": "interval-key",
@@ -220,7 +225,10 @@
     "keys": "random"
    },
    "targetMs": 5000,
-   "notes": "Cue the key first: I IV V I in the drill key (i iv V i in minor), one chord per beat, then 400 ms of silence."
+   "notes": "Cue the key first: I IV V I in the drill key (i iv V i in minor), one chord per beat, then 400 ms of silence.",
+   "explain": {
+    "other": "{from} {way} to {to} in the key: a {name}, {size}."
+   }
   },
   {
    "id": "interval-free",
@@ -247,7 +255,10 @@
     "play": "melodic"
    },
    "targetMs": 5000,
-   "notes": "Never repeat a bottom note on neighbouring questions, or the ear uses the pitch instead of the distance."
+   "notes": "Never repeat a bottom note on neighbouring questions, or the ear uses the pitch instead of the distance.",
+   "explain": {
+    "other": "A {name}, {size} apart."
+   }
   },
   {
    "id": "chord-quality",
@@ -270,7 +281,10 @@
     ],
     "replays": 1
    },
-   "targetMs": 4000
+   "targetMs": 4000,
+   "explain": {
+    "other": "{name}: {feel}."
+   }
   },
   {
    "id": "inversion-id",
@@ -291,9 +305,15 @@
     "inversions": [
      0,
      1
-    ]
+    ],
+    "bassDb": 3
    },
-   "targetMs": 5000
+   "targetMs": 5000,
+   "explain": {
+    "0": "The root is lowest, so the chord sits firmly.",
+    "1": "The third is lowest. The chord feels lighter and wants to move on.",
+    "2": "The fifth is lowest. The chord sounds unfinished, as if it leans on the next one."
+   }
   },
   {
    "id": "bass-move",
@@ -315,10 +335,15 @@
     ],
     "length": 4,
     "replays": 2,
-    "keys": "random"
+    "keys": "random",
+    "bassDb": 3
    },
    "targetMs": 15000,
-   "notes": "Cue the key first: I IV V I in the drill key (i iv V i in minor), one chord per beat, then 400 ms of silence."
+   "notes": "Cue the key first: I IV V I in the drill key (i iv V i in minor), one chord per beat, then 400 ms of silence.",
+   "explain": {
+    "right": "Every bass note.",
+    "wrong": "Hum the lowest sound of each chord, then find each one as a number."
+   }
   },
   {
    "id": "progression-id",
@@ -344,7 +369,11 @@
     "keys": "random"
    },
    "targetMs": 20000,
-   "notes": "Cue the key first: I IV V I in the drill key (i iv V i in minor), one chord per beat, then 400 ms of silence."
+   "notes": "Cue the key first: I IV V I in the drill key (i iv V i in minor), one chord per beat, then 400 ms of silence.",
+   "explain": {
+    "right": "Every chord.",
+    "wrong": "Follow the bass first. Then ask whether each chord is major or minor."
+   }
   },
   {
    "id": "cadence-id",
@@ -360,7 +389,15 @@
    "params": {
     "level": "open-closed"
    },
-   "targetMs": 5000
+   "targetMs": 5000,
+   "explain": {
+    "closed": "Closed: it ends on I, and nothing needs to follow.",
+    "open": "Open: it stops on V, like a question.",
+    "authentic": "V to I. The 7 rises to 1, which is the firmest close.",
+    "plagal": "IV to I. A softer close, the \"amen\" ending.",
+    "half": "It stops on V, like a question.",
+    "deceptive": "V promised I, and vi came instead."
+   }
   },
   {
    "id": "mode-id",
@@ -383,7 +420,11 @@
      "major"
     ]
    },
-   "targetMs": 8000
+   "targetMs": 8000,
+   "explain": {
+    "telling": "{name} is {base} with a {note}. That is its telling note.",
+    "plain": "{name}, with a plain {note}. The other modes bend it."
+   }
   },
   {
    "id": "outside-detect",
@@ -403,7 +444,15 @@
      "V/ii"
     ]
    },
-   "targetMs": 0
+   "targetMs": 0,
+   "explain": {
+    "right": "You caught the outside note.",
+    "none": "Every chord stayed in the key.",
+    "missed": "You missed {label}, which brings in {note}.",
+    "extra": "You caught the outside note. Your other taps were on chords from the key.",
+    "both": "You missed {label}, which brings in {note}. Some of your taps were on chords from the key.",
+    "shown": "{label} brings in {note}, from outside the key."
+   }
   },
   {
    "id": "outside-name",
@@ -426,7 +475,11 @@
     "keys": "random"
    },
    "targetMs": 10000,
-   "notes": "Cue the key first: I IV V I in the drill key (i iv V i in minor), one chord per beat, then 400 ms of silence."
+   "notes": "Cue the key first: I IV V I in the drill key (i iv V i in minor), one chord per beat, then 400 ms of silence.",
+   "explain": {
+    "right": "{degree}, from {chord}: a half step {way} {plain}.",
+    "wrong": "It was {degree}, from {chord}: a half step {way} {plain}."
+   }
   },
   {
    "id": "key-change",
@@ -434,7 +487,7 @@
    "family": "ear",
    "intro": "Sometimes a song moves its home note partway through. Hum home at the start and keep hold of it. At the end, hum the note that feels like rest now. If they match, home stayed.",
    "input": "choice or mic",
-   "stimulus": "A 4-to-8-bar progression that may change key.",
+   "stimulus": "Nine chords: four that settle a key, then five that stay or make a new home.",
    "ask": "Did home move? If so, where is it now?",
    "answer": "stayed, or the distance from the old home as a degree.",
    "grading": "Exact.",
@@ -449,7 +502,14 @@
     ]
    },
    "targetMs": 12000,
-   "noMic": "Pick the new home from four candidates."
+   "noMic": "Pick the new home from four candidates.",
+   "explain": {
+    "stay": "Home stayed.",
+    "moved": "Home moved to {target}: {root} {mode}.",
+    "wrongStay": "Home stayed. Next time, hum the first chord's home note and check it at the end.",
+    "wrong": "Home moved to {target}: {root} {mode}.",
+    "shown": "Home stayed. The last chord rests on the note the first one did."
+   }
   },
   {
    "id": "line-follow",
@@ -466,10 +526,22 @@
     "line": "top",
     "length": 4,
     "replays": 3,
-    "keys": "random"
+    "keys": "random",
+    "chords": [
+     "I",
+     "ii",
+     "iii",
+     "IV",
+     "V",
+     "vi"
+    ]
    },
    "targetMs": 20000,
-   "notes": "Cue the key first: I IV V I in the drill key (i iv V i in minor), one chord per beat, then 400 ms of silence."
+   "notes": "Cue the key first: I IV V I in the drill key (i iv V i in minor), one chord per beat, then 400 ms of silence.",
+   "explain": {
+    "right": "The whole line.",
+    "wrong": "Listen again for that line only, and hum it before you count."
+   }
   },
   {
    "id": "echo",
@@ -519,7 +591,12 @@
     "bars": 2,
     "gapSec": 8
    },
-   "targetMs": 0
+   "targetMs": 0,
+   "explain": {
+    "right": "",
+    "wrong": "Sing the phrase to yourself while you wait, and notice the number it starts on and the one it ends on.",
+    "shown": "Hum the phrase through the silence, then look at its numbers."
+   }
   },
   {
    "id": "form-map",
@@ -537,7 +614,14 @@
     "bars": 32,
     "replays": 1
    },
-   "targetMs": 0
+   "targetMs": 0,
+   "explain": {
+    "right": "Every section starts where you marked it, and the letters match.",
+    "boundary": "You found {n} of {of} section starts, with {extra} extra.",
+    "letters": "The starts are right. A letter comes back only when its section does.",
+    "wrong": "You found {n} of {of} section starts, with {extra} extra. Hear the sections side by side.",
+    "shown": "A new section shows in the drums, the chords and how high the tune sits. The same letter means the same music came back."
+   }
   },
   {
    "id": "dictation",
@@ -561,7 +645,12 @@
     "level": 1,
     "maxMistakes": null
    },
-   "targetMs": 0
+   "targetMs": 0,
+   "explain": {
+    "right": "Every note and chord is right.",
+    "one": "One mistake. Play that bar again and compare.",
+    "wrong": "{n} mistakes. Play those bars again and compare."
+   }
   },
   {
    "id": "ref-cold",
@@ -596,7 +685,7 @@
    "intro": "One note plays. Decide whether it is one of the notes you are learning or something else. Many are something else on purpose, some only a half step away. The soft noise between questions clears the last note from your ear.",
    "input": "choice",
    "stimulus": "One note, any octave, changing sound each time.",
-   "ask": "E, A, C or none of these?",
+   "ask": "Is it one of your notes, or none of them?",
    "answer": "The reference note, or none.",
    "grading": "Exact.",
    "itemKey": "ref:det:{note}",
@@ -605,10 +694,16 @@
      "E",
      "A"
     ],
-    "foilShare": 0.45
+    "foilShare": 0.45,
+    "minJump": 13
    },
    "targetMs": 5000,
-   "notes": "After each answer play 20 s of soft noise, skippable after 8 s, so the last note fades from memory."
+   "notes": "After each answer play 20 s of soft noise, skippable after 8 s, so the last note fades from memory.",
+   "explain": {
+    "ref": "It was {note}, one of yours.",
+    "near": "It was {note}: {step} {side} {anchor}.",
+    "none": "It was {note}, not one of yours."
+   }
   },
   {
    "id": "ref-name",
@@ -626,7 +721,11 @@
     "minJump": 13
    },
    "targetMs": 10000,
-   "notes": "Neighbouring questions are more than an octave apart. Same noise gap as ref-detect."
+   "notes": "Neighbouring questions are more than an octave apart. Same noise gap as ref-detect.",
+   "explain": {
+    "anchor": "{note} is one of the notes you know from memory.",
+    "near": "{anchor}, then {step} {way}: {note}."
+   }
   },
   {
    "id": "rhythm-tap",
@@ -665,7 +764,12 @@
    "params": {
     "choices": 4
    },
-   "targetMs": 8000
+   "targetMs": 8000,
+   "explain": {
+    "right": "",
+    "wrong": "Hear both again, and find the first count where they differ.",
+    "shown": "Count along as it plays, and find each hit on the grid."
+   }
   },
   {
    "id": "poly-tap",
@@ -681,7 +785,14 @@
    "params": {
     "toleranceMs": 70
    },
-   "targetMs": 0
+   "targetMs": 0,
+   "explain": {
+    "right": "",
+    "first": "Your right hand held steady and your left slipped. Tap the left alone a few times, then add the right.",
+    "second": "Your left hand held steady and your right slipped. Tap the right alone a few times, then add the left.",
+    "both": "Slow it down. Say one hand's count out loud, tap that hand alone, then add the other.",
+    "shown": "Hear the two hands as one combined rhythm first. Where do they land together?"
+   }
   },
   {
    "id": "fret-find",
@@ -807,7 +918,11 @@
     ],
     "pairs": null
    },
-   "targetMs": 10000
+   "targetMs": 10000,
+   "explain": {
+    "right": "{low} to {high}: {count} letters and {size}, a {name}.",
+    "wrong": "{low} to {high} is {count} letters and {size}: a {name}."
+   }
   },
   {
    "id": "interval-build",
@@ -834,7 +949,12 @@
      "up"
     ]
    },
-   "targetMs": 10000
+   "targetMs": 10000,
+   "explain": {
+    "right": "{answer} is a {name} {direction} {note}.",
+    "spelling": "Right sound, wrong name. Count {count} letters from {note}: it's {answer}.",
+    "wrong": "A {name} {direction} {note} is {answer}: {count} letters, {size}."
+   }
   },
   {
    "id": "spell-chord",
@@ -855,7 +975,12 @@
     "roots": "all12",
     "avoidDoubles": true
    },
-   "targetMs": 10000
+   "targetMs": 10000,
+   "explain": {
+    "right": "{root} {chord}: {notes}.",
+    "spelling": "Right sounds, wrong names. {root} {chord} is {notes}.",
+    "wrong": "{root} {chord} is {notes}."
+   }
   },
   {
    "id": "chords-of-key",
@@ -874,7 +999,12 @@
     ],
     "keys": null
    },
-   "targetMs": 90000
+   "targetMs": 90000,
+   "explain": {
+    "right": "All of {key} {mode}.",
+    "spelling": "Right sounds, wrong names. {key} {mode} is {chords}.",
+    "wrong": "{key} {mode} is {chords}."
+   }
   },
   {
    "id": "roman-label",
@@ -904,7 +1034,11 @@
     "fixed": null,
     "key": null
    },
-   "targetMs": 15000
+   "targetMs": 15000,
+   "explain": {
+    "right": "Each root is counted up from {key}.",
+    "wrong": "Count each root up from {key}."
+   }
   },
   {
    "id": "chord-job",
@@ -922,7 +1056,13 @@
      "major"
     ]
    },
-   "targetMs": 6000
+   "targetMs": 6000,
+   "explain": {
+    "home": "{numeral} is a home chord: it rests.",
+    "away": "{numeral} is an away chord: it moves off.",
+    "tension": "{numeral} is a tension chord: it wants to go back.",
+    "both": "{numeral} can be {job} or {other}. Either is right."
+   }
   },
   {
    "id": "telling-note",
@@ -943,7 +1083,11 @@
      "mixolydian"
     ]
    },
-   "targetMs": 5000
+   "targetMs": 5000,
+   "explain": {
+    "right": "{name} is {base} with {note}.",
+    "wrong": "{name} is {base} with {note}."
+   }
   },
   {
    "id": "voice-lead",
@@ -960,7 +1104,13 @@
     "progression": "any",
     "maxSpan": 3
    },
-   "targetMs": 20000
+   "targetMs": 20000,
+   "explain": {
+    "right": "That's {to}, as close as it gets.",
+    "notes": "Those frets don't make {to}.",
+    "span": "Keep the shape within {span} frets.",
+    "far": "That moves {moved}. It can be done in {best}."
+   }
   },
   {
    "id": "explain",
@@ -976,7 +1126,11 @@
    "params": {
     "checklist": null
    },
-   "targetMs": 0
+   "targetMs": 0,
+   "explain": {
+    "right": "You covered every point.",
+    "some": "You covered {n} of {of}. Say the missing part out loud once, in your own words."
+   }
   }
  ]
 }

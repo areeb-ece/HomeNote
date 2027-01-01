@@ -45,3 +45,24 @@ export function recordCold(saved, { note, cents, how, quiet }, now) {
   }
   return { ref };
 }
+
+/** The drill, or the two that take turns, that comes after today's cold check. Null in the first stage. */
+export function refPlan(saved, { check = false } = {}) {
+  const { drills, pass } = stageOf(saved), found = drills.find((d) => d.drill === "ref-detect" || d.drill === "ref-name");
+  if (!found) return null;
+  // The stage's own test: the same notes, faster, and nothing said about them until the end.
+  if (check && pass?.kind === "name") return { drill: found.drill, params: { ...found.params, limitSec: pass.withinSec, minJump: pass.minJump }, check: true, count: pass.perSession };
+  // The last stage goes further: hear a tune, find home and name it.
+  const then = drills.find((d) => d.params?.nameIt);
+  return { ...found, ...(then && { then }), check: false, count: Infinity };
+}
+/** Keeps one note named in the stage's test. The last ones count, and they have to come from several days. */
+export function recordNamed(saved, right, now) {
+  const { pass, stage } = stageOf(saved), next = course.referencePitch.find((s) => s.stage === stage + 1);
+  if (pass?.kind !== "name") return {};
+  const named = [...saved.ref.named, { at: now, right }].slice(-2 * pass.of), last = named.filter((n) => n.at >= (saved.ref.since ?? 0)).slice(-pass.of);
+  const days = new Set(last.map((n) => dayOf(n.at))).size, enough = last.length === pass.of && last.filter((n) => n.right).length >= pass.hits && days >= pass.of / pass.perSession;
+  return { ref: enough && next && saved.position.week >= next.weeks[0] ? { ...saved.ref, named: [], stage: stage + 1, since: now } : { ...saved.ref, named } };
+}
+/** Whether a drill in a key, or any other tune, was heard so lately that noise has to come first. */
+export const needsNoise = (saved, now) => now - saved.lastPitchedAt < rules.refPractice.quietFirstMinutes * 6e4;

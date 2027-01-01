@@ -2,7 +2,7 @@
 // that a damaged backup is refused with a reason instead of half loaded.
 import { isDay } from "../date.js";
 
-export const SCHEMA = 1;
+export const SCHEMA = 2;
 export const SESSION_MINUTES = [5, 20, 30, 50, 70];
 export const KEEP_ANSWERS = 500;
 
@@ -28,8 +28,9 @@ export const newState = () => ({
   extra: [],                    // skills to practise more: { test, untilWeek }
   unlocked: [],                 // drills opened early
   placement: null,              // { at, startUnit, passed: [units] }
-  ref: { stage: 1, checks: [], skippedOn: null }, // checks: { at, note, cents, how, firstOfDay, valid }
-  charts: [], pieces: [],
+  ref: { stage: 1, checks: [], skippedOn: null, named: [], cues: [] }, // checks: { at, note, cents, how, firstOfDay, valid }; named: { at, right }; cues: { title, note }
+  charts: [],                   // Song lab: { id, title, at, week, key, mode, sections, bars, routine, file, grid, song }
+  pieces: [],                   // Sketchpad: { id, kind: "sketch", … } and project notes: { id, kind: "notes", week, at, text }
   lastPitchedAt: 0,             // when the app last made a pitched sound, for the cold check
   lastBackupAt: 0,
 });
@@ -43,7 +44,6 @@ const bool = is((x) => typeof x === "boolean", "true or false");
 const text = is((x) => typeof x === "string", "text");
 const day = is(isDay, "a day like 2026-12-31");
 const oneOf = (...list) => is((x) => list.includes(x), `one of ${list.join(", ")}`);
-const any = () => "";
 const maybe = (rule) => (x) => (x === null ? "" : rule(x));
 const plain = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const list = (rule) => (x) => {
@@ -63,7 +63,12 @@ const shape = (fields) => (x) => {
   return "";
 };
 
-const answer = shape({ itemKey: text, drillId: text, right: bool, ms: num, given: any, wanted: any, seed: num, at: num });
+/** A rule for each value of one field. */
+const either = (field, rules) => (x) => (!plain(x) ? "should be a group of values" : Object.hasOwn(rules, x[field]) ? rules[x[field]](x) : `${field} should be one of ${Object.keys(rules).join(", ")}`);
+
+const tone = shape({ at: num, len: num, note: text });
+// `given` and `wanted` may be missing: answers that ran out of time were once saved without them.
+const answer = shape({ itemKey: text, drillId: text, right: bool, ms: num, seed: num, at: num });
 const document_ = shape({
   schema: int(SCHEMA, SCHEMA),
   settings: shape({
@@ -84,8 +89,19 @@ const document_ = shape({
   extra: list(shape({ test: text, untilWeek: num })),
   unlocked: list(text),
   placement: maybe(shape({ at: num, startUnit: int(1, 10), passed: list(int(1, 10)) })),
-  ref: shape({ stage: int(1, 5), skippedOn: maybe(day), checks: list(shape({ at: num, note: text, cents: maybe(num), how: text, firstOfDay: bool, valid: bool })) }),
-  charts: list(plain_), pieces: list(plain_),
+  ref: shape({ stage: int(1, 5), skippedOn: maybe(day), named: list(shape({ at: num, right: bool })), cues: list(shape({ title: text, note: text })), checks: list(shape({ at: num, note: text, cents: maybe(num), how: text, firstOfDay: bool, valid: bool })) }),
+  charts: list(shape({
+    id: text, title: text, at: num, week: int(1, 32), key: text, mode: text, routine: list(text), sections: list(shape({ name: text, bars: int(1, 64) })),
+    bars: list(shape({ melody: list(text), bass: list(text), chords: list(text) })),
+    file: maybe(shape({ name: text, length: num, size: num })), grid: maybe(shape({ first: num, bar: num })), song: maybe(shape({ params: plain_, seed: num })),
+  })),
+  pieces: list(either("kind", {
+    notes: shape({ id: text, week: int(1, 32), at: num, text }),
+    sketch: shape({
+      id: text, week: int(1, 32), at: num, title: text, meter: text, bars: int(1, 64), bpm: num, key: text, mode: text,
+      melody: list(tone), bass: list(tone), chords: list(shape({ at: num, len: num, numeral: text })), drums: list(shape({ at: num, sound: text })),
+    }),
+  })),
   lastPitchedAt: num, lastBackupAt: num,
 });
 function plain_(x) { return plain(x) ? "" : "should be a group of values"; }

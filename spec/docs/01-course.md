@@ -29,6 +29,7 @@ This file is generated from `data/course.json`, `data/lessons.json`, `data/tests
 | Block | 5 | 20 | 30 | 50 (standard) | 70 | What happens |
 | --- | --- | --- | --- | --- | --- | --- |
 | Cold note | – | 2 | 3 | 5 | 5 | Reference pitch, before any other sound. |
+| Your notes | – | – | – | – | – | From reference stage 2: one note at a time, is it one of yours, or which is it. Part of the cold note's minutes. |
 | Recall | 2 | 3 | 3 | 5 | 5 | Due cards, then one older thing written from memory. |
 | Ear | 3 | 6 | 8 | 12 | 15 | Sing 3 min, listen with answers shown 2 min, quiz 7 min. |
 | Rhythm | – | – | – | 3 | 5 | One pattern: listen, tap, play. |

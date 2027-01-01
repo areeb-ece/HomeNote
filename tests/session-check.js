@@ -5,6 +5,8 @@ import { createRequire } from "node:module";
 import { serve, BASE_PATH } from "./serve.js";
 import { lapse, expose, student } from "./lapse.js";
 import { newState } from "../js/lib/state/schema.js";
+import { problemWith } from "../js/lib/state/schema.js";
+import tests from "../js/lib/content/tests.js";
 import { dayOf } from "../js/lib/date.js";
 
 const { chromium } = await import("playwright").catch(() => createRequire(import.meta.url)("playwright"));
@@ -209,7 +211,7 @@ async function microphone() {
 
 /* ── every drill starts from Practice, at the start of the course and at week 5 ── */
 async function practice() {
-  for (const week of [1, 5]) {
+  for (const week of [1, 20, 31]) {
     const { page, close, button } = await open((s) => { checked(s); s.position = { week, day: 6, part: 1 }; }, { hash: "#/practice", speed: 1 });
     const links = await page.locator(".drills a").evaluateAll((all) => all.map((a) => a.getAttribute("href")));
     assert.ok(links.length >= 11);
@@ -222,6 +224,100 @@ async function practice() {
     }
     await close();
   }
+}
+
+/* ── the last weeks: a song kept over two days, the pass test, the end, and a day full of the newest drills ── */
+async function capstone() {
+  const start = (week, day, more) => open((s) => { checked(s); s.position = { week, day, part: 1 }; s.ref.stage = 5; s.settings.minutes = 30; more?.(s); }, { speed: 40, viewport: { width: 360, height: 780 } });
+  const song = async () => {
+    const { page, state, close, button } = await start(31, 3);
+    await button("Start").click();
+    for (let i = 0; i < 8 && !(await page.getByRole("heading", { name: "Main", level: 1 }).count()); i++) { await button("Skip this part").click(); await page.waitForTimeout(100); }
+    await page.locator('.input [data-bar="0"][data-part="melody"]').click();
+    await page.locator('.input .chart-keys [data-key="3"]').click();
+    await button("That's all for today").click();
+    await page.waitForTimeout(700);
+    const [chart] = (await state()).charts;
+    assert.deepEqual([chart.bars[0].melody, chart.bars.length, chart.song.forWeek, chart.checked], [["3"], 8, 31, undefined]);
+    await close();
+    // Two days on, the same song is waiting.
+    const next = await start(31, 5, (s) => { s.charts = [chart]; });
+    await next.button("Start").click();
+    for (let i = 0; i < 8 && !(await next.page.getByRole("heading", { name: "Main", level: 1 }).count()); i++) { await next.button("Skip this part").click(); await next.page.waitForTimeout(100); }
+    assert.match(await next.page.locator('.input [data-bar="0"][data-part="melody"]').textContent(), /3/);
+    assert.deepEqual((await next.state()).charts.map((c) => c.id), [chart.id]);
+    await next.close();
+  };
+  const last = async () => {
+    const { page, state, close, button } = await start(32, 5, (s) => { for (const u of tests.tests.filter((t) => t.unit >= 2 && t.unit <= 6)) for (const i of u.items) s.tests[i.id] = [{ at: 1, score: i.pass, count: i.count, passed: i.id !== "u4-2", retest: true }]; });
+    await button("Start").click();
+    const test_ = await page.evaluate(student, { skill: 1 });
+    assert.ok(test_.ended, JSON.stringify(test_).slice(0, 1500));
+    const s = await state();
+    assert.deepEqual([s.position, s.tests["u10-2"][0].score, s.tests["u10-3"][0].passed, s.units[10].retestOn], [{ week: 32, day: 6, part: 1 }, 4, true, null]);
+    await page.getByRole("link", { name: "Back to Today" }).click();
+    await button("Start").click();
+    assert.ok((await page.evaluate(student, { skill: 1 })).ended);
+    await page.getByRole("link", { name: "Back to Today" }).click();
+    await page.getByRole("heading", { name: "That was the course" }).waitFor();
+    await button("Start").waitFor();
+    await close();
+  };
+  const newest = async (week, day, wanted) => {
+    const { page, state, close, button } = await start(week, day, (s) => { s.settings.minutes = 50; });
+    await button("Start").click();
+    const got = await page.evaluate(student, { skill: 0.5, full: true });
+    assert.ok(got.ended, `week ${week}, day ${day}: ${JSON.stringify(got).slice(0, 1500)}`);
+    for (const d of wanted) assert.ok(got.log.includes(d), `week ${week}, day ${day} asks ${d}: ${[...new Set(got.log)]}`);
+    assert.equal(problemWith(await state()), "");
+    await close();
+  };
+  await Promise.all([song(), last(), newest(30, 2, ["ref-name", "home-note", "poly-tap"])]);
+}
+
+/* ── later in the course: a checkpoint, a unit test with a chart, and a whole day answered half right ── */
+async function later() {
+  const run = async (week, day, { stage = 1, minutes = 30, skill = 1, full = false } = {}) => {
+    const { page, state, close, button } = await open((s) => { checked(s); s.position = { week, day, part: 1 }; s.ref.stage = stage; s.settings.minutes = minutes; }, { speed: 40, viewport: { width: 360, height: 780 } });
+    await button("Start").click();
+    const got = await page.evaluate(student, { skill, full });
+    assert.ok(got.ended, `week ${week}, day ${day}: ${JSON.stringify(got).slice(0, 1500)}`);
+    const s = await state();
+    await close();
+    return { s, log: got.log };
+  };
+  const [paper, unit6, half] = await Promise.all([run(9, 1), run(20, 5, { minutes: 50 }), run(12, 2, { stage: 3, minutes: 30, skill: 0.5, full: true })]);
+  assert.ok(paper.log.includes("interval-name") && !paper.log.includes("interval-key"), "the first day of a checkpoint is on paper");
+  assert.ok(Object.values(paper.s.tests).every(([r]) => r.passed && r.retest));
+  assert.deepEqual(["u6-1", "u6-2", "u6-3"].map((t) => unit6.s.tests[t][0].passed), [true, true, true], "a song written down, loops connected, jobs named");
+  assert.equal(half.log.filter((d) => d !== "cold")[0], "ref-detect", "the notes come before anything in a key");
+  assert.deepEqual(half.s.position, { week: 12, day: 3, part: 1 });
+}
+
+/* ── pausing: what is timed by its sound isn't marked against silence, and starts over ── */
+async function pausing() {
+  const { page, state, close, button } = await open((s) => { checked(s); s.position = { week: 2, day: 1, part: 1 }; }, { speed: 10 });
+  await button("Start").click();
+  await button("Skip this part").click();
+  for (let i = 0; i < 5 && !(await page.getByRole("heading", { name: "Rhythm", level: 1 }).count()); i++) { await page.waitForTimeout(100); await button("Skip this part").click(); }
+  const pad = page.locator('.input[data-input="tap"]');
+  for (let i = 0; i < 60 && !(await pad.count()); i++) { const go = page.locator("#view button", { hasText: /^Start$/ }); if (await go.count()) await go.first().click(); await page.waitForTimeout(50); }
+  await pad.waitFor();
+  await page.waitForTimeout(150);
+  await button("Pause").click();
+  await page.getByText("Paused.").waitFor();
+  const heard = await page.evaluate(() => window.__started.length);
+  await page.waitForTimeout(3000);
+  assert.equal((await state()).answers.length, 0, "nothing is marked while it is paused");
+  assert.equal(await page.evaluate(() => window.__started.length), heard, "and nothing sounds");
+  await button("Go on").click();
+  await pad.waitFor();
+  assert.equal(await page.locator(".input").count(), 1);
+  assert.equal(await page.locator(".verdict").count(), 0);
+  await page.waitForFunction((n) => window.__started.length > n, heard);
+  await page.locator(".verdict").waitFor({ timeout: 15000 });
+  assert.equal((await state()).answers.length, 1, "it is asked again, once");
+  await close();
 }
 
 /* ── a backup, a reset and a restore ── */
@@ -243,8 +339,9 @@ async function backup() {
 }
 
 try {
-  const only = process.argv[2];
-  const all = { leaving, keyboard: () => byHand("keyboard", byKey), touch: () => byHand("touch", (page, target) => target.tap(), { hasTouch: true, viewport: { width: 360, height: 740 } }), noLeaks, coldFirst, microphone, practice, backup, wholeWay };
-  for (const [name, run] of Object.entries(all)) { if (only && only !== name) continue; const t = Date.now(); await run(); console.log(`ok ${name} (${Math.round((Date.now() - t) / 1000)} s)`); }
+  const only = process.argv.slice(2);
+  const all = { leaving, keyboard: () => byHand("keyboard", byKey), touch: () => byHand("touch", (page, target) => target.tap(), { hasTouch: true, viewport: { width: 360, height: 740 } }), noLeaks, coldFirst, microphone, practice, later, capstone, pausing, backup, wholeWay };
+  for (const name of only) if (!Object.hasOwn(all, name)) throw new Error(`there is no part called "${name}"`);
+  for (const [name, run] of Object.entries(all)) { if (only.length && !only.includes(name)) continue; const t = Date.now(); await run(); console.log(`ok ${name} (${Math.round((Date.now() - t) / 1000)} s)`); }
   console.log("session check passed");
 } finally { await browser.close(); server.close(); }

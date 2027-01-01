@@ -5,9 +5,6 @@ import rhythms from "../content/rhythms.js";
 import { DRILLS } from "../drills/index.js";
 import { drillInfo } from "../drills/contract.js";
 
-/** The last week whose drills are built. Sessions stop here until the rest are. */
-export const READY_WEEKS = 5;
-
 export const weekOf = (n) => course.weeks.find((w) => w.week === n);
 export const unitOf = (id) => course.units.find((u) => u.unit === id);
 export const lessonOf = (id) => lessons.lessons.find((l) => l.id === id);
@@ -27,8 +24,15 @@ const open = (entry, position, unlocked = []) => !entry.opensAfter || lessonDone
 export function weekDrills(n, saved, parts = ["sing", "ear", "written"]) {
   const w = weekOf(n);
   return parts.flatMap((part) => (w?.[part] ?? []).filter((d) => DRILLS.has(d.drill) && open(d, saved.position, saved.unlocked))
-    .map((d) => ({ drill: d.drill, params: withInstrument(d.drill, d.params, saved.settings), week: n, part })));
+    .map((d) => ({ drill: d.drill, params: withInstrument(d.drill, { ...d.params, ...fromCourse(d, n, saved.position) }, saved.settings), week: n, part })));
 }
+/** What some drills take from the course: the rhythms met so far, and the last few ideas. */
+function fromCourse({ drill, params }, n, position) {
+  if (drill === "rhythm-id") return { patterns: rhythms.patterns.filter((p) => p.week <= n && !p.tempoMap && open(p, position)).map((p) => p.id) };
+  if (drill === "explain" && !params.checklist) return { lessons: lessons.lessons.filter((l) => l.week <= n && lessonDone(position, l.id)).slice(-IDEAS).map((l) => l.id) };
+  return {};
+}
+const IDEAS = 4;
 /** Drills this week still keeps for later, in order. */
 export const lockedDrills = (saved) => ["ear", "written"].flatMap((part) => weekOf(saved.position.week)[part]).filter((d) => DRILLS.has(d.drill) && !open(d, saved.position, saved.unlocked)).map((d) => d.drill);
 
@@ -38,13 +42,13 @@ export const withInstrument = (drill, params, settings) => (drill === "fret-find
 /** The rhythm patterns open now in this week, or the last week that had any. */
 export function weekRhythms(n, saved) {
   for (let w = n; w > 0; w--) {
-    const ids = (weekOf(w).rhythm ?? []).filter((id) => { const p = rhythms.patterns.find((x) => x.id === id); return p && open(p, saved.position); });
+    const ids = (weekOf(w).rhythm ?? []).filter((id) => { const p = [...rhythms.patterns, ...rhythms.polyrhythms].find((x) => x.id === id); return p && open(p, saved.position); });
     if (ids.length) return ids;
   }
   return ["r01a"];
 }
-/** The first week a drill turns up in. */
-export const firstWeek = (drill) => course.weeks.find((w) => [...w.sing, ...w.ear, ...w.written].some((d) => d.drill === drill))?.week ?? null;
+/** The first week a drill turns up in. Two hands come with the first polyrhythm. */
+export const firstWeek = (drill) => (drill === "poly-tap" ? rhythms.polyrhythms[0].week : null) ?? course.weeks.find((w) => [...w.sing, ...w.ear, ...w.written].some((d) => d.drill === drill))?.week ?? null;
 export const isEarOrPlayed = (drill) => ["ear", "instrument", "sing"].includes(drillInfo(drill).family);
 /** Teaching units finished before this position. */
 export const finishedUnits = (position) => course.units.filter((u) => typeof u.unit === "number" && u.toWeek < position.week);

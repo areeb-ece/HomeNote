@@ -1,11 +1,11 @@
-// css/style.css, css/draw.css and css/inputs.css use the master's tokens: no raw colours, sizes or durations of its own.
+// css/style.css, css/draw.css, css/inputs.css, css/song.css, css/sketch.css and css/form.css use the master's tokens: no raw colours, sizes or durations of its own.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
 const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
 const source = read("css/style.css");
-const drawings = read("css/draw.css") + read("css/inputs.css");
+const drawings = read("css/draw.css") + read("css/inputs.css") + read("css/song.css") + read("css/sketch.css") + read("css/form.css");
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
 
 // The one place raw values are allowed: the night and paper fallback, between two markers.

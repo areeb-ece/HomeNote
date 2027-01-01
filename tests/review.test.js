@@ -4,6 +4,9 @@ import { newState, problemWith } from "../js/lib/state/schema.js";
 import { recordAnswer, dueItems, addCard, gradeCard, dueCards, wantsReword } from "../js/lib/session/review.js";
 import { mixupKey, mixupItems, currentMixups } from "../js/lib/session/items.js";
 import { recordCold, coldStatus, extraCheck, coldNote, quietLeft } from "../js/lib/session/reference.js";
+import { readState } from "../js/lib/state/migrate.js";
+import { createRun } from "../js/lib/session/run.js";
+import { makeQuestion } from "../js/lib/drills/index.js";
 import { addDays, dayOf } from "../js/lib/date.js";
 
 const DAY = 864e5, T0 = new Date(2026, 11, 1, 9).getTime();
@@ -82,4 +85,14 @@ test("the cold check: once a day, only after an hour's quiet, and eight good day
   for (let i = 0; i < 12; i++) e = { ...e, ...recordCold(e, { note: "E", cents: 0, how: "mic", quiet: true }, T0 + i * DAY) };
   assert.equal(e.ref.stage, 1, "the second note waits for its week");
   assert.equal(dayOf(T0), "2026-12-01");
+});
+test("an answer that ran out of time is saved in a form that loads again", () => {
+  for (const drill of ["degree-id", "fret-find", "ref-name", "chord-job"]) {
+    const q = makeQuestion(drill, {}, 3), run = createRun(q, { limitSec: 4 });
+    run.begin(0);
+    const result = run.commit(undefined, 4000), s = { ...newState(), ...recordAnswer(newState(), { drillId: drill, seed: 3, result, ms: 4000, targetMs: 4000, at: T0 }) };
+    const back = readState(JSON.stringify(s));
+    assert.ok(back.state, `${drill}: ${back.message}`);
+    assert.deepEqual(back.state, s);
+  }
 });

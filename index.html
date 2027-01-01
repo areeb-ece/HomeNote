@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- Everything runs in this tab. connect-src 'none' means the page can't send anything
+<!-- Everything runs in this tab. media-src blob: plays a song file the person picked, from this
+     tab's own memory. connect-src 'none' means the page can't send anything
      over the network, even by mistake. There is no style-src-attr at all: sizes set from
      script go through the CSSOM, never in markup. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Home Note</title>
 <meta name="description" content="Music theory and ear training as one 32-week course. Runs entirely in your browser.">
@@ -16,6 +17,9 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/draw.css">
 <link rel="stylesheet" href="css/inputs.css">
+<link rel="stylesheet" href="css/song.css">
+<link rel="stylesheet" href="css/form.css">
+<link rel="stylesheet" href="css/sketch.css">
 <!-- Shared with areeb-ece.github.io and the other tools (areeb-ece.github.io/design/): the
      master palette, its scales and components, the settings panel and the night sky, and
      the visitor's saved settings (one localStorage entry for every site). fonts.css is the
