@@ -18,6 +18,15 @@ test("every model answer the app can mark is marked right", () => {
     assert.ok(!gradeWritten(l.write.check, "", l.write).right, l.id + " (empty)");
   }
 });
+test("every model answer, typed exactly as the app shows it, is marked right", () => {
+  for (const l of lessons.filter((l) => l.write.check)) assert.ok(gradeWritten(l.write.check, l.write.answer, l.write).right, `${l.id}: ${l.write.answer}`);
+});
+test("leaving room for words doesn't let a wrong answer through", () => {
+  assert.ok(grade("w08-2", "a 2nd and a 6th").right); assert.ok(!grade("w08-2", "a sixth; a second").right); assert.ok(!grade("w08-2", "a second").right);
+  assert.ok(grade("w24-2", "A7 with C#").right); assert.ok(!grade("w24-2", "A or D7, with C#").right); assert.ok(!grade("w24-2", "D or A, with C#").right);
+  assert.ok(!grade("w26-3", "A, with G").right); assert.ok(!grade("w10-1", "C# E F Ab C").right, "a missing A is still missing");
+  assert.ok(grade("w07-1", "(F C) (Bb F)").right); assert.ok(!grade("w12-3", "Em (C major)").right);
+});
 test("the answers agree with the engine", () => {
   const all = (...lists) => lists.flat().join(" "), sym = (key, ...n) => n.map((x) => numeralChord(key, x).symbol);
   const want = {

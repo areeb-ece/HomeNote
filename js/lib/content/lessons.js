@@ -2508,7 +2508,7 @@ export default {
    "write": {
     "task": "Which chord confirms a move from F major to D minor?",
     "answer": "A or A7, with C#",
-    "check": "A|A7"
+    "check": "A|A7 C#?"
    },
    "card": {
     "front": "What is the relative major of B minor?",
