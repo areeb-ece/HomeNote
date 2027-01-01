@@ -23,8 +23,10 @@ export function make(p, rng) {
   });
 }
 /** @param given tap times in seconds from the start of the sound, latency already taken off */
-export function grade(q, given = []) {
-  const t = gradeTaps(q.wanted, given, { tolerance: q.tolerance, bars: q.bars });
-  const lean = t.averageMs === null || Math.abs(t.averageMs) < 15 ? "even" : t.averageMs < 0 ? "early" : "late";
+export function grade(q, given) {
+  const t = gradeTaps(q.wanted, given ?? [], { tolerance: q.tolerance, bars: q.bars });
+  // Early and late are only worth saying about taps that landed.
+  const lean = given === undefined ? "shown" : !given.length ? "none" : t.averageMs === null ? "off"
+    : Math.abs(t.averageMs) >= 15 ? (t.averageMs < 0 ? "early" : "late") : t.right ? "even" : "some";
   return { right: t.right, spelling: false, parts: [{ itemKey: q.itemKey, wanted: q.wanted.length, given: t.hits, right: t.right }], taps: t, explain: explain(id, lean, { ms: Math.abs(Math.round(t.averageMs ?? 0)) }) };
 }

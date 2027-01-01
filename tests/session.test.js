@@ -274,3 +274,29 @@ test("a test left half way survives a five-minute session, and goes on where it 
   for (const current of [quick, quick.held]) assert.deepEqual(currentOrNew({ ...s, current }, T0 + 2 * DAY, 50).plan.blocks.find((b) => b.id === "main").test, test_);
   assert.equal(currentOrNew({ ...at(4, 1), current: quick }, T0 + 2 * DAY, 5).plan.held, undefined, "not once the course has moved on");
 });
+test("starting another length doesn't lose the session left half way", () => {
+  const s = at(8, 2), first = currentOrNew(s, T0, 50).plan;
+  first.at = 2; first.blocks[0].status = first.blocks[1].status = "done"; first.blocks[2].spent = 90;
+  s.current = JSON.parse(JSON.stringify(first));
+  const quick = currentOrNew(s, T0, 5); assert.equal(quick.resumed, false);
+  quick.plan.at = 1;
+  // left half way too, over two more lengths: each one goes on where it stopped
+  const s2 = { ...s, current: quick.plan }, back = currentOrNew(s2, T0, 50);
+  assert.equal(back.resumed, true);
+  assert.deepEqual([back.plan.at, back.plan.blocks], [2, first.blocks]);
+  const long = currentOrNew({ ...s2, current: back.plan }, T0, 70).plan; long.at = 1;
+  for (const [minutes, place] of [[50, 2], [5, 1], [70, 1]]) { const r = currentOrNew({ ...s, current: long }, T0, minutes); assert.deepEqual([minutes, r.resumed, r.plan.at], [minutes, true, place]); }
+  // finishing the short one brings the long one back; finishing the day doesn't
+  const after = finishSession(s2, quick.plan, { recall: "done", ear: "done" }, T0);
+  assert.deepEqual([after.current.minutes, after.current.at], [50, 2]);
+  const done = finishSession(s2, back.plan, { main: "done" }, T0);
+  assert.deepEqual([done.current, done.position.day], [null, 3]);
+  // nothing waits into the next day, or after the course has moved on
+  assert.equal(currentOrNew(s2, T0 + DAY, 50).resumed, false);
+  assert.equal(currentOrNew({ ...at(8, 3), current: quick.plan }, T0, 50).resumed, false);
+});
+test("a saved session from before this still goes on, and one nobody began isn't kept", () => {
+  const s = at(8, 2), fresh = currentOrNew(s, T0, 50).plan;
+  assert.equal(currentOrNew({ ...s, current: { ...fresh, at: 3 } }, T0, 50).plan.at, 3);
+  assert.equal("aside" in currentOrNew({ ...s, current: fresh }, T0, 5).plan, false);
+});

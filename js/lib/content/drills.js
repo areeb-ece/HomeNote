@@ -747,6 +747,10 @@ export default {
    "targetMs": 0,
    "explain": {
     "even": "Your taps sat right on the click.",
+    "some": "The taps that landed were in time. Hear it again and count aloud, so no step is missed or added.",
+    "off": "None of your taps landed on a step. Hear it again and count it aloud before you tap.",
+    "none": "No taps came through. Press the space bar or tap the pad once the click is playing alone.",
+    "shown": "Count it aloud while it plays, then try tapping it back.",
     "early": "You were about {ms} ms early on average. Wait for the click.",
     "late": "You were about {ms} ms late on average. Think of the next hit a little sooner."
    }

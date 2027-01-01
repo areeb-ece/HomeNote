@@ -16,7 +16,7 @@ export const newState = () => ({
   },
   setUp: false,                 // first run finished or skipped
   position: { week: 1, day: 1, part: 1 }, // counted in finished sessions; part 2 only in split lessons
-  current: null,                // the half-finished session: { on, kind, week, day, part, minutes, at, blocks }
+  current: null,                // the half-finished session: { on, kind, week, day, part, minutes, at, blocks, held?, aside? }
   sessions: [],                 // { at, week, day, minutes, blocks: { ear: "done" } }
   items: {},                    // itemKey → { box, due, seen, right, last10, medianMs, movedOn }
   mixups: {},                   // "deg:major:4>3" → { n, lastAt }, wanted > given

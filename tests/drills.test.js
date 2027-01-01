@@ -86,3 +86,11 @@ test("a tune in a test comes back in different keys", () => {
   assert.equal(a.itemKey, b.itemKey);
   assert.notEqual(a.key.root, b.key.root);
 });
+test("what it says about taps is true of the taps", () => {
+  const q = makeQuestion("rhythm-tap", { patterns: ["r02c"], toleranceMs: 80, repeats: 2 }, 3), { grade } = DRILLS.get("rhythm-tap");
+  const say = (given) => grade(q, given).explain;
+  assert.match(say(q.wanted), /right on the click/);
+  for (const given of [undefined, [], q.wanted.map((t) => t + q.tolerance * 1.2), q.wanted.slice(0, 1)]) assert.doesNotMatch(say(given), /right on the click/, JSON.stringify(given));
+  assert.match(say([]), /No taps came through/); assert.match(say([q.wanted[0] - 1]), /None of your taps/);
+  assert.match(say(q.wanted.slice(0, 1)), /that landed were in time/); assert.match(say(q.wanted.map((t) => t + 0.04)), /40 ms late/);
+});

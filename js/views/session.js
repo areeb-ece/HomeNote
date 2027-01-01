@@ -93,7 +93,7 @@ export default {
       // A test that ran out of time is kept, to go on with next time.
       if (unfinished) patch.current = { ...plan, on: LONG_AGO };
       // So is one from before, when this session had no room for it.
-      else if (plan.held && !patch.position) patch.current = plan.held;
+      else if (plan.held && !patch.position) patch.current ??= plan.held;
       store.patch("saved", patch);
       store.state.minutesNow = null;
       bar.hidden = true;

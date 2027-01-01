@@ -143,24 +143,44 @@ export const totalMinutes = (session) => sum(session.blocks);
 export function finishSession(saved, session, status, at, testNext = null) {
   const sessions = [...saved.sessions, { at, week: session.week, day: session.day, minutes: session.minutes, blocks: status }];
   const done = session.kind === "project" ? Object.values(status).includes("done") : status.main === "done";
-  if (!session.moves || !done) return { sessions, current: null };
+  // A longer session left half way today is still there to go on with.
+  const [next = null, ...aside] = session.aside ?? [];
+  if (!session.moves || !done) return { sessions, current: next && aside.length ? { ...next, aside } : next };
   const { week, day, part } = saved.position;
   const position = testNext ?? (splits(session.minutes, dayInfo(week, day)) && part === 1 ? { week, day, part: 2 } : { week, day: Math.min(LAST_DAY, day + 1), part: 1 });
   return { sessions, current: null, position };
 }
-/** The session to go on with: today's half-finished one, or a new one. */
-export function currentOrNew(saved, now, minutes) {
-  const today = dayOf(now), c = saved.current, here = (x) => x.week === saved.position.week && x.day === saved.position.day && x.part === saved.position.part;
-  if (c && c.on === today && c.minutes === minutes && here(c)) return { plan: c, resumed: true };
-  const plan = buildSession(saved, now, minutes);
-  if (!plan) return { plan: null, resumed: false };
-  const main = plan.blocks.find((b) => b.id === "main"), mainOf = (x) => x?.blocks.find((b) => b.id === "main"), begun = (x) => mainOf(x)?.test || mainOf(x)?.again?.test;
-  const left = begun(c) ? c : c?.held, old = mainOf(left);
-  // A test left half way goes on where it stopped. A session without that test holds on to it.
+const mainOf = (x) => x?.blocks.find((b) => b.id === "main"), begun = (x) => mainOf(x)?.test || mainOf(x)?.again?.test;
+/** A test left half way goes on where it stopped, in whichever session asks it next. */
+function carryTest(plan, left) {
+  const main = mainOf(plan), old = mainOf(left);
   if (old?.test && main?.type === old.type && main.unit === old.unit && main.which === old.which) main.test = old.test;
   if (old?.again?.test && main?.retest === old.retest) main.again = old.again;
-  const held = left && !main && here(left) ? { ...left, on: LONG_AGO } : null;
-  return { plan: { on: today, at: 0, ...plan, ...(held && { held }), blocks: plan.blocks.map((b) => ({ ...b, status: "waiting", spent: 0 })) }, resumed: false };
+}
+/**
+ * The session to go on with: today's half-finished one of this length, or a new one. Starting
+ * another length doesn't lose the one left half way: it waits in `aside` until it is asked for.
+ */
+export function currentOrNew(saved, now, minutes) {
+  const today = dayOf(now), c = saved.current, here = (x) => x.week === saved.position.week && x.day === saved.position.day && x.part === saved.position.part;
+  const waits = (x) => x.on === today && here(x) && x.at < x.blocks.length;
+  if (c && c.on === today && c.minutes === minutes && here(c)) return { plan: c, resumed: true };
+  const { aside: before = [], ...last } = c ?? {};
+  const started = c && waits(c) && (c.at > 0 || c.blocks.some((b) => b.spent > 0));
+  const others = [...(started ? [last] : []), ...before.filter(waits)], mine = others.find((x) => x.minutes === minutes);
+  const aside = others.filter((x) => x.minutes !== minutes), withAside = (x) => (aside.length ? { ...x, aside } : x);
+  if (mine) {
+    const plan = withAside({ ...mine, blocks: mine.blocks.map((b) => ({ ...b })) });
+    carryTest(plan, begun(c) ? c : c.held);
+    return { plan, resumed: true };
+  }
+  const plan = buildSession(saved, now, minutes);
+  if (!plan) return { plan: null, resumed: false };
+  const left = begun(c) ? last : c?.held;
+  carryTest(plan, left);
+  // A session without the test holds on to it.
+  const held = left && !mainOf(plan) && here(left) ? { ...left, on: LONG_AGO } : null;
+  return { plan: withAside({ on: today, at: 0, ...plan, ...(held && { held }), blocks: plan.blocks.map((b) => ({ ...b, status: "waiting", spent: 0 })) }), resumed: false };
 }
 /** The day given to a session that is kept only for its test. */
 export const LONG_AGO = "2000-01-01";
