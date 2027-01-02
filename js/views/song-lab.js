@@ -1,12 +1,12 @@
-// The Song lab: write down the person's own song, or a practice song the app wrote and can mark.
-import { h, icon, rovingRadios, plainMusic } from "../ui.js";
-import { say } from "./bits.js";
+// Songs: write down a song of the person's own, or a practice song the app wrote and can mark.
+import { h } from "../ui.js";
+import { ask, bed, field, key, link, p, q, rows } from "../keys.js";
+import { plainMusic } from "../lib/music-text.js";
 import theory from "../lib/content/theory.js";
-import { drillOf, makeQuestion } from "../lib/drills/index.js";
-import { publicPart } from "../lib/drills/contract.js";
+import { makeQuestion } from "../lib/drills/index.js";
 import { recordAnswer } from "../lib/session/review.js";
-import { chart as chartInput, routineList, slice } from "./inputs/chart.js";
-import { chartEditor } from "./chart-editor.js";
+import { say } from "./bits.js";
+import { chartEditor, routineLine, songChart } from "./chart.js";
 import { songPlayer, clock } from "./song-file.js";
 
 const PARTS = ["melody", "bass", "chords"];
@@ -16,7 +16,7 @@ const partsFor = (week) => (week >= BASS_FROM ? PARTS : ["melody"]);
 const NEW_SECTIONS = [{ name: "A", bars: 8 }];
 const emptyBars = (n) => Array.from({ length: n }, () => ({ melody: [], bass: [], chords: [] }));
 const newId = () => `c${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
-const written = (c) => c.bars.some((b) => PARTS.some((p) => b[p].length));
+const written = (c) => c.bars.some((b) => PARTS.some((x) => b[x].length));
 // A file picked on one screen and opened on the next. It can't be stored, so it lives only here.
 let picked = null;
 
@@ -30,109 +30,76 @@ function chartsOf(ctx) {
   };
 }
 const blank = (saved, more) => ({ id: newId(), title: "", at: Date.now(), week: saved.position.week, key: "", mode: "major", routine: [], sections: NEW_SECTIONS.map((s) => ({ ...s })), bars: emptyBars(8), file: null, grid: null, song: null, ...more });
-const back = () => h("a", { class: "sd-btn sd-small sd-ghost song-back", href: "#/song" }, icon("prev"), "Song lab");
+const titleOf = (c) => (c.song ? `Practice song in ${c.key} ${c.mode}` : c.title);
 
-/* ── the front of the lab ── */
-function filePicker(label, onFile, cls = "sd-btn") {
+/** Opens the browser's file picker. The input stays out of the page. */
+function chooseFile(onFile) {
   const input = h("input", { type: "file", accept: "audio/*", hidden: true });
-  input.addEventListener("change", () => { if (input.files[0]) onFile(input.files[0]); input.value = ""; });
-  return [h("button", { type: "button", class: cls, on: { click: () => input.click() } }, icon("note"), label), input];
+  input.addEventListener("change", () => { if (input.files[0]) onFile(input.files[0]); input.remove(); });
+  input.addEventListener("cancel", () => input.remove());
+  document.body.append(input);
+  input.click();
 }
 /** A removal takes two presses, since the chart can't be got back. */
-function removeButton(name, run) {
+function removeKey(name, run) {
   let sure = false;
-  const b = h("button", { type: "button", class: "sd-btn sd-ghost", "aria-label": `Remove ${name}`, text: "Remove" });
-  b.addEventListener("click", () => {
-    if (sure) { run(); return; }
-    sure = true;
-    b.textContent = "Remove it?";
-    b.setAttribute("aria-label", `Press again to remove ${name}`);
-  });
+  const b = link("Remove", () => { if (sure) { run(); return; } sure = true; b.textContent = "Remove it?"; b.setAttribute("aria-label", `Press again to remove ${name}`); }, { "aria-label": `Remove ${name}` });
   b.addEventListener("blur", () => { sure = false; b.textContent = "Remove"; b.setAttribute("aria-label", `Remove ${name}`); });
   return b;
 }
-function segmented(label, options, start, { onPick, hint } = {}) {
-  const group = h("div", { class: "sd-seg", role: "radiogroup", "aria-label": label });
-  let value = start;
-  for (const [v, text, why] of options) {
-    const b = h("button", { type: "button", role: "radio", "aria-checked": String(v === value), disabled: !!why, title: why || null, text });
-    b.addEventListener("click", () => { value = v; for (const o of group.children) o.setAttribute("aria-checked", String(o === b)); onPick?.(v); });
-    group.append(b);
-  }
-  rovingRadios(group);
-  const note = hint ? h("p", { class: "sd-hint", text: hint }) : null;
-  return { el: h("div", { class: "song-choice" }, h("span", { class: "sd-label", "aria-hidden": "true", text: label }), group, note), get value() { return value; } };
-}
+const pair = (...nodes) => h("div", { class: "pairrow" }, nodes);
 
-function front(el, ctx) {
-  const db = chartsOf(ctx), { saved } = ctx.store.state, { week } = saved.position;
-  const root = h("div", { class: "stack" });
-  el.append(h("h1", { text: "Song lab" }), root);
-
-  function open(file) {
-    const known = db.charts().find((c) => c.file && c.file.name === file.name && c.file.size === file.size);
-    const id = known?.id ?? newId();
+/* ── the front of Songs ── */
+function front(screen, ctx) {
+  const db = chartsOf(ctx), now = () => ctx.store.state.saved, top = [ctx.nav("song")];
+  const open = (file) => {
+    const known = db.charts().find((c) => c.file && c.file.name === file.name && c.file.size === file.size), id = known?.id ?? newId();
     picked = { id, file, isNew: !known };
     ctx.go("song", { id });
+  };
+  function main(focus = "heading") {
+    const mine = db.charts().filter((c) => c.file || (c.song && !c.checked && written(c)));
+    screen.show({
+      top, focus, keys: [], pedal: null,
+      stage: h("div", { class: "pad" }, h("h1", { class: "sr-only", text: "Songs" }),
+        rows([{ label: "Chart a song of yours", run: () => chooseFile(open) }, { label: "Chart a practice song", run: () => choose() }, { label: "Sketchpad", href: "#/sketch" }, { label: "Songs that start on your notes", run: () => cues() }]),
+        mine.length ? [h("h2", { text: "Not finished" }), rows(mine.map((c) => ({ node: pair(h("a", { href: `#/song/${encodeURIComponent(c.id)}` }, h("span", null, say(titleOf(c)))), removeKey(titleOf(c), () => { db.set(db.charts().filter((o) => o.id !== c.id)); main(); })) })), { close: true })] : null),
+    });
   }
-  const start = (params) => another(ctx, params);
 
-  function chartList(list, name, meta) {
-    return h("ul", { class: "song-list" }, list.map((c) => h("li", null,
-      h("a", { class: "sd-card", href: `#/song/${encodeURIComponent(c.id)}` }, h("b", { class: "sd-card-title", text: name(c) }), h("span", { class: "sd-card-meta" }, say(meta(c)))),
-      removeButton(name(c), () => { db.set(db.charts().filter((o) => o.id !== c.id)); draw(); }))));
+  /** Level, length and mode of a practice song. */
+  function choose(want = { level: 1, bars: 4, mode: "major" }) {
+    const { week } = now().position, early = week < MINOR_FROM;
+    const set = (more) => { choose({ ...want, ...more }); };
+    const pick = (name, list) => list.map(([v, text, off]) => key(text, { pressed: want[name] === v, off, run: () => set({ [name]: v }) }));
+    const from = LEVEL_FROM[want.level], note = week < from ? `The course gets to level ${want.level} in week ${from}. You can try it now.` : early ? `Minor songs start in week ${MINOR_FROM}.` : null;
+    screen.show({
+      top, focus: "keys", stage: ask("The app writes a short song, and you write it down.", note && p(note)),
+      keys: [bed(3, pick("level", [[1, "Level 1"], [2, "Level 2"], [3, "Level 3"]]), "pick3 low"), bed(5, [...pick("bars", [[4, "4 bars"], [8, "8 bars"], [16, "16 bars"]]), ...pick("mode", [["major", "Major"], ["minor", "Minor", early]])], "row2")],
+      pedal: { label: "Start", go: true, run: () => another(ctx, { mode: want.mode, bars: want.bars, level: want.level, parts: partsFor(week) }) },
+    });
   }
 
-  // The harder levels can be opened early; the line under them says when the course gets there.
-  const later = [2, 3].filter((n) => week < LEVEL_FROM[n]).map((n) => `level ${n} is from week ${LEVEL_FROM[n]}`).join(", ");
-  const level = segmented("Level", [1, 2, 3].map((n) => [n, String(n)]), 1, { hint: later && `${later[0].toUpperCase()}${later.slice(1)}.` });
-  const length = segmented("Bars", [4, 8, 16].map((n) => [n, String(n)]), 4);
-  const early = week < MINOR_FROM ? `Minor songs start in week ${MINOR_FROM}.` : "";
-  const mode = segmented("Mode", [["major", "Major"], ["minor", "Minor", early]], "major", { hint: early });
-  const begin = h("button", { type: "button", class: "sd-btn sd-primary", text: "Start", on: { click: () => start({ mode: mode.value, bars: length.value, level: level.value, parts: partsFor(week) }) } });
-
+  /** Songs whose first note is one being learnt by heart. */
   function cues() {
-    const list = current().ref.cues;
-    const setCues = (next) => { ctx.store.patch("saved", { ref: { ...current().ref, cues: next } }); draw(); };
-    const title = h("input", { type: "text", class: "sd-input", maxlength: "60" });
-    const note = h("select", { class: "sd-select" }, ["E", "A", "C"].map((n) => h("option", { value: n, text: n })));
-    const form = h("form", { class: "song-cue" },
-      h("label", { class: "sd-field" }, h("span", { class: "sd-label", text: "Song" }), title),
-      h("label", { class: "sd-field" }, h("span", { class: "sd-label", text: "First note" }), note),
-      h("button", { type: "submit", class: "sd-btn", text: "Add" }));
-    // The page's policy allows no form to be sent; this one only adds to the list.
-    form.addEventListener("submit", (e) => { e.preventDefault(); const text = title.value.trim(); if (text) setCues([...current().ref.cues, { title: text, note: note.value }]); });
-    return h("section", { class: "panel" }, h("h2", { text: "Songs you start on the right note" }),
-      h("p", { text: "Sing the opening of a song you know well, before hearing it, then check the first note here." }),
-      list.length ? h("ul", { class: "song-list" }, list.map((c, i) => h("li", null,
-        h("span", { class: "song-cue-name" }, h("b", { text: c.title }), ", starts on ", say(c.note)),
-        removeButton(c.title, () => setCues(current().ref.cues.filter((_, k) => k !== i)))))) : null,
-      form);
+    const list = now().ref.cues, set = (next) => { ctx.store.patch("saved", { ref: { ...now().ref, cues: next } }); cues(); };
+    const title = field("Song", { maxlength: "60" }), first = field("First note", { options: ["E", "A", "C"].map((n) => [n, n]) });
+    screen.show({
+      top, keys: bed(1, [key("Back to Songs", { run: () => main() })], "low"),
+      stage: h("div", { class: "pad say" }, h("h1", { text: "Songs that start on your notes" }), p("Sing the opening of one from memory, then check its first note."),
+        list.length ? rows(list.map((c, i) => ({ node: pair(h("div", { class: "row" }, h("span", null, c.title), h("small", null, say(c.note))), removeKey(c.title, () => set(now().ref.cues.filter((_, k) => k !== i)))) })), { close: true }) : null, h("div", { class: "fields" }, title.el, first.el)),
+      pedal: { label: "Add it", go: true, run() { const text = title.input.value.trim(); if (!text) { title.fail("Write the song's name first."); return; } set([...now().ref.cues, { title: text, note: first.input.value }]); } },
+    });
   }
-  const current = () => ctx.store.state.saved;
-
-  function draw() {
-    const mine = db.charts().filter((c) => c.file), half = db.charts().filter((c) => c.song && !c.checked && written(c));
-    root.replaceChildren(
-      h("section", { class: "panel" }, h("h2", { text: "Your song" }),
-        h("p", { text: "Loop and slow a file of your own, and chart it. It stays in this tab: nothing is uploaded or kept, only your chart." }),
-        h("div", { class: "actions" }, filePicker("Choose an audio file", open, "sd-btn sd-primary")),
-        mine.length ? chartList(mine, (c) => c.title, (c) => clock(c.file.length)) : null),
-      h("section", { class: "panel" }, h("h2", { text: "Practice songs" }),
-        h("p", { text: "The app writes a short song, you write it down, and it marks your chart." }),
-        level.el, length.el, mode.el, h("div", { class: "actions" }, begin),
-        half.length ? [h("h3", { text: "Not finished" }), chartList(half, (c) => `Level ${c.song.params.level}, ${c.bars.length} bars, ${c.mode}`, (c) => `In ${c.key} ${c.mode}`)] : null),
-      cues());
-  }
-  draw();
+  main();
   return () => {};
 }
 
 /* ── a practice song ── */
 /** A new song to write down, as an empty chart. more: anything to keep with its seed. */
 export function practiceChart(saved, params, more = {}) {
-  const seed = Math.floor(Math.random() * 2 ** 31), q = makeQuestion("dictation", params, seed);
-  return blank(saved, { title: "Practice song", key: q.key.root, mode: q.key.mode, sections: q.input.sections.map((s) => ({ ...s })), bars: emptyBars(q.input.bars), song: { params, seed, ...more } });
+  const seed = Math.floor(Math.random() * 2 ** 31), made = makeQuestion("dictation", params, seed);
+  return blank(saved, { title: "Practice song", key: made.key.root, mode: made.key.mode, sections: made.input.sections.map((s) => ({ ...s })), bars: emptyBars(made.input.bars), song: { params, seed, ...more } });
 }
 function another(ctx, params) {
   const db = chartsOf(ctx), made = practiceChart(ctx.store.state.saved, params);
@@ -140,134 +107,122 @@ function another(ctx, params) {
   db.set([...db.charts().filter((c) => !c.song || (!c.checked && written(c))), made]);
   ctx.go("song", { id: made.id });
 }
-/** @param {{ more?: boolean, onMarked?(): void }} o more: offer another one after it is marked */
-export function practiceSong(el, ctx, saved, { more = false, onMarked = () => {} } = {}) {
-  const db = chartsOf(ctx), { sound } = ctx;
-  let chart = saved, alive = true;
-  const q = makeQuestion("dictation", chart.song.params, chart.song.seed), began = performance.now();
+/** @param {{ top?: Node[], lead?: Node, leave?: { label, run }, more?: boolean, onEnd(): void }} o more: offer another one after it is marked */
+export function practiceSong(screen, ctx, saved, { top, lead = null, leave = null, more = false, onEnd }) {
+  const db = chartsOf(ctx), question = makeQuestion("dictation", saved.song.params, saved.song.seed);
+  let chart = saved, off = null;
   const save = (patch) => { chart = { ...chart, ...patch }; db.save(chart); };
-  const env = {
-    settings: ctx.store.state.saved.settings, sound, mic: null,
-    playPart: async (from, to, { speed, onEnd }) => sound.play(slice(q.sound.events, from, to, speed), { seconds: (to - from) / speed, onEnd }),
-    chartValue: chart.bars, routine: chart.routine,
-    onChart: (bars) => save({ bars }),
-    onRoutine: (routine) => save({ routine }),
-    commit: (value) => {
-      const result = drillOf("dictation").grade(q, value), at = Date.now();
-      ctx.store.patch("saved", recordAnswer(ctx.store.state.saved, { drillId: "dictation", seed: q.seed, result, ms: Math.round(performance.now() - began), targetMs: 0, at }));
-      save({ bars: value, checked: true });
-      marked(value, result);
-    },
+  const begin = () => {
+    off = songChart(screen, ctx, question, {
+      top, value: chart.bars, routine: chart.routine, checked: chart.checked, onEnd,
+      head: leave ? [h("div", { class: "pad" }, link(leave.label, leave.run))] : [],
+      again: more ? { label: "Try another", run: () => another(ctx, chart.song.params) } : null,
+      onChange: (bars) => save({ bars }), onRoutine: (routine) => save({ routine }),
+      onMarked(bars, result) {
+        ctx.store.patch("saved", recordAnswer(ctx.store.state.saved, { drillId: "dictation", seed: question.seed, result, ms: result.ms, targetMs: 0, at: Date.now() }));
+        save({ bars, checked: true });
+      },
+    });
   };
-  const input = chartInput(publicPart(q), env), after = h("div", { class: "stack", "aria-live": "polite" });
-
-  function marked(value, result) {
-    sound.stopAll();
-    input.reveal({ wanted: q.wanted, given: value, result });
-    const alone = (part) => {
-      const b = h("button", { type: "button", class: "sd-btn" }, icon("play"), `${part[0].toUpperCase()}${part.slice(1)} alone`);
-      b.addEventListener("click", () => sound.play(drillOf("dictation").partEvents(q, [part]).events));
-      return b;
-    };
-    onMarked();
-    const again = more && h("button", { type: "button", class: "sd-btn sd-primary", text: "Try another", on: { click: () => another(ctx, chart.song.params) } });
-    after.replaceChildren(
-      h("div", { class: "verdict", "data-verdict": result.right ? "right" : "wrong" }, icon(result.right ? "check" : "close"), h("div", null, h("p", null, say(result.explain)))),
-      h("h2", { text: "Hear one part by itself" }),
-      h("div", { class: "actions" }, q.parts.map(alone), h("button", { type: "button", class: "sd-btn", on: { click: () => sound.stopAll() } }, "Stop")),
-      ...(again ? [h("div", { class: "actions" }, again)] : []));
-    if (alive) after.scrollIntoView({ block: "nearest" });
-  }
-
-  el.append(input.input.el, after);
-  // A chart already checked opens marked, and isn't counted a second time.
-  if (chart.checked) marked(chart.bars, drillOf("dictation").grade(q, chart.bars));
-  return () => { alive = false; input.input.destroy(); };
-}
-
-function practice(el, ctx, saved) {
-  el.append(back(), h("h1", { text: "Practice song" }));
-  return practiceSong(el, ctx, saved, { more: true });
+  // What key it is in is worth knowing before the first note of it.
+  if (chart.checked || written(chart)) begin(); else screen.show({ top, stage: ask(["It is in ", say(`${chart.key} ${chart.mode}.`)], lead), keys: [], pedal: { label: "Start", go: true, run: begin } });
+  return () => off?.();
 }
 
 /* ── the person's own song ── */
-function own(el, ctx, saved, choice) {
-  const db = chartsOf(ctx), { sound } = ctx;
-  let chart = saved, player = null, alive = true;
+function own(screen, ctx, saved, choice) {
+  const db = chartsOf(ctx), top = [ctx.nav("song")], parts = partsFor(ctx.store.state.saved.position.week);
+  let chart = saved, player = null, editor = null, alive = true;
   const save = (patch) => { chart = { ...chart, ...patch }; db.save(chart); };
-  const where = h("div", { class: "stack" });
-  const editor = chartEditor({
-    bars: chart.bars.length, sections: chart.sections, parts: partsFor(ctx.store.state.saved.position.week), mode: chart.mode, value: chart.bars,
-    editableSections: true,
-    // Lines that are hidden before week 10 keep whatever was written in them.
-    onChange: (bars, sections) => save({ bars, sections }),
-    playBar: (i) => (player ? player.playBar(i) : where.scrollIntoView({ block: "nearest" })),
-  });
-  const title = h("h1", { text: chart.title });
+  const close = () => { player?.destroy(); player = null; };
 
-  function close() { player?.destroy(); player = null; }
-  function ask(extra = []) {
-    close();
-    where.replaceChildren(...extra, h("p", null, "To play it, choose the same file again: ", h("b", { text: chart.file.name }), ` (${clock(chart.file.length)}).`),
-      h("div", { class: "actions" }, filePicker("Choose the file", (file) => load(file), "sd-btn sd-primary")));
+  const layer = (build) => { const s = ctx.shell.push({ onEscape: () => s.pop() }); build(s); return s; };
+  const menu = () => layer((s) => {
+    const then = (fn) => () => { s.pop(); fn(); };
+    s.show({ top: [], keys: [], pedal: { label: "Back to the chart", go: true, run: s.pop }, stage: h("div", { class: "pad say" }, h("h1", { text: chart.title }), rows([
+      player && { label: "Set up the beat", run: then(player.beat) }, player && { label: "Find the home note", run: then(player.homeNote) },
+      { label: "Key", note: chart.key ? `${plainMusic(chart.key)} ${chart.mode}` : chart.mode, run: then(keyScreen) }, { label: "Sections", note: String(editor.sections.length), run: then(sections) },
+      { label: player ? "Choose another file" : "Choose the file to play it", run: then(() => chooseFile((f) => load(f))) },
+    ])) });
+  });
+  const keyScreen = () => layer((s) => {
+    const draw = () => {
+      const names = theory.naming[chart.mode === "minor" ? "drillKeysMinor" : "drillKeysMajor"], of = field("Key", { value: names.includes(chart.key) ? chart.key : "", options: [["", "Not chosen"], ...names.map((n) => [n, plainMusic(n)])] });
+      of.input.addEventListener("change", () => save({ key: of.input.value }));
+      const mode = (m, text) => key(text, { pressed: chart.mode === m, run: () => { if (chart.mode === m) return; save({ mode: m, key: "" }); editor.setMode(m); draw(); } });
+      s.show({ top: [], stage: ask("Which key is it in?", of.el), keys: bed(2, [mode("major", "Major"), mode("minor", "Minor")], "low"), pedal: { label: "Done", go: true, run: s.pop } });
+    };
+    draw();
+  });
+  const sections = () => layer((s) => {
+    const draw = (focus) => {
+      const list = editor.sections;
+      const one = (sec, k) => {
+        const name = h("input", { type: "text", class: "text", value: sec.name, maxlength: "20", "aria-label": `Name of section ${k + 1}` });
+        name.addEventListener("change", () => { editor.rename(k, name.value.trim() || sec.name); name.value = editor.sections[k].name; });
+        const by = (n, label, sign) => h("button", { type: "button", "data-by": `${k}${sign}`, "aria-label": `${label} in section ${sec.name}`, text: sign, on: { click: () => { editor.resize((l) => { l[k].bars = Math.max(1, Math.min(editor.MAX_BARS, l[k].bars + n)); }); draw(`[data-by="${k}${sign}"]`); } } });
+        return h("li", { class: "secrow" }, name, by(-1, "One bar fewer", "−"), h("output", { text: `${sec.bars} ${sec.bars === 1 ? "bar" : "bars"}` }), by(1, "One bar more", "+"), list.length > 1 ? removeKey(`section ${sec.name}`, () => { editor.resize((l, chunks) => { l.splice(k, 1); chunks.splice(k, 1); }); draw(); }) : null);
+      };
+      s.show({ top: [], stage: h("div", { class: "pad say" }, h("h1", { text: "Sections" }), h("ul", { class: "secs" }, list.map(one))), keys: bed(1, [key("Add a section", { run: () => { editor.resize((l) => l.push({ name: editor.freeName(), bars: 4 })); draw(); } })], "low"), pedal: { label: "Done", go: true, run: () => { s.pop(); editor.nav.go(editor.nav.bar); } } });
+      if (focus) s.stage.querySelector(focus)?.focus();
+    };
+    draw();
+  });
+
+  function edit() {
+    editor?.destroy();
+    const at = editor?.nav.bar ?? 0;
+    editor = chartEditor(screen, {
+      bars: chart.bars.length, sections: chart.sections, parts, mode: chart.mode, value: chart.bars, top,
+      head: h("div", null, h("div", { class: "pad where" }, player ? null : p(`To play it, choose ${chart.file?.name ?? "the file"} again${chart.file ? `, ${clock(chart.file.length)} long` : ""}.`)), routineLine(screen, parts, chart.routine, (routine) => save({ routine }))),
+      // Lines that are hidden before week 10 keep whatever was written in them.
+      onChange: (bars, list) => save({ bars, sections: list }),
+      sounds: (nav) => (player ? player.keys(nav, menu) : [bed(2, [key("Choose the file", { run: () => chooseFile((f) => load(f)) }), key("More", { run: menu })], "row2")]),
+      last: { label: "Back to Songs", run: () => ctx.go("song") },
+    });
+    editor.nav.go(at);
   }
   async function load(file, fresh = false) {
     close();
-    const mine = (player = songPlayer({ sound, file, grid: chart.grid, latencyMs: ctx.store.state.saved.settings.latency?.ms ?? 0, onGrid: (grid) => save({ grid }) }));
-    where.replaceChildren(player.el);
+    const mine = songPlayer({ ctx, file, grid: chart.grid, latencyMs: ctx.store.state.saved.settings.latency?.ms ?? 0, onGrid: (grid) => save({ grid }), say: (text) => { if (editor) editor.err.textContent = text; } });
+    player = mine;
+    editor?.destroy();
+    editor = null;
+    screen.show({ top, stage: ask("Opening the file…"), keys: [], pedal: null });
     let info;
-    // The player says what was wrong; a file that never opened leaves no chart behind.
-    try { info = await player.ready; } catch {
-      if (alive && mine === player) where.append(h("div", { class: "actions" }, filePicker("Choose another file", (f) => load(f, fresh))));
+    try { info = await mine.ready; } catch (e) {
+      if (!alive || mine !== player) return;
+      close();
+      // A file that never opened leaves no chart behind.
+      const back = db.get(chart.id) ? key("Go on without it", { run: edit }) : key("Back to Songs", { href: "#/song" });
+      screen.show({ top, stage: ask("That file can’t be opened", q(e.message)), keys: bed(1, [back], "low"), pedal: { label: "Choose another file", go: true, run: () => chooseFile((f) => load(f, fresh)) } });
       return;
     }
     if (!alive || mine !== player) return;
     const now = { name: file.name, length: Math.round(info.seconds * 100) / 100, size: file.size };
     const same = chart.file && chart.file.name === now.name && chart.file.size === now.size && Math.abs(chart.file.length - now.length) < 1;
-    if (fresh || !chart.file) { save({ file: now }); return; }
-    if (same) return;
-    const warn = h("div", { class: "sd-callout sd-warn song-differs", role: "alert" },
-      h("p", null, `This is a different file from the one you charted (${chart.file.name}, ${clock(chart.file.length)}).`),
-      h("div", { class: "actions" },
-        h("button", { type: "button", class: "sd-btn", text: "Use it anyway", on: { click: () => { save({ file: now }); warn.remove(); } } }),
-        h("button", { type: "button", class: "sd-btn", text: "Choose another", on: { click: () => ask() } })));
-    where.prepend(warn);
+    if (fresh || !chart.file || same) { if (!same) save({ file: now }); edit(); return; }
+    screen.show({
+      top, stage: ask("This is a different file", q(`You charted ${chart.file.name}, ${clock(chart.file.length)} long.`)),
+      keys: bed(1, [key("Choose another", { run: () => chooseFile((f) => load(f)) })], "low"), pedal: { label: "Use it anyway", go: true, run: () => { save({ file: now }); edit(); } },
+    });
   }
-
-  const key = h("select", { class: "sd-select sd-small" }, h("option", { value: "", text: "Not chosen" }));
-  const fillKeys = () => {
-    const names = theory.naming[chart.mode === "minor" ? "drillKeysMinor" : "drillKeysMajor"];
-    key.replaceChildren(h("option", { value: "", text: "Not chosen" }), ...names.map((n) => h("option", { value: n, text: plainMusic(n) })));
-    key.value = names.includes(chart.key) ? chart.key : "";
-  };
-  fillKeys();
-  key.addEventListener("change", () => save({ key: key.value }));
-  const mode = segmented("Mode", [["major", "Major"], ["minor", "Minor"]], chart.mode, { onPick: (m) => { save({ mode: m, key: "" }); editor.setMode(m); fillKeys(); } });
-
-  el.append(back(), title, h("div", { class: "song-wide" },
-    h("div", { class: "stack" }, where,
-      h("h2", { text: "Your chart" }),
-      h("div", { class: "song-keys" }, h("label", { class: "song-inline" }, "Key", key), mode.el),
-      editor.el),
-    h("aside", { class: "song-aside" }, routineList(partsFor(ctx.store.state.saved.position.week), chart.routine, (routine) => save({ routine })))));
-
-  if (choice) load(choice.file, choice.isNew);
-  else if (chart.file) ask();
-  return () => { alive = false; close(); editor.destroy(); };
+  if (choice) load(choice.file, choice.isNew); else edit();
+  return () => { alive = false; close(); editor?.destroy(); };
 }
 
 export default {
   id: "song",
-  title: "Song lab",
-  mount(el, ctx) {
-    const id = ctx.params.id;
-    if (!id) return front(el, ctx);
+  title: "Songs",
+  mount(screen, ctx) {
+    const { id } = ctx.params;
+    if (!id) return front(screen, ctx);
     const choice = picked?.id === id ? picked : null;
     picked = null;
     let found = chartsOf(ctx).get(id);
     // A new file's chart is saved once the file has been opened.
     if (!found && choice) found = blank(ctx.store.state.saved, { id, title: choice.file.name.replace(/\.[^.]+$/, "") || choice.file.name });
-    if (!found) { el.append(back(), h("h1", { text: "Song lab" }), h("p", { text: "That chart isn't saved here. It may have been removed." })); return () => {}; }
-    return found.song ? practice(el, ctx, found) : own(el, ctx, found, choice);
+    if (!found) { screen.show({ top: [ctx.nav("song")], stage: ask("That chart isn’t saved here", q("It may have been removed.")), keys: [], pedal: { label: "Back to Songs", go: true, run: () => ctx.go("song") } }); return undefined; }
+    return found.song ? practiceSong(screen, ctx, found, { top: [ctx.nav("song")], more: true, onEnd: () => ctx.go("song") }) : own(screen, ctx, found, choice);
   },
 };

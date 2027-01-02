@@ -2,6 +2,19 @@
 // publicPart() until the answer is in, and the sound only to hand to the player.
 import { publicPart } from "../drills/contract.js";
 import { drillOf } from "../drills/index.js";
+import { CUE_SECONDS } from "../gen/cue.js";
+
+/**
+ * Seconds into the sound when answering may begin: at the start of the note being asked about,
+ * or of the first one in a row of them, and not during the chords before it. 0 when the whole
+ * sound is the question.
+ */
+export function liveAt({ sound, clock, input }) {
+  if (!sound) return 0;
+  if (input.waitSec) return input.waitSec;
+  if (input.count) return Math.min(clock, CUE_SECONDS);
+  return clock < sound.seconds ? clock : 0;
+}
 
 /**
  * @param {object} question
@@ -12,6 +25,7 @@ export function createRun(question, { limitSec = null } = {}) {
   let started = null, result = null, given, plays = 0;
   return {
     pub: publicPart(question),
+    liveAt: liveAt(question),
     /** What to play now. Null for silent questions. */
     sound: () => (plays > 0 && question.again) || question.sound,
     canReplay: () => question.sound !== null && result === null && (question.replays === null || plays <= question.replays),
@@ -33,6 +47,8 @@ export function createRun(question, { limitSec = null } = {}) {
     reveal: () => ({ wanted: question.wanted, given, question, sounds: drill.hear?.(question, given) ?? { right: null, given: null } }),
     /** What a self-marked question is compared with, once the person has had a go. */
     open: () => drill.open?.(question) ?? null,
+    /** How another answer would have sounded, for pressing the keys once it is over. */
+    hearAs: (answer) => (result ? (answer === question.wanted ? drill.hear?.(question, given)?.right : drill.hear?.(question, answer)?.given) ?? null : null),
     hear: () => drill.hear?.(question, undefined)?.right ?? null,
   };
 }

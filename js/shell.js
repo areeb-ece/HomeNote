@@ -64,16 +64,19 @@ export function createShell(app, { goesOn }) {
 
     // Tap the stage for the pedal, swipe it left to go on, down to hear it again.
     const loose = (e) => !e.target.closest("button, a, input, textarea, select, label, summary, table, [data-solid]") && !String(getSelection());
-    stage.addEventListener("click", (e) => { if (gestures && loose(e)) press(); });
+    stage.addEventListener("click", (e) => { if (gestures && gestures.tap !== false && loose(e)) press(); });
     let from = null;
-    stage.addEventListener("touchstart", (e) => { const t = e.touches[0]; from = gestures && e.touches.length === 1 && loose(e) ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
+    stage.addEventListener("touchstart", (e) => { const t = e.touches[0]; from = gestures && e.touches.length === 1 && !e.target.closest("input, textarea, select, [data-solid]") ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
     stage.addEventListener("touchend", (e) => {
       if (!from || !gestures) return;
       const t = e.changedTouches[0], x = t.clientX - from.x, y = t.clientY - from.y;
       from = null;
-      if (x < -60 && Math.abs(x) > 2 * Math.abs(y)) gestures.left?.();
-      else if (y > 60 && y > 2 * Math.abs(x) && stage.scrollHeight <= stage.clientHeight + 1) gestures.down?.();
-    }, { passive: true });
+      const across = Math.abs(x) > 60 && Math.abs(x) > 2 * Math.abs(y), run = across ? gestures[x < 0 ? "left" : "right"] : y > 60 && y > 2 * Math.abs(x) && stage.scrollHeight <= stage.clientHeight + 1 ? gestures.down : null;
+      if (!run) return;
+      // A swipe that began on a word or a bar isn't also a press of it.
+      e.preventDefault();
+      run();
+    });
 
     const screen = {
       el, stage, beds,

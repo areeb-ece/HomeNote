@@ -1,95 +1,65 @@
-// Sing a number against the key.
-import { h } from "../../ui.js";
-import { createInput, button, status, selfMark, micLevel, markOn, markKey } from "./shared.js";
+// Sing a number against the key. With a microphone it is heard; without, you hear the answer
+// afterwards and say how close you were.
+import { createInput, selfKeys, micLevel, silence } from "./shared.js";
 import { createTracker } from "../../lib/listen/track.js";
 
 const PATIENCE = 6, TAIL = 0.25;
-const WEAK = "I can't hear you clearly. Try again nearer the mic, or mark yourself.";
 
-/** Without a mic: hear the answer after singing, then say how close it was. */
-export function byEar(input, env, box, played = false) {
-  const ask = () => {
-    box.replaceChildren(selfMark((given) => input.done(given)));
-    box.querySelector("button")?.focus({ preventScroll: true });
-  };
-  if (played) return ask();
-  const go = button("I've sung it. Play the answer", async () => {
-    go.setAttribute("aria-disabled", "true");
-    // whether or not it could be played, the person can still say how they did
-    try { await env.hearAnswer(); } finally { if (!input.locked) ask(); }
-  }, { cls: "answer-key" });
-  box.replaceChildren(go);
+/** Hear the answer after singing, then the three marks. */
+export function byEar(input, env, { played = false } = {}) {
+  const mark = () => { if (input.locked) return; input.beds.replaceChildren(selfKeys((given) => input.done(given))); input.pedal = null; env.restage(null, "How close were you?"); input.changed(); };
+  if (played) { mark(); return; }
+  input.beds.replaceChildren();
+  input.pedal = { label: "I’ve sung it", go: true, run: async () => {
+    input.pedal = { label: "Hear it again", run: () => env.hearAnswer() };
+    mark();
+    // Whether or not it could be played, the person can still say how they did.
+    await env.hearAnswer();
+  } };
+  input.changed();
 }
-export function selfKeys(input) {
-  input.keys((e) => {
-    const b = /^[1-3]$/.test(e.key) && input.el.querySelectorAll("[data-self]")[+e.key - 1];
-    if (b) b.click();
-    return !!b;
-  });
-}
-export function revealSelf(input, given, result) {
-  const b = input.el.querySelector(`[data-self="${given?.self}"]`);
-  if (b) markKey(b, !!result?.right, result?.right ? "your answer, right" : "your answer, not matched");
-}
+export const numberMarks = (input) => input.keys((e) => {
+  const b = /^[1-3]$/.test(e.key) && input.beds.querySelectorAll("[data-self]")[+e.key - 1];
+  if (b) b.click();
+  return !!b;
+});
+/** Listening has stopped without an answer: what to do next. why: "silent" or "unclear". */
+export const unheard = (input, env, why, again) => env.mute(why, { again, self: () => byEar(input, env) });
 
 export function sing(pub, env) {
   const input = createInput(env, "sing");
-  const box = h("div", { class: "input-body" }), verdict = h("p", { class: "input-verdict", role: "status" });
-  input.el.append(box, verdict);
-  selfKeys(input);
-  let soundEnd = Infinity, tracker = createTracker(), since = null, stop = null, stopWatch = null, level = null;
-
-  function quit() {
-    stop?.();
-    stopWatch?.();
-    level?.destroy();
-    level?.remove();
-    stop = stopWatch = level = null;
-  }
+  numberMarks(input);
+  let soundEnd = Infinity, offs = [];
+  const quit = () => { for (const off of offs.splice(0)) off(); input.stage.replaceChildren(); };
   input.onLock(quit);
   input.onDestroy(quit);
 
   function listen() {
-    const said = status("Wait for the sound.");
-    level = micLevel(env.mic);
-    box.replaceChildren(said, level);
-    const weak = () => {
-      quit();
-      said.say(WEAK);
-      const answer = h("div", { class: "input-body" });
-      box.replaceChildren(said, button("Try again", () => { tracker = createTracker(); since = null; listen(); }), answer);
-      byEar(input, env, answer);
-    };
-    stopWatch = input.every(500, () => { if (env.mic.isOpen === false) weak(); });
-    stop = input.listen((frame) => {
-      if (frame.t < soundEnd + TAIL) return;
+    quit();
+    let tracker = createTracker(), since = null;
+    const level = micLevel(env.mic), from = () => (soundEnd === Infinity ? undefined : soundEnd + TAIL);
+    const weak = (why) => { quit(); unheard(input, env, why, listen); };
+    input.stage.append(level);
+    input.beds.replaceChildren();
+    input.pedal = { label: "I’ll mark it myself", run: () => { quit(); byEar(input, env); } };
+    offs.push(level.destroy, silence(env.mic, () => weak("silent"), from), input.every(500, () => { if (env.mic.isOpen === false) weak("silent"); }), input.listen((frame) => {
+      if (!(frame.t >= soundEnd + TAIL)) return;
       since ??= frame.t;
       tracker.push({ ...frame, t: frame.t * 1000 });
       const now = tracker.state();
-      if (now.status === "held") return input.done({ hz: now.hz, ms: now.ms });
+      if (now.status === "held") { input.done({ hz: now.hz, ms: now.ms }); return; }
       if (now.status === "moving") since = frame.t;
-      if (frame.t - since >= PATIENCE) return weak();
-      said.say(now.status === "moving" ? "Steady. Hold it." : "Sing and hold it.");
-    });
+      if (frame.t - since >= PATIENCE) weak("unclear");
+    }));
+    input.changed();
   }
-
-  if (env.mic) listen(); else byEar(input, env, box);
+  if (env.mic) listen(); else byEar(input, env);
   return {
     input,
-    start(handle) {
-      soundEnd = handle ? handle.startTime + handle.seconds : -Infinity;
-      tracker = createTracker();
-      since = null;
-    },
+    start(handle) { soundEnd = handle ? handle.startTime + handle.seconds : -Infinity; },
     reveal({ given, result }) {
-      input.lock();
-      if (given?.self) return revealSelf(input, given, result);
-      if (!given) return;
       const cents = result?.cents;
-      const how = result?.right ? "Matched" : cents == null ? "Not matched" : `${Math.abs(cents)} cents ${cents > 0 ? "high" : "low"}`;
-      box.replaceChildren();
-      verdict.textContent = how;
-      markOn(verdict, !!result?.right);
+      return given?.self || cents == null || Math.abs(cents) < 1 ? {} : { small: `${Math.abs(cents)} cents ${cents > 0 ? "high" : "low"}.` };
     },
   };
 }

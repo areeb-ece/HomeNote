@@ -1,6 +1,7 @@
 // A lesson's sound example, drawn. A rhythm shows as a grid. Notes show as a roll, on a
 // staff, or on the person's instrument.
 import { h } from "../ui.js";
+import { link } from "../keys.js";
 import { exampleOf, writtenFor, written } from "../lib/lesson-example.js";
 import { positionsOf } from "../lib/guitar.js";
 import { midi } from "../lib/note.js";
@@ -17,7 +18,7 @@ import { rhythmGrid } from "./draw/rhythm-grid.js";
  * @returns {HTMLElement & { setTime(seconds: number|null): void }}
  */
 export function exampleView(text, { name, settings, start = "roll" }) {
-  const ex = exampleOf(text), box = h("div", { class: "example" });
+  const ex = exampleOf(text), box = h("div", { class: "example", "data-solid": "" });
   if (ex.kind === "rhythm") {
     const grid = rhythmGrid({ pattern: ex.pattern, label: `${name}, as a rhythm grid` });
     const step = 60 / ex.pattern.bpm / ex.pattern.stepsPerBeat;
@@ -32,13 +33,13 @@ export function exampleView(text, { name, settings, start = "roll" }) {
     staff: ["Staff", () => { const w = writtenFor(ex.notes, settings.instrument); return staff({ items: ex.items.map((i) => written(i, w)), clef: w.clef, label: `${name}, on a staff` }); }],
     instrument: [guitar ? "Fretboard" : "Piano", () => instrumentView(ex.notes, { name, settings, events: ex.items.filter((i) => i.notes) })],
   };
-  const tabs = h("div", { class: "sd-seg", role: "group", "aria-label": "How to show it" });
+  const tabs = h("div", { class: "pick", role: "group", "aria-label": "How to show it" });
   const open = (id) => {
     now = null;
     stage.replaceChildren(VIEWS[id][1]());
     for (const b of tabs.children) b.setAttribute("aria-pressed", String(b.dataset.view === id));
   };
-  for (const [id, [title]] of Object.entries(VIEWS)) tabs.append(h("button", { type: "button", "data-view": id, text: title, on: { click: () => open(id) } }));
+  for (const [id, [title]] of Object.entries(VIEWS)) tabs.append(link(title, () => open(id), { "data-view": id }));
   box.append(tabs, stage);
   open(start);
   box.setTime = (s) => now?.setTime(s);

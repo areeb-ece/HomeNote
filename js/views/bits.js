@@ -1,6 +1,6 @@
 // Pieces several screens share: words that explain themselves, and keys that hold a sound.
 import { h, say } from "../ui.js";
-import { key, q, tell } from "../keys.js";
+import { bed, key, q, tell } from "../keys.js";
 import { markTerms } from "../lib/glossary.js";
 
 export { say };
@@ -44,4 +44,15 @@ export function clickKey(ctx, { bpm = 80, beatsPerBar = 4 } = {}) {
   const row = h("div", { class: "bpm", hidden: true }, step("Slower", "−", -5), h("label", null, words, range), step("Faster", "+", 5));
   const el = holdKey("Metronome", () => ctx.sound.metronome({ bpm, beatsPerBar }), { onChange(on, handle) { running = on ? handle : null; row.hidden = !on; row.parentNode?.toggleAttribute("data-low", !on); } });
   return { key: el, row, set, get bpm() { return bpm; } };
+}
+
+/**
+ * What helps while playing or singing: the home note to hold, the metronome, and anything else.
+ * @returns {HTMLElement & { quiet(): void }}
+ */
+export function tools(ctx, { home = null, bpm, beatsPerBar, first = [], more = [] } = {}) {
+  const click = clickKey(ctx, { bpm, beatsPerBar }), drone = home ? droneKey(ctx, home) : null, keys = [...first, drone, click.key, ...more].filter(Boolean);
+  const el = bed(keys.length === 1 ? 1 : 2, [...keys, click.row], "low");
+  el.quiet = () => { drone?.quiet(); click.key.quiet(); };
+  return el;
 }
