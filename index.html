@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -14,55 +14,19 @@
 <meta name="author" content="areeb">
 <link rel="canonical" href="https://areeb-ece.github.io/HomeNote/">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<!-- Light or dark, before the first paint. -->
+<script src="js/theme.js"></script>
+<link rel="preload" href="assets/fonts/home-note-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/draw.css">
-<link rel="stylesheet" href="css/inputs.css">
 <link rel="stylesheet" href="css/song.css">
-<link rel="stylesheet" href="css/form.css">
 <link rel="stylesheet" href="css/sketch.css">
-<!-- Shared with areeb-ece.github.io and the other tools (areeb-ece.github.io/design/): the
-     master palette, its scales and components, the settings panel and the night sky, and
-     the visitor's saved settings (one localStorage entry for every site). fonts.css is the
-     portfolio's text face, Libre Franklin; mononoki (the wordmark, figures) is this site's
-     own. When /design/ doesn't load, js/theme.js links the copy in assets/design/ instead. -->
-<link rel="stylesheet" href="/design/tokens.css">
-<link rel="stylesheet" href="/design/ui.css">
-<link rel="stylesheet" href="/design/fonts.css">
-<script src="/design/theme.js"></script>
-<script src="js/theme.js"></script>
 </head>
-<body data-sky>
-<button class="skip sd-btn sd-primary" id="skip" type="button">Skip to content</button>
-<header class="top sd-bar">
-  <a class="sd-wordmark" href="#/">HOME<span>/</span>NOTE</a>
-  <nav class="topnav" aria-label="Main">
-    <div class="sd-nav">
-      <a data-route="today" href="#/">Today</a>
-      <a data-route="practice" href="#/practice">Practice</a>
-      <a data-route="song" href="#/song">Song lab</a>
-      <a data-route="sketch" href="#/sketch">Sketchpad</a>
-      <a data-route="course" href="#/course">Course</a>
-      <a data-route="reference" href="#/reference">Reference</a>
-      <a data-route="progress" href="#/progress">Progress</a>
-      <a data-route="settings" href="#/settings">Settings</a>
-    </div>
-  </nav>
-  <span class="sd-grow"></span>
-  <span class="design-slot" data-design-settings></span>
-  <button class="sd-btn sd-small" id="btnTheme" type="button" title="Switch between the dark and light sheet" hidden>Light</button>
-</header>
-
-<main class="view" id="view" tabindex="-1"></main>
-
-<nav class="botnav" aria-label="Main, bottom bar">
-  <a data-route="today" href="#/">Today</a>
-  <a data-route="practice" href="#/practice">Practice</a>
-  <a data-route="song" href="#/song">Song lab</a>
-  <a data-route="course" href="#/course">Course</a>
-  <button type="button" id="btnMore">More</button>
-</nav>
-<noscript><p class="sd-callout sd-warn noscript">Home Note runs in your browser, so it needs JavaScript.</p></noscript>
-<script src="/design/ui.js"></script>
+<body>
+<!-- js/shell.js builds every screen in here: stage, felt, keys, pedal. -->
+<div class="app" id="view"></div>
+<noscript><p class="noscript">Home Note runs in your browser, so it needs JavaScript.</p></noscript>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>
