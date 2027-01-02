@@ -10,7 +10,7 @@ import { coldCheck, coldDue } from "./cold.js";
 import { openMic } from "./mic.js";
 import { minutesToday, pickMinutes } from "./today.js";
 import { hasCard, partLine, partTitle, isTest } from "./parts.js";
-import reference from "./reference.js";
+import { lookUp } from "./reference.js";
 
 const CARD = 4; // seconds a part's card stands before the part starts by itself
 
@@ -56,17 +56,12 @@ export default {
       const left = Math.max(1, Math.round((limit - spent) / 60)), name = running === cold ? "Cold note" : partTitle(running), test = running !== cold && isTest(running);
       lid.show({
         top: bar(true), stage: tell("Paused", q(`${name}, ${left} min left`)),
-        keys: running === cold ? bed(1, [key("Stop here", { run: leave })]) : bed(test ? 2 : 3, [key("Skip this part", { run: () => { close(); finish("skipped"); } }), test ? null : key("Look it up", { run: lookUp }), key("Stop here", { run: leave })].filter(Boolean), "pick3"),
+        keys: running === cold ? bed(1, [key("Stop here", { run: leave })]) : bed(test ? 2 : 3, [key("Skip this part", { run: () => { close(); finish("skipped"); } }), test ? null : key("Look it up", { run: () => lookUp(ctx) }), key("Stop here", { run: leave })].filter(Boolean), "pick3"),
         pedal: { label: "Go on", go: true, run: resume },
       });
     }
     const close = () => { const was = lid; lid = null; since = performance.now(); was?.pop(); };
     function resume() { if (!lid) return; close(); for (const fn of [...holding]) fn(false); }
-    function lookUp() {
-      const page = ctx.shell.push({ onEscape: () => end() });
-      const stop = reference.mount(page, { ...ctx, params: {}, inside: () => end() });
-      const end = () => { stop?.(); ctx.sound.stopAll(); page.pop(); };
-    }
 
     /* ── one part after another ── */
     function swap(fill) { off?.(); off = null; ctx.sound.stopAll(); off = fill() ?? null; }

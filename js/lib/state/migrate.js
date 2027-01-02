@@ -10,6 +10,8 @@ import { SCHEMA, problemWith } from "./schema.js";
 export const STEPS = {
   // Notes named without help, and songs that start on a reference note.
   1: (doc) => ({ ...doc, ref: { ...doc.ref, named: [], cues: [] } }),
+  // Going on without a press can be turned off.
+  2: (doc) => ({ ...doc, settings: { ...doc.settings, goOn: true } }),
 };
 
 /** @returns {{ state: object } | { error: "broken" | "newer", message: string }} */

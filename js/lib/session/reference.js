@@ -24,6 +24,9 @@ export function extraCheck(saved, now) {
   const today = dayOf(now), done = saved.ref.checks.filter((c) => dayOf(c.at) === today);
   return done.length > 0 && done.length <= rules.coldCheck.extraChecks && quietLeft(saved, now) === 0;
 }
+/** What a check comes to in words, however it was marked: "matched", "little" or "far". */
+export const markOf = ({ how, cents }) => (cents === null ? (how === "matched" || how === "little" ? how : "far") : Math.abs(cents) <= rules.coldCheck.withinCents ? "matched" : Math.abs(cents) <= LITTLE ? "little" : "far");
+const LITTLE = 100;
 const hit = (check, within) => (check.cents === null ? check.how === "matched" : Math.abs(check.cents) <= within);
 
 /**

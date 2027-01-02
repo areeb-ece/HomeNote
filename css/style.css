@@ -203,7 +203,7 @@ h2 { font-size: var(--p); font-weight: 650; line-height: 1.3; }
 .res td:last-child { white-space: nowrap; }
 .res [data-passed] { color: var(--right); font-weight: 750; }
 .cold { display: grid; grid-template-columns: auto 1fr; gap: var(--s3) var(--s4); align-items: center; margin-top: var(--s3); font-size: var(--cold-fs); }
-.cold div { display: grid; grid-template-columns: repeat(12, 1fr); align-items: center; justify-items: center; }
+.cold div { display: grid; grid-template-columns: repeat(var(--notes, 12), 1fr); align-items: center; justify-items: center; }
 .cold i { display: block; width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--ink); }
 
 /* ---------- marked answers: what it was, and under it what you wrote ---------- */
@@ -257,7 +257,9 @@ input[type="checkbox"] { flex: none; width: var(--s6); height: var(--s6); accent
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--s7) * 4)), 1fr)); gap: var(--s4) var(--s6); }
 
 /* ---------- the instrument as keys ---------- */
-.neck { background: var(--bed); overflow-x: auto; padding-bottom: var(--s1); scroll-snap-type: x proximity; scrollbar-width: none; }
+.pianow { overflow-x: auto; background: var(--bed); scrollbar-width: none; }
+.piano[data-octaves="2"] { width: 200%; }
+.neck { --neck-w: 280%; background: var(--bed); overflow-x: auto; padding-bottom: var(--s1); scroll-snap-type: x proximity; scrollbar-width: none; }
 .string { position: relative; display: grid; grid-template-columns: var(--nut-w) repeat(var(--frets), 1fr); width: var(--neck-w, 100%); height: var(--string-h); }
 .string button { position: relative; padding: 0; border: 0; border-right: var(--fret-line) solid var(--fretw); background: var(--key); color: var(--ink); font-size: var(--s); font-weight: 650; }
 .string button[data-place="0"] { position: sticky; left: 0; z-index: 2; border-right: var(--nut-line) solid var(--ink); background: var(--stage-2); }
@@ -277,10 +279,62 @@ input[type="checkbox"] { flex: none; width: var(--s6); height: var(--s6); accent
 .piano button:hover { background: var(--key-hover); }
 .piano button[data-black]:hover { background: var(--felt); }
 
+/* ---------- course text, and writing the answer on the felt ---------- */
+h1[data-long] { max-width: var(--measure-q); font-size: var(--q); font-weight: 650; line-height: 1.25; letter-spacing: normal; text-wrap: pretty; }
+h1[data-long="very"] { max-width: var(--measure-p); font-size: var(--p); line-height: 1.4; }
+.typed { position: relative; }
+.typed .text { position: absolute; inset: 0; z-index: 1; height: 100%; opacity: 0; cursor: text; }
+.typed:focus-within .words { outline: var(--ring) solid var(--ink); outline-offset: calc(-1 * var(--ring)); }
+.entry { padding-bottom: 1px; }
+.pad > .input { max-width: none; }
+.words[data-slots] { align-items: flex-end; padding-bottom: var(--s2); }
+.words[data-slots] > span { min-width: .7em; padding-bottom: var(--s2); }
+.dots { display: flex; flex-wrap: wrap; gap: var(--s3); padding: var(--s3) var(--m); }
+.dots i { width: var(--dot); height: var(--dot); border: var(--hair) solid var(--ink); border-radius: 50%; }
+.dots i[data-on] { background: var(--ink); }
+.plain-set { display: grid; gap: var(--s2); margin: 0; padding: 0; border: 0; }
+.toggles { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--s7) * 3), 1fr)); gap: 0 var(--s5); }
+.group, .week-of { display: grid; justify-items: start; gap: var(--s1); padding-top: var(--s3); }
+.pad > :is(.group, .week-of) { max-width: none; }
+.week-of > .rows, .group > .toggles { width: 100%; }
+.pick { display: flex; flex-wrap: wrap; gap: 0 var(--s5); }
+.pick .link[aria-pressed="true"] { text-decoration-thickness: var(--s1); text-decoration-color: var(--mark); }
+.versus td:nth-child(2) { text-align: left; font-weight: 550; }
+.nav .name { font-size: var(--word-fs); font-weight: 800; letter-spacing: var(--tight); }
+p.nav { padding-left: var(--m); }
+
+/* numerals have to fit seven across */
+.romans .key b { font-size: min(var(--num), 6cqw); }
+.look .key { gap: 0; }
+.look .key small { font-weight: 650; }
+.look .key[aria-pressed="true"]::after { background: var(--felt); }
+
+/* the bars of a whole song, four to a line */
+.barmap { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap-key); max-width: none !important; }
+.barmap button { display: flex; align-items: center; justify-content: space-between; min-height: var(--target); padding: 0 var(--s3); border: 0; background: var(--stage-2); font-size: var(--s); font-weight: 600; }
+.barmap b { font-size: var(--p); font-weight: 800; }
+.barmap button:hover { background: var(--rest); }
+.barmap [data-start] { box-shadow: inset var(--s1) 0 0 var(--ink); }
+.barmap [aria-pressed="true"] { background: var(--ink); color: var(--stage); }
+.barmap [aria-current] { outline: var(--ring) solid var(--brass-ink); outline-offset: calc(-1 * var(--ring)); }
+
+/* where a tap landed along four bars */
+.barline { padding: 0 var(--m) var(--s4); }
+.ticks { position: relative; height: calc(var(--tap-h) + var(--s4)); }
+.ticks .tap { position: absolute; bottom: 0; left: var(--at, 0); }
+.ticks .tapl { position: absolute; left: 0; top: 0; }
+.barline ol { display: flex; gap: var(--gap-key); }
+.barline li { flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s1); min-height: var(--target); background: var(--stage-2); font-size: var(--p); }
+.barline li[data-outside] { background: none; box-shadow: inset 0 0 0 var(--rule) var(--ink); }
+.hand { padding: 0 var(--m) var(--s3); }
+.hits { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); font-size: var(--p); }
+.hits li { display: flex; align-items: center; gap: var(--s1); }
+.taps { display: flex; justify-content: center; }
+.taps .tap + .tap { margin-left: calc(var(--o, 0px) - var(--tap-w)); }
+.slots[data-rows="many"] .post { height: calc(var(--post-low) * .6); }
+
 /* ---------- pictures ---------- */
 .example { display: grid; gap: var(--s2); max-width: none !important; }
-.example .pick { display: flex; flex-wrap: wrap; gap: 0 var(--s5); }
-.example .pick .link[aria-pressed="true"] { text-decoration-thickness: var(--s1); text-decoration-color: var(--mark); }
 .cap { font-size: var(--s); font-weight: 650; }
 .standing { padding: 0 var(--m); }
 
@@ -302,7 +356,14 @@ input[type="checkbox"] { flex: none; width: var(--s6); height: var(--s6); accent
   .key { font-size: var(--p); }
   .pick3 .key { font-size: var(--s); padding: var(--s1); }
 }
+@container app (max-width: 899px) {
+  .only-wide { display: none !important; }
+}
 @container app (min-width: 900px) {
+  .neck { --neck-w: 100%; }
+  .piano[data-octaves="2"] { width: 100%; }
+  .toggles { max-width: var(--measure); }
+  .row2 .key { font-size: var(--s); }
   .nav .word { display: block; }
   .nav .wide { display: flex; }
   .nav .narrow, .only-narrow { display: none !important; }

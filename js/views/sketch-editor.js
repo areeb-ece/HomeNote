@@ -1,10 +1,13 @@
-// One sketch: transport, a tab per track, settings, export and delete. The music itself is
-// worked out in js/lib/sketch.js; this screen draws it and passes on what was pressed.
-import { h, clear, icon, plainMusic } from "../ui.js";
-import { droneButton } from "./bits.js";
+// One sketch: a track on the stage, the keys that change it, and a pedal that plays it. Its key,
+// speed and sound are in one sheet, its files in another. The music itself is worked out in
+// js/lib/sketch.js; this screen draws it and passes on what was pressed.
+import { h, plainMusic } from "../ui.js";
+import { ask, bed, field, key as keyOf, link, p, unseen } from "../keys.js";
+import { droneKey } from "./bits.js";
+import { numeralFace } from "./inputs/numerals.js";
 import { createGrid } from "./sketch-grid.js";
 import { s, rect } from "./draw/svg.js";
-import { button, choice, pager, numeral, chordName, tabDrawing, download, fileName } from "./sketch-parts.js";
+import { choice, pager, chordName, tabDrawing, download, fileName } from "./sketch-parts.js";
 import * as sk from "../lib/sketch.js";
 import { midi, showNote, sayNote } from "../lib/note.js";
 import { sketchToMidi } from "../lib/export/midi.js";
@@ -18,10 +21,10 @@ const ROLE = { chord: "chord note", passing: "in the key", outside: "outside the
 const RATE = 44100, EPS = 1e-6;
 const breathe = () => new Promise((done) => { const { port1, port2 } = new MessageChannel(); port1.onmessage = () => { port1.close(); done(); }; port2.postMessage(0); });
 
-export function mountEditor(el, ctx, id) {
-  const pieces = () => ctx.store.state.saved.pieces;
-  const found = pieces().find((p) => p.kind === "sketch" && p.id === id);
-  if (!found) { el.append(h("h1", { text: "Sketchpad" }), h("p", { text: "That sketch isn't here." }), h("a", { class: "sd-btn", href: "#/sketch", text: "All sketches" })); return () => {}; }
+export function mountEditor(screen, ctx, id) {
+  const pieces = () => ctx.store.state.saved.pieces, top = [ctx.nav("song")];
+  const found = pieces().find((x) => x.kind === "sketch" && x.id === id);
+  if (!found) { screen.show({ top, stage: ask("That sketch isn’t here"), keys: [], pedal: { label: "All sketches", go: true, run: () => ctx.go("sketch") } }); return () => {}; }
 
   let hist = sk.history(found), tab = "melody", first = 0, len = 1, selected = null, outside = false, asTab = false;
   let half = found.chords.some((c) => Math.abs(c.len - sk.meterOf(found.meter).beats) > EPS), slot = 0, fine = null, alive = true, view = null, perPage = 2;
@@ -41,9 +44,8 @@ export function mountEditor(el, ctx, id) {
   const openToday = () => coldStatus(ctx.store.state.saved, Date.now()) === "open";
   // A tap is heard only when it wouldn't bring up the day's cold note question.
   const preview = (notes, sound = now().sound ?? "keys") => { if (!playing && openToday()) ctx.sound.play([{ t: 0, dur: 0.5, notes, sound, gain: 0.5 }], { main: false }); };
-  const playIcon = h("span", { class: "slot" }, icon("play")), playText = h("span", { text: "Play" });
-  const playBtn = h("button", { type: "button", class: "sd-btn sd-primary", "aria-pressed": "false" }, playIcon, playText);
-  const showPlaying = (on) => { playBtn.setAttribute("aria-pressed", String(on)); playText.textContent = on ? "Stop" : "Play"; playIcon.replaceChildren(icon(on ? "pause" : "play")); };
+  const showPlaying = (on) => { if (!covered) screen.setPedal(on ? { label: "Stop", run: stop } : { label: "Play", run: () => play() }); };
+  let covered = false;
   function stop() {
     turn++;
     playing?.handle?.stop();
@@ -72,22 +74,13 @@ export function mountEditor(el, ctx, id) {
     playing.handle.stop();
     play(from);
   }
-  playBtn.addEventListener("click", () => (playing ? stop() : play()));
-  const loopBtn = button("Loop", () => change({ ...now(), loop: !now().loop }), "sd-btn", { "aria-pressed": "false" });
-  loopBtn.prepend(icon("repeat"));
-
-  let drone = null;
-  const droneSlot = h("span", { class: "slot" });
-  function newDrone() {
-    if (drone?.getAttribute("aria-pressed") === "true") drone.click();
-    drone = droneButton(ctx.sound, `${now().key}3`, "Home note");
-    droneSlot.replaceChildren(drone);
+  const loopKey = keyOf("Loop", { pressed: !!now().loop, run: () => change({ ...now(), loop: !now().loop }) });
+  let drone = null, droneOf = null;
+  /** The home note to hold follows the sketch's key. */
+  function homeKey() {
+    if (droneOf !== now().key) { drone?.quiet(); droneOf = now().key; drone = droneKey(ctx, `${now().key}3`, "Home note"); }
+    return drone;
   }
-
-  const tempoOut = h("output", { class: "sd-num" });
-  const tempo = h("input", { type: "range", class: "sd-range", min: "40", max: "200", step: "1", "aria-label": "Tempo, beats a minute" });
-  tempo.addEventListener("input", () => (tempoOut.textContent = `${tempo.value} BPM`));
-  tempo.addEventListener("change", () => change({ ...now(), bpm: +tempo.value }));
 
   /* ── the panels ── */
   const said = h("p", { class: "sr-only", role: "status", "aria-live": "polite" });
@@ -200,36 +193,35 @@ export function mountEditor(el, ctx, id) {
     });
     const drawTab = (span, width) => tabHolder.replaceChildren(tabDrawing({ notes: sk.tabOf(now()[track]), ...span, width }));
 
-    const lengths = choice("Note length", sk.lengthsFor(now().meter).map((l) => ({ value: l.len, name: l.name })), len, (v) => { len = v; update(); });
     const nudge = (sign) => () => { const n = chosen(); if (n) change(sk.resize(now(), track, n.at, n.len + sign * cell())); };
-    const longer = button("Longer", nudge(1)), shorter = button("Shorter", nudge(-1)), del = button("Delete", remove);
-    const over = h("p", { class: "sk-over" });
-    const legend = h("ul", { class: "draw-legend" }, Object.entries({ chord: "In the chord", passing: "In the key", outside: "Outside the key" }).map(([kind, name]) => h("li", null, legendKey(kind), name)));
-    const out = h("label", { class: "sd-check" }, h("input", { type: "checkbox", checked: outside, on: { change: (e) => { outside = e.target.checked; update(); } } }), "Show notes outside the key");
-    const tabBtn = button("Tab view", () => { asTab = !asTab; tabBtn.setAttribute("aria-pressed", String(asTab)); update(); }, "sd-btn", { "aria-pressed": String(asTab) });
-    const rollBox = h("div", { class: "stack" }, grid.el, over, legend, out);
+    const over = h("p", { class: "small" }), legend = h("ul", { class: "draw-legend" }, Object.entries({ chord: "In the chord", passing: "In the key", outside: "Outside the key" }).map(([kind, name]) => h("li", null, legendKey(kind), name)));
+    const out = link("Notes outside the key", () => { outside = !outside; out.setAttribute("aria-pressed", String(outside)); update(); }, { "aria-pressed": String(outside) });
+    const tabLink = link("Tab view", () => { asTab = !asTab; tabLink.setAttribute("aria-pressed", String(asTab)); update(); }, { "aria-pressed": String(asTab) });
+    const rollBox = h("div", { class: "sk-roll" }, grid.el, legend);
+    /** With a note chosen the keys change it. Otherwise they say how long the next one is. */
+    const keys = () => (chosen() ? bed(3, [keyOf("Shorter", { run: nudge(-1) }), keyOf("Longer", { run: nudge(1) }), keyOf("Delete", { run: remove })], "row2")
+      : bed(sk.lengthsFor(now().meter).length, sk.lengthsFor(now().meter).map((l) => keyOf(l.name, { pressed: l.len === len, run: () => { len = l.len; update(); } })), "row2"));
 
     function update() {
       const n = chosen();
       if (!n) selected = null;
-      for (const b of [longer, shorter, del]) b.disabled = !n;
-      rollBox.hidden = asTab;
+      rollBox.hidden = out.hidden = asTab;
       tabHolder.hidden = !asTab;
       if (asTab) { const span = page(lastWidth, 30); drawTab(span, lastWidth + 50); } else grid.draw();
       const chord = sk.chordAt(now(), n?.at ?? cursor.beat);
-      over.replaceChildren(...(chord ? ["Over ", chordName(chord.symbol), ", the ", ...numeral(chord.numeral), " chord"] : []));
+      over.replaceChildren(...(chord ? ["Over ", chordName(chord.symbol), ", the ", numeralFace(chord.numeral), " chord"] : []));
       over.hidden = !chord;
+      putKeys();
     }
     return {
-      nodes: [lengths, h("div", { class: "actions" }, longer, shorter, del), pages, rollBox, tabHolder, h("div", { class: "actions" }, tabBtn)],
+      nodes: [pages, rollBox, tabHolder, over, h("div", { class: "pick" }, out, tabLink)], keys,
       follow: true, draw: update, head: (beat) => grid.playhead(beat),
     };
   }
 
   function chordsPanel() {
     const list = h("div", { class: "sk-slots", role: "group", "aria-label": "Chords, bar by bar" });
-    const picks = h("div", { class: "stack sk-palette", role: "group" });
-    const per = choice("Chords in each bar", [{ value: false, name: "One per bar" }, { value: true, name: "Two per bar" }], half, (v) => { half = v; slot = 0; update(); });
+    const per = choice("Chords in each bar", [{ value: false, name: "One chord a bar" }, { value: true, name: "Two chords a bar" }], half, (v) => { half = v; slot = 0; update(); });
     const chordIn = (s) => now().chords.find((c) => s.at >= c.at - EPS && s.at < c.at + c.len - EPS);
     const slotName = (s, i) => `Bar ${s.bar + 1}${half ? (i % 2 ? ", second half" : ", first half") : ""}`;
     let buttons = [], slots = [];
@@ -248,28 +240,26 @@ export function mountEditor(el, ctx, id) {
       slots = sk.chordSlots(now(), half);
       slot = Math.min(slot, slots.length - 1);
       if (buttons.length !== slots.length) {
-        buttons = slots.map((_, i) => h("button", { type: "button", class: "sd-btn sk-slot", on: { click: () => { slot = i; update(); } } }));
+        buttons = slots.map((_, i) => h("button", { type: "button", class: "sk-slot", on: { click: () => { slot = i; update(); } } }));
         list.replaceChildren(...buttons);
       }
       slots.forEach((s, i) => {
         const c = chordIn(s), b = buttons[i];
         b.setAttribute("aria-pressed", String(i === slot));
         b.replaceChildren(h("small", { text: half ? `${s.bar + 1}.${(i % 2) + 1}` : String(s.bar + 1), "aria-hidden": "true" }), h("span", { class: "sr-only", text: `${slotName(s, i)}: ` }),
-          ...(c ? [h("b", null, numeral(c.numeral)), h("span", null, chordName(sk.chordAt(now(), s.at).symbol))] : [h("b", { text: "+", "aria-hidden": "true" }), h("span", { class: "sr-only", text: "empty" })]));
+          ...(c ? [h("b", null, numeralFace(c.numeral)), h("span", null, chordName(sk.chordAt(now(), s.at).symbol))] : [h("b", { text: "+", "aria-hidden": "true" }), h("span", { class: "sr-only", text: "empty" })]));
       });
-      const s = slots[slot], mine = chordIn(s)?.numeral ?? null, all = sk.palette(now().key, now().mode);
-      const item = (p) => h("button", { type: "button", class: "sd-btn sk-pick", "aria-pressed": String(p.numeral === mine), on: { click: () => pick(p.numeral) } }, h("b", null, numeral(p.numeral)), h("span", null, chordName(p.symbol)));
-      const focused = picks.contains(document.activeElement) ? [...picks.querySelectorAll("button")].indexOf(document.activeElement) : -1;
-      picks.setAttribute("aria-label", `Chords for ${slotName(s, slot)}`);
-      picks.replaceChildren(h("h2", { text: slotName(s, slot) }),
-        h("div", { class: "sk-picks" }, all.filter((p) => p.inKey).map(item)),
-        h("h3", { text: "From outside the key" }),
-        h("div", { class: "sk-picks" }, all.filter((p) => !p.inKey).map(item)),
-        button("No chord here", () => pick(null)));
-      if (focused >= 0) picks.querySelectorAll("button")[focused]?.focus();
+      buttons[slot].scrollIntoView({ block: "nearest" });
+      putKeys();
+    }
+    /** The seven chords of the key, and under them the ones from outside it. */
+    function keys() {
+      const all = sk.palette(now().key, now().mode), mine = slots[slot] && chordIn(slots[slot])?.numeral, one = (x) => keyOf([h("b", null, numeralFace(x.numeral)), h("small", null, chordName(x.symbol))], { pressed: x.numeral === mine, data: { chord: x.numeral }, run: () => pick(x.numeral) });
+      const inside = all.filter((x) => x.inKey), rest = all.filter((x) => !x.inKey);
+      return [bed(inside.length, inside.map(one), "letters romans low"), bed(Math.ceil((rest.length + 1) / 2), [...rest.map(one), keyOf("No chord", { run: () => pick(null) })], "row2 two-up")];
     }
     return {
-      nodes: [per, list, picks], follow: false, draw: update,
+      nodes: [list, per], keys, follow: false, draw: update,
       head: (beat) => slots.forEach((s, i) => buttons[i].toggleAttribute("data-now", beat != null && beat >= s.at - EPS && beat < s.at + s.len - EPS)),
     };
   }
@@ -317,43 +307,76 @@ export function mountEditor(el, ctx, id) {
         };
       },
     });
-    const steps = choice("Steps", [{ value: false, name: "Wide steps" }, { value: true, name: "Fine steps" }], fine, (v) => { fine = v; grid.draw(); });
-    return { nodes: [steps, pages, grid.el], follow: true, draw: () => grid.draw(), head: (beat) => grid.playhead(beat) };
+    const keys = () => bed(2, [[false, "Wide steps"], [true, "Fine steps"]].map(([v, name]) => keyOf(name, { pressed: !!fine === v, run: () => { fine = v; grid.draw(); putKeys(); } })), "row2");
+    return { nodes: [pages, grid.el], keys, follow: true, draw: () => { grid.draw(); putKeys(); }, head: (beat) => grid.playhead(beat) };
   }
 
-  const panel = h("div", { class: "stack sk-panel", role: "tabpanel", id: "sk-panel" });
-  const tabs = h("div", { class: "sd-tabs", role: "tablist", "aria-label": "Track" }, TABS.map(([key, name]) => h("button", { type: "button", class: "sd-tab", role: "tab", id: `sk-tab-${key}`, "aria-controls": "sk-panel", text: name, on: { click: () => open(key) } })));
-  tabs.addEventListener("keydown", (e) => {
-    const i = TABS.findIndex(([k]) => k === tab), to = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: TABS.length - 1 }[e.key];
-    if (to == null) return;
-    e.preventDefault();
-    open(TABS[(to + TABS.length) % TABS.length][0]);
-    tabs.querySelector('[aria-selected="true"]').focus();
-  });
-  function open(key) {
-    tab = key; selected = null; cursor.note = null;
-    for (const b of tabs.children) { const on = b.id === `sk-tab-${key}`; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; }
-    panel.setAttribute("aria-labelledby", `sk-tab-${key}`);
-    view = key === "chords" ? chordsPanel() : key === "drums" ? drumsPanel() : rollPanel(key);
-    clear(panel).append(...view.nodes);
+  /* ── what stands where ── */
+  const panel = h("div", { class: "pad sk-panel" }), title = h("h1"), trackKeys = h("div"), ownKeys = h("div"), lastKeys = h("div");
+  function putKeys() {
+    const at = ownKeys.contains(document.activeElement) ? [...ownKeys.querySelectorAll("button")].indexOf(document.activeElement) : -1;
+    ownKeys.replaceChildren(...[view.keys()].flat());
+    if (at >= 0) ownKeys.querySelectorAll("button")[at]?.focus({ preventScroll: true });
+  }
+  function open(which) {
+    tab = which; selected = null; cursor.note = null;
+    trackKeys.replaceChildren(bed(4, TABS.map(([k, name]) => keyOf(name, { pressed: k === which, data: { track: k }, run: () => { open(k); trackKeys.querySelector(`[data-track="${k}"]`).focus({ preventScroll: true }); } })), "row2"));
+    view = which === "chords" ? chordsPanel() : which === "drums" ? drumsPanel() : rollPanel(which);
+    panel.replaceChildren(title, ...view.nodes, said);
     view.draw();
   }
 
-  /* ── settings ── */
-  const select = (items, run) => {
-    const s = h("select", { class: "sd-select", on: { change: () => run(s.value) } }, items.map(([value, name]) => h("option", { value, text: name })));
-    return s;
-  };
-  const field = (label, control) => (control.setAttribute("aria-label", label), h("label", { class: "sd-field" }, h("span", { class: "sd-label", text: label }), control));
-  const bars = h("input", { type: "number", class: "sd-input", min: "1", max: "64", inputmode: "numeric", on: { change: (e) => { if (!change(sk.setBars(now(), +e.target.value))) refresh(now()); } } });
-  const meter = select(sk.METERS.map((m) => [m.meter, m.meter]), (v) => change(sk.setMeter(now(), v)));
-  const keySel = select([], (v) => change(sk.transposeTo(now(), v)));
-  const mode = select([["major", "Major"], ["minor", "Minor"]], (v) => change(sk.setMode(now(), v)));
-  const sound = select([["keys", "Keys"], ["guitar", "Guitar"]], (v) => change({ ...now(), sound: v }));
-  const settings = h("details", { class: "sk-settings" }, h("summary", { text: "Bars, meter and key" }),
-    h("div", { class: "sk-fields" }, field("Bars", bars), field("Meter", meter), field("Key", keySel), field("Major or minor", mode), field("Melody sound", sound)));
+  /* ── the sheet: name, speed, key and sound ── */
+  function sheet() {
+    covered = true;
+    const s = now(), set = (fn) => (e) => { change(fn(e.target.value)); draw(); };
+    const name = field("Name", { value: s.title, maxlength: "80" }), bars = field("Bars", { type: "number", min: "1", max: "64", inputmode: "numeric", value: s.bars });
+    const meter = field("Meter", { options: sk.METERS.map((m) => [m.meter, m.meter]), value: s.meter }), mode = field("Major or minor", { options: [["major", "Major"], ["minor", "Minor"]], value: s.mode });
+    const home = field("Key", { options: sk.keysFor(s.mode).map((k) => [k, plainMusic(k)]), value: s.key }), sound = field("Melody sound", { options: [["keys", "Keys"], ["guitar", "Guitar"]], value: s.sound ?? "keys" });
+    const tempo = field(`Speed, ${s.bpm} BPM`, { type: "range", min: "40", max: "200", step: "1", value: s.bpm });
+    tempo.input.classList.remove("text");
+    tempo.input.addEventListener("input", () => { tempo.el.querySelector("label").textContent = `Speed, ${tempo.input.value} BPM`; });
+    const draw = () => { bars.input.value = String(now().bars); home.input.replaceChildren(...sk.keysFor(now().mode).map((k) => h("option", { value: k, text: plainMusic(k) }))); home.input.value = now().key; };
+    name.input.addEventListener("change", () => { change({ ...now(), title: name.input.value.trim() || "Sketch" }); name.input.value = now().title; });
+    bars.input.addEventListener("change", set((v) => sk.setBars(now(), +v)));
+    meter.input.addEventListener("change", set((v) => sk.setMeter(now(), v)));
+    home.input.addEventListener("change", set((v) => sk.transposeTo(now(), v)));
+    mode.input.addEventListener("change", set((v) => sk.setMode(now(), v)));
+    sound.input.addEventListener("change", set((v) => ({ ...now(), sound: v })));
+    tempo.input.addEventListener("change", set((v) => ({ ...now(), bpm: +v })));
+    let sure = false;
+    const gone = link("Delete this sketch", () => {
+      if (!sure) { sure = true; gone.textContent = "Press again to delete it for good"; return; }
+      stop();
+      ctx.store.patch("saved", { pieces: pieces().filter((x) => x.id !== id) });
+      ctx.go("sketch");
+    });
+    gone.addEventListener("blur", () => { sure = false; gone.textContent = "Delete this sketch"; });
+    screen.cover([h("div", { class: "pad say" }, unseen("Name, speed, key and sound"), h("div", { class: "fields" }, [name, tempo, home, mode, bars, meter, sound].map((f) => f.el)), gone)], { label: "Done", onClose: uncovered });
+  }
+  function uncovered() { covered = false; showPlaying(!!playing); view.draw(); }
 
-  /* ── undo, export, delete ── */
+  /* ── files ── */
+  function files() {
+    const status = h("p", { class: "p", role: "status" }), page = ctx.shell.push({ onEscape: () => page.pop() });
+    const midi = keyOf("MIDI file", { run() { download(sketchToMidi(now()), "audio/midi", `${fileName(now().title)}.mid`); status.textContent = "Saved to your downloads."; } });
+    const wav = keyOf("WAV file", { async run() {
+      const sketch = now(), { events, seconds } = sk.sketchEvents(sketch);
+      wav.disabled = true;
+      status.textContent = "Making the file…";
+      try {
+        const data = await mixDown(events, seconds, RATE, { breathe, onProgress: (x) => { status.textContent = `Making the file… ${Math.round(x * 100)}%`; } });
+        if (!alive) return;
+        download(encodeWav([data], RATE), "audio/wav", `${fileName(sketch.title)}.wav`);
+        status.textContent = "Saved to your downloads.";
+      } catch (e) {
+        console.error(e);
+        status.textContent = "The file couldn’t be made. Try fewer bars.";
+      } finally { wav.disabled = false; }
+    } });
+    page.show({ top: [], stage: ask("Save it as a file", p("MIDI opens in other music programs. WAV is the sound itself."), status), keys: bed(2, [midi, wav]), pedal: { label: "Back to the sketch", go: true, run: page.pop } });
+  }
+
   const step = (fn) => () => {
     const next = fn(hist), was = now();
     if (next === hist) return;
@@ -361,78 +384,35 @@ export function mountEditor(el, ctx, id) {
     selected = null;
     save(); refresh(was);
   };
-  const undoBtn = button("Undo", step(sk.undo)), redoBtn = button("Redo", step(sk.redo));
-  const status = h("p", { class: "sd-note", role: "status" });
-  const midiBtn = button("MIDI file", () => { download(sketchToMidi(now()), "audio/midi", `${fileName(now().title)}.mid`); status.textContent = "Saved to your downloads."; });
-  const wavBtn = button("WAV file", async () => {
-    const sketch = now(), { events, seconds } = sk.sketchEvents(sketch);
-    wavBtn.disabled = true;
-    status.textContent = "Making the file…";
-    try {
-      const data = await mixDown(events, seconds, RATE, { breathe, onProgress: (p) => (status.textContent = `Making the file… ${Math.round(p * 100)}%`) });
-      if (!alive) return;
-      download(encodeWav([data], RATE), "audio/wav", `${fileName(sketch.title)}.wav`);
-      status.textContent = "Saved to your downloads.";
-    } catch (e) {
-      console.error(e);
-      status.textContent = "The file couldn't be made. Try fewer bars.";
-    } finally { wavBtn.disabled = false; }
-  });
-  const danger = h("div", { class: "actions" });
-  const askDelete = () => {
-    const keep = button("Keep it", () => { showDelete(); danger.firstChild.focus(); });
-    danger.replaceChildren(h("span", { text: "Delete this sketch for good?" }), button("Yes, delete", () => {
-      stop();
-      ctx.store.patch("saved", { pieces: pieces().filter((p) => p.id !== id) });
-      ctx.go("sketch");
-    }, "sd-btn sd-danger"), keep);
-    keep.focus();
-  };
-  function showDelete() { danger.replaceChildren(button("Delete sketch", askDelete, "sd-btn sd-danger")); }
-  showDelete();
-
-  const title = h("input", { type: "text", class: "sd-input", "aria-label": "Sketch name", maxlength: "80", on: { change: (e) => { const t = e.target.value.trim() || "Sketch"; if (!change({ ...now(), title: t })) e.target.value = now().title; } } });
+  const undo = step(sk.undo), redo = step(sk.redo), undoKey = keyOf("Undo", { run: undo }), redoKey = keyOf("Redo", { run: redo });
 
   /** Brings every control up to date. was: the sketch before, to see what moved. */
   function refresh(was) {
     const s = now();
-    title.value = s.title;
-    loopBtn.setAttribute("aria-pressed", String(!!s.loop));
-    tempo.value = String(s.bpm);
-    tempoOut.textContent = `${s.bpm} BPM`;
-    bars.value = String(s.bars);
-    meter.value = s.meter;
-    mode.value = s.mode;
-    sound.value = s.sound ?? "keys";
-    keySel.replaceChildren(...sk.keysFor(s.mode).map((k) => h("option", { value: k, text: plainMusic(k) })));
-    keySel.value = s.key;
-    undoBtn.disabled = !hist.past.length;
-    redoBtn.disabled = !hist.future.length;
-    if (!drone || was.key !== s.key) newDrone();
+    title.textContent = s.title;
+    loopKey.setAttribute("aria-pressed", String(!!s.loop));
+    undoKey.disabled = !hist.past.length;
+    redoKey.disabled = !hist.future.length;
+    if (droneOf !== s.key) lastKeys.replaceChildren(bed(6, [undoKey, redoKey, loopKey, homeKey(), keyOf("Set up", { name: "Name, speed, key and sound", run: sheet }), keyOf("Save", { name: "Save as a file", run: files })], "row2 six"));
     // A new meter has other lengths and steps, so its panel is built afresh.
     if (was.meter !== s.meter) { len = 1; fine = null; half = false; open(tab); } else view?.draw();
     if (was !== s && was.title === s.title) replay();
   }
 
-  el.append(
-    h("h1", { class: "sr-only", text: "Sketchpad" }),
-    h("div", { class: "sk-top" }, h("a", { class: "sd-btn", href: "#/sketch" }, icon("prev"), "Back"), title),
-    h("div", { class: "actions" }, playBtn, loopBtn, droneSlot),
-    h("div", { class: "sk-tempo" }, tempo, tempoOut),
-    h("div", { class: "actions" }, undoBtn, redoBtn),
-    tabs, panel, said, settings,
-    h("section", { class: "stack" }, h("h2", { text: "Export" }), h("div", { class: "actions" }, midiBtn, wavBtn), status),
-    danger);
-  el.onkeydown = (e) => {
+  const shortcuts = (e) => {
     if (!(e.ctrlKey || e.metaKey) || e.target.matches("input, textarea, select")) return;
     const k = e.key.toLowerCase();
-    if (k === "z") (e.shiftKey ? redoBtn : undoBtn).click(); else if (k === "y") redoBtn.click(); else return;
+    if (k === "z") (e.shiftKey ? redo : undo)(); else if (k === "y") redo(); else return;
     e.preventDefault();
   };
+  document.addEventListener("keydown", shortcuts);
+  screen.show({ top, stage: panel, keys: [trackKeys, ownKeys, lastKeys], pedal: null, stud: false });
+  showPlaying(false);
   refresh(now());
   open(tab);
+  screen.focusHeading();
 
-  return () => { alive = false; stop(); el.onkeydown = null; ctx.sound.stopAll(); };
+  return () => { alive = false; stop(); drone?.quiet(); document.removeEventListener("keydown", shortcuts); ctx.sound.stopAll(); };
 }
 
 const legendKey = (kind) => s("svg", { width: 20, height: 12, "aria-hidden": "true" }, s("g", { class: "sk-block", "data-kind": kind }, rect(1.5, 1.5, 17, 9, "sk-shape", 2)));

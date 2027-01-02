@@ -82,6 +82,16 @@ export const rows = (list, { close = false, huge = false, two = false, name } = 
   return h("li", r.li ?? null, r.node ?? (r.href ? h("a", { href: r.href, "aria-current": current }, inner) : r.run ? h("button", { type: "button", "aria-pressed": r.on === undefined ? null : String(r.on), on: { click: r.run } }, inner) : h("div", { class: "row" }, inner)));
 }));
 
+/** Something that is on or off, in the shape of the light and dark switch. set() may give a promise of what it came to. */
+export function toggle(label, on, set) {
+  const el = h("button", { type: "button", class: "switch", role: "switch", "aria-checked": String(on), on: { click: async () => {
+    const next = el.getAttribute("aria-checked") !== "true";
+    el.setAttribute("aria-checked", String(next));
+    if ((await set(next)) === false) el.setAttribute("aria-checked", String(!next));
+  } } }, h("span", { class: "track" }), h("span", null, label));
+  return el;
+}
+
 /** A labelled field. Returns { el, input, fail(text) }. */
 export function field(label, { area = false, value = "", lines = 3, type = "text", options = null, hidden = false, ...props } = {}) {
   const id = `f${++ids}`, err = h("p", { class: "err", id: `${id}e`, role: "alert" });

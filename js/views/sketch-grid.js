@@ -3,7 +3,7 @@
 import { h } from "../ui.js";
 import { s, rect, line, musicText, size } from "./draw/svg.js";
 
-const GUTTER = 48, HEAD = 18, ROW = 28, EPS = 1e-6;
+const GUTTER = 64, HEAD = 24, ROW = 32, EPS = 1e-6;
 
 /**
  * model(width) → { rows: [{ label, quiet?, home? }], start, beats, cell, barBeats, firstBar,
@@ -12,7 +12,7 @@ const GUTTER = 48, HEAD = 18, ROW = 28, EPS = 1e-6;
  */
 export function createGrid({ label, model, onPick, onKey }) {
   const svg = s("svg", { "aria-hidden": "true", focusable: "false" });
-  const el = h("div", { class: "draw sk-grid", tabindex: "0", role: "application", "aria-label": label }, svg);
+  const el = h("div", { class: "draw sk-grid", "data-solid": "", tabindex: "0", role: "application", "aria-label": label }, svg);
   let m = null, width = 0, step = 1, head = null, cursor = null, at = null;
   const x = (beat) => GUTTER + (beat - m.start) * step;
 
@@ -34,13 +34,13 @@ export function createGrid({ label, model, onPick, onKey }) {
       if (row.quiet) svg.append(rect(GUTTER, y, W - GUTTER - 2, ROW, "sk-quiet"));
       if (row.home) svg.append(rect(0, y + 1, GUTTER - 2, ROW - 2, "sk-home", 3));
       svg.append(line(GUTTER, y + ROW, W - 2, y + ROW, "sk-line"));
-      svg.append(musicText(row.label, { x: GUTTER - 6, y: y + ROW / 2 + 4, size: 12, anchor: "end", cls: row.quiet ? "d-num" : "sk-name" }));
+      svg.append(musicText(row.label, { x: GUTTER - 6, y: y + ROW / 2 + 6, size: 17, anchor: "end", cls: row.quiet ? "d-num" : "sk-name" }));
     });
     for (let k = 0; k <= Math.round(m.beats / m.cell); k++) {
       const beat = m.start + k * m.cell, bar = Math.abs(beat / m.barBeats - Math.round(beat / m.barBeats)) < EPS;
       const whole = Math.abs(beat - Math.round(beat)) < EPS;
       svg.append(line(x(beat), HEAD, x(beat), bottom, bar ? "sk-bar" : whole ? "sk-beat" : "sk-step"));
-      if (bar && k * m.cell < m.beats - EPS) svg.append(s("text", { x: x(beat) + 4, y: 12, "font-size": 12, class: "d-num" }, String(Math.round(beat / m.barBeats) + 1)));
+      if (bar && k * m.cell < m.beats - EPS) svg.append(s("text", { x: x(beat) + 4, y: 17, "font-size": 17, class: "d-num" }, String(Math.round(beat / m.barBeats) + 1)));
     }
     for (const b of m.blocks) {
       const from = Math.max(b.at, m.start), to = Math.min(b.at + b.len, m.start + m.beats);

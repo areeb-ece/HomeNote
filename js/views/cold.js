@@ -3,7 +3,7 @@
 import rules from "../lib/content/rules.js";
 import { h, say } from "../ui.js";
 import { ask, bed, field, key, link, p, q } from "../keys.js";
-import { coldNote, coldStatus, quietLeft, recordCold } from "../lib/session/reference.js";
+import { coldNote, coldStatus, markOf, quietLeft, recordCold } from "../lib/session/reference.js";
 import { drillInfo } from "../lib/drills/contract.js";
 import { drillOf } from "../lib/drills/index.js";
 import { createRng } from "../lib/rng.js";
@@ -109,7 +109,7 @@ export function coldCheck(screen, ctx, { onDone, onCancel = null, top = [], from
   }
   // The microphone or a tuner said how close it was: the same three marks, with theirs chosen.
   function heard(at) {
-    const { cents } = last.result, off_ = Math.abs(cents), mark = last.how in { matched: 1, little: 1, far: 1 } ? last.how : off_ <= withinCents ? "matched" : off_ <= 100 ? "little" : "far";
+    const { cents } = last.result, off_ = Math.abs(cents), mark = markOf({ how: last.how, cents });
     const line = cents === null ? null : cents === 0 ? "Exactly on it." : `${off_} cents ${cents > 0 ? "high" : "low"}.`;
     truth(at.note);
     show({
