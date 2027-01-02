@@ -1,8 +1,8 @@
 // Play a phrase back: into the mic, or on the fretboard or piano on screen.
-import { h, block, clear } from "../../ui.js";
-import { createInput, button, status, srOnly, micLevel, toMidi } from "./shared.js";
-import { entry, slotRow } from "./slots.js";
-import { necks, keyboards } from "./neck.js";
+import { h } from "../../ui.js";
+import { bed, marked } from "../../keys.js";
+import { createInput, answerKey, micLevel, silence, toMidi } from "./shared.js";
+import { neck, keyboard } from "./neck.js";
 import { midiAt } from "../../lib/guitar.js";
 import { createOnsets, notesFrom } from "../../lib/listen/onset.js";
 import { detectPitch } from "../../lib/listen/pitch.js";
@@ -11,8 +11,6 @@ const SETTLE = 1.2; // seconds of nothing new before a full phrase is taken as f
 const PATIENCE = 6; // seconds without a note before saying it can't be heard
 const TAIL = 0.25; // the app's own sound dying away
 const RATES = [8000, 16000, 22050, 32000, 44100, 48000, 88200, 96000];
-const UNHEARD = "I couldn't hear that clearly. Start again nearer the mic, or use the screen.";
-const NOTHING = "Nothing heard yet. Play nearer the mic, or use the screen.";
 const KEEP = 3000; // frames, about a minute
 
 /**
@@ -46,111 +44,74 @@ function transcriber() {
   };
 }
 
+/** A dot for every note still to come, filled as they arrive. They count; they don't name. */
+function dots(count) {
+  const el = h("div", { class: "dots", role: "img" });
+  el.fill = (n) => { el.setAttribute("aria-label", `${n} of ${count} notes`); el.replaceChildren(...Array.from({ length: count }, (_, i) => h("i", { "data-on": i < n ? "" : null }))); };
+  el.fill(0);
+  return el;
+}
+
 export function play(pub, env) {
-  const input = createInput(env, "play"), { count } = pub.input;
-  const guitar = env.settings.instrument !== "keyboard";
-  const body = h("div", { class: "input-body" });
-  input.el.append(body);
-  let screen = !env.mic, soundEnd = Infinity, parts = null;
+  const input = createInput(env, "play"), { count } = pub.input, guitar = env.settings.instrument !== "keyboard", row = dots(count), err = h("p", { class: "err", role: "alert" });
+  let screen = !env.mic, soundEnd = Infinity, offs = [], list = [];
+  const quit = () => { for (const off of offs.splice(0)) off(); };
+  const swap = () => (env.mic ? answerKey(input, screen ? "Use the microphone" : guitar ? "Use the fretboard" : "Use the piano", () => { screen = !screen; build(); }) : null);
+  const under = (...keys) => { const all = [...keys, env.replayKey?.(), swap()].filter(Boolean); return bed(all.length, all, "row2"); };
 
   function onScreen() {
-    const box = entry(input, count, "Notes you've played", (list) => input.done({ notes: list }));
+    list = [];
+    row.fill(0);
     const pick = ({ note, midi, string, fret }) => {
-      if (box.list.length >= count) return;
-      env.sound.play([{ t: 0, dur: 0.6, notes: [note] }], { main: false, sound: "keys" });
-      box.push(midi ?? midiAt(string, fret));
+      if (!input.live || list.length >= count) return;
+      env.sing(note);
+      list.push(midi ?? midiAt(string, fret));
+      err.textContent = "";
+      row.fill(list.length);
     };
-    // the boxes count notes; they don't name them
-    const fill = box.row.fill;
-    box.row.fill = (list) => { fill(list); for (const li of box.row.children) if (li.hasAttribute("data-filled")) li.replaceChildren(h("span", { class: "input-dot" }), srOnly("note played")); };
-    box.row.fill(box.list);
-    const board = guitar ? necks(input, { maxFret: 5, leftHanded: env.settings.leftHanded, pick }) : keyboards(input, { octaves: 2, pick });
-    body.append(box.row, board, box.actions);
-    parts = { key: (e) => box.key(e), row: box.row };
+    const undo = answerKey(input, "Undo", () => { list.pop(); row.fill(list.length); });
+    input.beds.replaceChildren(guitar ? neck({ maxFret: 5, leftHanded: env.settings.leftHanded, pick }) : keyboard({ octaves: 2, pick }), under(undo));
+    input.stage.replaceChildren(row);
+    input.pedal = { label: "Check", go: true, run() { const left = count - list.length; if (left) err.textContent = `${left} more ${left === 1 ? "note" : "notes"} to play.`; else input.done({ notes: [...list] }); } };
+    input.keyBack = () => { list.pop(); row.fill(list.length); };
   }
 
   function byMic() {
-    const row = slotRow(count, "Notes heard");
-    const said = status("Wait for the phrase.");
     const level = micLevel(env.mic);
-    let take, lastNew = null, heardCount = 0, stop = null;
-    const again = button("Start again", () => { reset(); });
-    const enough = button("That's it", () => finish(true), { cls: "sd-btn sd-primary" });
-    function paint(n) {
-      [...row.children].forEach((li, i) => {
-        li.toggleAttribute("data-filled", i < n);
-        li.toggleAttribute("data-next", i === n);
-        li.replaceChildren(i < n ? h("span", { class: "input-dot" }) : "", srOnly(i < n ? "note heard" : "empty"));
-      });
-      block(enough, n ? "" : "Nothing heard yet");
-      block(again, n ? "" : "Nothing to clear");
-    }
-    function reset() {
-      take = transcriber();
-      lastNew = null;
-      heardCount = 0;
-      paint(0);
-      said.say("Your turn. Play it back.");
-    }
+    let take = transcriber(), lastNew = null, heard = 0;
+    const from = () => (soundEnd === Infinity ? undefined : soundEnd + TAIL);
+    const lost = (why) => { quit(); env.mute(why, { again: build, self: () => { screen = true; build(); }, label: guitar ? "Use the fretboard" : "Use the piano" }); };
     function finish(asked) {
       const { notes, attempts } = take.read();
       // fewer notes than strikes means some were too faint or muddy to name
-      if (notes.length < count && attempts > notes.length) { if (asked) said.say(UNHEARD); return; }
-      if (!notes.length) return;
+      if (notes.length < count && attempts > notes.length) { if (asked) lost("unclear"); return; }
+      if (!notes.length) { if (asked) err.textContent = "Nothing heard yet. Play nearer the microphone."; return; }
       input.done({ notes: notes.map((n) => toMidi(n.hz)) });
     }
-    take = transcriber();
-    paint(0);
-    let waited = true;
-    stop = input.listen((frame) => {
-      if (frame.t < soundEnd + TAIL) { waited = true; return; }
-      if (waited) { waited = false; lastNew = frame.t; if (!heardCount) said.say("Your turn. Play it back."); }
+    row.fill(0);
+    input.stage.replaceChildren(row, level);
+    input.beds.replaceChildren(under(answerKey(input, "Start again", () => { take = transcriber(); heard = 0; lastNew = null; row.fill(0); })));
+    input.pedal = { label: "That’s it", go: true, run: () => finish(true) };
+    offs.push(level.destroy, silence(env.mic, () => { if (!heard) lost("silent"); }, from), input.listen((frame) => {
+      if (!(frame.t >= soundEnd + TAIL)) return;
+      lastNew ??= frame.t;
       take.push(frame);
-      const { notes } = take.read();
-      const n = Math.min(notes.length, count);
-      if (notes.length !== heardCount) { heardCount = notes.length; lastNew = frame.t; paint(n); if (n) said.say(`${n} of ${count} heard.`); }
+      const { notes, attempts } = take.read(), n = Math.min(notes.length, count);
+      if (notes.length !== heard) { heard = notes.length; lastNew = frame.t; err.textContent = ""; row.fill(n); }
       if (notes.length >= count && frame.t - lastNew >= SETTLE) finish(false);
-      else if (notes.length < count && frame.t - lastNew >= PATIENCE) {
-        // thinking between notes is fine; only say something when a note got lost or none came
-        const { attempts } = take.read();
-        if (attempts > notes.length) said.say(UNHEARD); else if (!notes.length) said.say(NOTHING);
-      }
-    });
-    body.append(row, level, said, h("div", { class: "actions input-actions" }, again, enough));
-    const off = () => { stop(); level.destroy(); };
-    input.onDestroy(off);
-    parts = { key: () => false, row, off };
+      // thinking between notes is fine; only say something when a note got lost
+      else if (notes.length < count && frame.t - lastNew >= PATIENCE && attempts > notes.length) lost("unclear");
+    }));
   }
-
-  function build() {
-    parts?.off?.();
-    clear(body);
-    if (screen) onScreen(); else byMic();
-    if (env.mic) {
-      const what = guitar ? "fretboard" : "piano";
-      body.append(button(screen ? "Use the mic" : `Use the ${what} on screen`, () => { screen = !screen; build(); }, { cls: "sd-btn sd-ghost input-swap" }));
-    }
-  }
-
-  input.onLock(() => {
-    parts?.off?.();
-    // the neck or keys stay to be read; what was only for listening goes
-    for (const el of body.querySelectorAll(screen ? ".input-swap" : ".input-swap, .meter, .input-status, .input-actions")) el.remove();
-  });
-  input.keys((e) => parts?.key(e) ?? false);
+  function build() { quit(); input.keyBack = null; if (screen) onScreen(); else byMic(); input.changed(); }
+  input.onLock(quit);
+  input.onDestroy(quit);
+  input.keys((e) => { if (e.key !== "Backspace" || !input.keyBack) return false; input.keyBack(); return true; });
   build();
   return {
-    input,
-    start(handle) {
-      soundEnd = handle ? handle.startTime + handle.seconds : -Infinity;
-    },
-    reveal({ given, result }) {
-      input.lock();
-      if (!result?.notes) return;
-      // the phrase as numbers: what was played, and what it should have been where it differs
-      const row = slotRow(result.notes.length, "Your phrase");
-      row.mark(result.notes);
-      if (parts?.row) parts.row.replaceWith(row); else body.prepend(row);
-    },
+    input, err,
+    start(handle) { soundEnd = handle ? handle.startTime + handle.seconds : -Infinity; },
+    // the phrase as numbers: what it was, and what was played where it differs
+    reveal: ({ result }) => (result?.notes ? { under: marked(result.notes.map((n) => ({ was: n.wanted ?? null, yours: n.given ?? null, right: n.right }))) } : {}),
   };
 }

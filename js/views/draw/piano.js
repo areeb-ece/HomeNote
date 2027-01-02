@@ -63,12 +63,12 @@ export function piano({ from = "C4", to = "B4", marks = [], label, onPick = null
   }
 
   fit(el, (px) => {
-    const min = input ? 40 : 26, pad = 2;
+    const min = input ? 40 : 30, pad = 2;
     const w = Math.max(min, Math.min(44, Math.floor((px - pad * 2) / count)));
     const height = input ? 150 : 112, bw = Math.round(w * 0.64), bh = Math.round(height * 0.6);
     const W = count * w + pad * 2, H = height + pad * 2;
     const box = (k) => (k.black ? { x: pad + k.at * w - bw / 2, y: pad, w: bw, h: bh } : { x: pad + k.at * w, y: pad, w, h: height });
-    layout = { W, H, box, r: Math.min(11, w / 2 - 2) };
+    layout = { W, H, box, r: Math.min(14, w / 2 - 1) };
     back.replaceChildren();
     for (const k of [...keys].sort((a, b) => a.black - b.black)) {
       const b = box(k);

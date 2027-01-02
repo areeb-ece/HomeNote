@@ -1,34 +1,22 @@
-// "Start here": a few cards for someone who has never studied theory. Shown at the start of
-// the first run, and always open from the course map.
-import { h, clear } from "../ui.js";
+// "Start here": a few cards for someone who has never studied theory, one a screen. Shown at
+// the start of the first visit, and always open from Course and Settings.
+import { h } from "../ui.js";
+import { ask, bed, key, p, q } from "../keys.js";
 import primer from "../lib/content/primer.js";
 import { soundEvents } from "../lib/sound-text.js";
-import { say, playButton } from "./bits.js";
 
-/** @param {{ onDone(): void, doneLabel: string }} o */
-export function primerCards(el, ctx, { onDone, doneLabel }) {
+/** @param {{ top?, onDone(): void, doneLabel: string, skip?: { label, run } }} o */
+export function primerCards(screen, ctx, { top, onDone, doneLabel, skip = null }) {
   const { cards } = primer;
-  const body = h("section", { class: "stack", tabindex: "-1" });
-  const back = h("button", { type: "button", class: "sd-btn", text: "Back" }), next = h("button", { type: "button", class: "sd-btn sd-primary" });
-  let at = 0;
-  const show = (i, focus = true) => {
-    at = i;
+  const show = (i) => {
     ctx.sound.stopAll();
-    const c = cards[i];
-    clear(body).append(h("h2", { text: c.title }), ...c.text.map((p) => h("p", null, say(p))));
-    if (c.hear) {
-      const play = (k, label) => playButton({ label, big: true, start: async (done) => { const { events, seconds } = soundEvents(c.hear[k]); return ctx.sound.play(events, { seconds, onEnd: done }); } });
-      const both = [play("a", "First"), play("b", "Second")];
-      for (const b of both) b.addEventListener("click", () => { for (const o of both) if (o !== b) o.quiet(); }, true);
-      const answer = h("p", { "aria-live": "polite" }), show = h("button", { type: "button", class: "sd-btn", text: "Show the answer", on: { click: () => { answer.replaceChildren(say(c.hear.answer)); show.remove(); } } });
-      body.append(h("p", { class: "lead" }, say(c.hear.ask)), h("div", { class: "keys-two" }, both), show, answer);
-    }
-    back.hidden = i === 0;
-    next.textContent = i === cards.length - 1 ? doneLabel : "Next";
-    if (focus) { body.focus({ preventScroll: true }); scrollTo(0, 0); }
+    const c = cards[i], last = i === cards.length - 1, next = { label: last ? doneLabel : "Next", go: true, run: () => (last ? onDone() : show(i + 1)) };
+    const back = i > 0 ? key("Back", { run: () => show(i - 1) }) : skip && key(skip.label, { run: skip.run });
+    if (!c.hear) { screen.show({ top, stage: h("div", { class: "pad say" }, h("h1", { text: c.title }), c.text.map((t) => p(t))), keys: back ? bed(1, [back], "low") : [], pedal: next }); return; }
+    const play = (k, label) => key(label, { run: () => { const { events, seconds } = soundEvents(c.hear[k]); ctx.sound.play(events, { seconds }); } });
+    const keys = () => [bed(2, [play("a", "First"), play("b", "Second")]), bed(1, [back], "row2")];
+    const listen = () => screen.show({ stage: ask(c.hear.ask), keys: keys(), pedal: { label: "Show the answer", go: true, run: () => screen.show({ stage: ask(c.hear.ask, q(c.hear.answer)), keys: keys(), pedal: next, focus: "none", say: c.hear.answer }) } });
+    screen.show({ top, stage: h("div", { class: "pad say" }, h("h1", { text: c.title }), c.text.map((t) => p(t))), keys: bed(1, [back], "low"), pedal: { label: "Hear it", go: true, run: listen } });
   };
-  back.addEventListener("click", () => show(at - 1));
-  next.addEventListener("click", () => (at === cards.length - 1 ? onDone() : show(at + 1)));
-  el.append(body, h("div", { class: "actions end" }, back, next));
-  show(0, false);
+  show(0);
 }

@@ -2,7 +2,7 @@
 // that a damaged backup is refused with a reason instead of half loaded.
 import { isDay } from "../date.js";
 
-export const SCHEMA = 2;
+export const SCHEMA = 3;
 export const SESSION_MINUTES = [5, 20, 30, 50, 70];
 export const KEEP_ANSWERS = 500;
 
@@ -13,6 +13,7 @@ export const newState = () => ({
     instrument: "guitar", leftHanded: false, minutes: 50, mic: false, headphones: true,
     latency: null,              // { ms, device, at } once calibrated
     sounds: [],                 // sounds the person turned off; empty = all in use
+    goOn: true,                 // drills and parts go on by themselves
   },
   setUp: false,                 // first run finished or skipped
   position: { week: 1, day: 1, part: 1 }, // counted in finished sessions; part 2 only in split lessons
@@ -73,7 +74,7 @@ const document_ = shape({
   schema: int(SCHEMA, SCHEMA),
   settings: shape({
     instrument: oneOf("guitar", "keyboard"), leftHanded: bool, minutes: oneOf(...SESSION_MINUTES), mic: bool, headphones: bool,
-    latency: maybe(shape({ ms: num, device: text, at: num })), sounds: list(text),
+    latency: maybe(shape({ ms: num, device: text, at: num })), sounds: list(text), goOn: bool,
   }),
   setUp: bool,
   position: shape({ week: int(1, 32), day: int(1, 7), part: int(1, 2) }),

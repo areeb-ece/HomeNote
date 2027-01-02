@@ -3,7 +3,7 @@
 
 const PLAIN = ["today", "session", "practice", "song", "sketch", "course", "reference", "progress", "settings", "start"];
 /** Screens that take one more segment, and what it is called. */
-const DETAIL = { lesson: "id", practice: "drillId", song: "id", sketch: "id" };
+const DETAIL = { lesson: "id", practice: "drillId", song: "id", sketch: "id", unit: "id", drills: "group", progress: "part", reference: "part", settings: "part" };
 
 const today = () => ({ name: "today", params: {} });
 const decode = (s) => { try { return decodeURIComponent(s); } catch (e) { return ""; } };

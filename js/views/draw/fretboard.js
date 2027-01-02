@@ -14,9 +14,9 @@ const STRINGS = [1, 2, 3, 4, 5, 6]; // top row to bottom row
 export function fretboard({ marks = [], from = 0, to = 5, leftHanded = false, label, onPick = null, strings = STRINGS }) {
   const input = !!onPick;
   const { el, svg, body } = frame("fret", label);
-  const gap = input ? 44 : 28;
+  const gap = input ? 44 : 34;
   const first = from === 0 ? 1 : from, frets = to - first + 1;
-  const open = from === 0 ? (input ? 44 : 30) : 8;
+  const open = from === 0 ? (input ? 44 : 38) : 8;
   const tall = STRINGS.map((string) => (strings.includes(string) ? gap : gap / 2));
   let current = marks, layout = null;
   const back = s("g"), front = s("g");
@@ -68,19 +68,19 @@ export function fretboard({ marks = [], from = 0, to = 5, leftHanded = false, la
 
   fit(el, (px) => {
     const pad = 6, top = 4;
-    const cell = Math.max(input ? 46 : 32, Math.min(64, Math.floor((px - open - pad * 2) / frets)));
-    const W = pad * 2 + open + cell * frets, H = top + tall.reduce((a, b) => a + b) + 20;
+    const cell = Math.max(input ? 46 : 38, Math.min(64, Math.floor((px - open - pad * 2) / frets)));
+    const W = pad * 2 + open + cell * frets, H = top + tall.reduce((a, b) => a + b) + 24;
     const flip = (v) => (leftHanded ? W - v : v);
     const nut = pad + open;
     // the middle of a fret's cell; fret 0 sits left of the nut
     const x = (fret) => flip(fret === 0 ? pad + open / 2 : nut + (fret - first + 0.5) * cell);
     const y = (string) => tall.slice(0, string - 1).reduce((a, b) => a + b, top) + tall[string - 1] / 2;
-    layout = { x, y, r: input ? 13 : 11, W };
+    layout = { x, y, r: 15, W };
     back.replaceChildren();
     for (let f = first; f <= to; f++) {
       // between two strings: the middle pair, or the pairs either side of it at 12
       if (DOTS.includes(f)) for (const a of f === 12 ? [2, 4] : [3]) back.append(circle(x(f), (y(a) + y(a + 1)) / 2, 4.5, "d-inlay"));
-      back.append(s("text", { x: x(f), y: H - 5, class: "d-num", "text-anchor": "middle", "font-size": 13 }, f));
+      back.append(s("text", { x: x(f), y: H - 5, class: "d-num", "text-anchor": "middle", "font-size": 17 }, f));
     }
     for (let i = 0; i <= frets; i++) {
       const at = flip(nut + i * cell), isNut = i === 0 && from === 0;

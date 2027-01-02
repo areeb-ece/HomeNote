@@ -1,38 +1,47 @@
 // Tap along with 16 clicks, so the app knows how late this device's sound arrives.
-import { h, clear } from "../ui.js";
+import { h } from "../ui.js";
+import { ask, bed, p } from "../keys.js";
 import rules from "../lib/content/rules.js";
 import { estimateLatency } from "../lib/listen/latency.js";
 import { createTaps } from "../audio/taps.js";
+import { padKey } from "./inputs/tap.js";
 
 const { clicks, bpm } = rules.calibration, BEAT = 60 / bpm;
 
-/** @param {{ onDone?(): void }} o @returns clean-up */
-export function calibration(el, ctx, { onDone } = {}) {
-  const { store, sound } = ctx, pad = h("button", { type: "button", class: "answer-key pad", text: "Tap here" }), out = h("div", { class: "stack", role: "status" }), box = h("div", { class: "stack" });
-  let taps = null, handle = null;
-  const button = (text, run, primary) => h("button", { type: "button", class: primary ? "sd-btn sd-primary" : "sd-btn", text, on: { click: run } });
-  const settings = () => store.state.saved.settings;
-  const known = () => (settings().latency ? `Taps are corrected by ${Math.round(settings().latency.ms)} ms on this device.` : "Not measured yet.");
+/**
+ * @param {{ top?, done: { label: string, run(): void }, keys?: Node[] }} o
+ *   done: the way on once it is measured. keys: what else can be done instead
+ * @returns clean-up
+ */
+export function calibration(screen, ctx, { top, done, keys = [] }) {
+  const { store, sound } = ctx, settings = () => store.state.saved.settings;
+  let taps = null, handle = null, alive = true;
 
   async function go() {
-    clear(box).append(h("p", { class: "lead", text: `Tap with each of the ${clicks} clicks, on the pad or with the space bar.` }), pad);
-    out.textContent = "";
+    const pad = padKey("Tap with the clicks");
+    screen.show({ top, stage: ask(`Tap with each of the ${clicks} clicks.`), keys: bed(1, [pad], "pad1"), pedal: { label: "Stop", run: () => { taps?.destroy(); taps = null; handle?.stop(); handle = null; ready(); } }, focus: pad });
+    pad.addEventListener("pointerdown", () => pad.flash());
     taps = createTaps({ target: pad, toAudioTime: sound.toAudioTime, latencyMs: 0 });
-    handle = await sound.play(Array.from({ length: clicks }, (_, i) => ({ t: i * BEAT, dur: BEAT, hit: i % 4 ? "x" : "X", sound: "click" })), { delay: 0.8, seconds: clicks * BEAT + 0.3, onEnd: finish });
-    if (handle) taps.start(); else { taps.destroy(); ready(); }
+    const mine = taps, got = await sound.play(Array.from({ length: clicks }, (_, i) => ({ t: i * BEAT, dur: BEAT, hit: i % 4 ? "x" : "X", sound: "click" })), { delay: 0.8, seconds: clicks * BEAT + 0.3, onEnd: () => { if (taps === mine) finish(); } });
+    if (!alive || taps !== mine) { got?.stop(); return; }
+    handle = got;
+    if (handle) taps.start(); else { taps.destroy(); taps = null; ready(); }
   }
   function finish() {
     const got = taps.stop(), r = estimateLatency(Array.from({ length: clicks }, (_, i) => handle.startTime + i * BEAT), got);
     taps.destroy(); taps = null;
     if (r.ok) store.patch("saved", { settings: { ...settings(), latency: { ms: Math.round(r.ms), device: "", at: Date.now() } } });
-    ready(r.ok ? "" : r.why === "few" ? "Too few taps came through to measure. Try again, tapping every click." : "The taps were too uneven to measure. Listen to a few clicks first, then join in.");
-    if (r.ok) onDone?.();
+    ready(r.ok ? "" : r.why === "few" ? "Too few taps came through. Tap every click." : "The taps were too uneven to measure. Listen to a few clicks first, then join in.");
   }
   function ready(problem = "") {
-    clear(box).append(h("p", { text: known() }), h("div", { class: "actions" }, button(settings().latency ? "Measure again" : "Start", go, true)));
-    out.textContent = problem;
+    const known = settings().latency, again = { label: known ? "Measure again" : "Start", go: true, run: go };
+    screen.show({
+      top, stage: ask(problem ? "Try that again." : known ? "Your taps are corrected." : "How late does sound reach you?", p(problem || (known ? `By ${Math.round(known.ms)} ms on this device. Measure it again for other headphones or speakers.` : "It is always a little late, most of all over Bluetooth. This measures it, so your rhythm is marked fairly."))),
+      keys: known && !problem ? bed(keys.length + 1, [...keys, keyOf(again)], "low") : keys.length ? bed(keys.length, keys, "low") : bed(1, [keyOf(done)], "low"),
+      pedal: known && !problem ? { ...done, go: true } : again, say: problem,
+    });
   }
-  el.append(box, out);
+  const keyOf = ({ label, run }) => h("button", { type: "button", class: "key", text: label, on: { click: run } });
   ready();
-  return () => { taps?.destroy(); handle?.stop(); };
+  return () => { alive = false; taps?.destroy(); taps = null; handle?.stop(); };
 }

@@ -20,7 +20,7 @@ function clefShape(clef) {
     path(BASS, "d-clef"), path("M12.6 1C18.6 1 22 5.6 21.8 12.4", "d-clef d-swell"),
     circle(6, 11, 3.8, "d-ink"), circle(27.5, 5, 2.4, "d-ink"), circle(27.5, 15, 2.4, "d-ink"));
   return s("g", null, path(TREBLE, "d-clef"), path(TREBLE_SWELL, "d-clef d-swell"), circle(11.6, 51.2, 3.2, "d-ink"),
-    clef === "treble8" ? s("text", { x: 14.5, y: 70, "font-size": 14, class: "d-ottava", "text-anchor": "middle" }, "8") : null);
+    clef === "treble8" ? s("text", { x: 14.5, y: 72, "font-size": 17, class: "d-ottava", "text-anchor": "middle" }, "8") : null);
 }
 
 // One token per written symbol: a length with no single symbol becomes tied ones.
@@ -231,13 +231,13 @@ function drawSystem(tokens, { clef, sig, meter, width: W, startX, last, highligh
     const y = up ? Math.min(0, ...edge) - 8 : Math.max(40, ...edge) + 8;
     const x1 = a.stemX ?? a.x - 5, x2 = b.stemX ?? b.x + 5, mid = (x1 + x2) / 2;
     const beamed = a.beam && group.every((t) => t.beam === a.beam) && a.beam.length === group.length;
-    const ty = beamed ? (a.tip + b.tip) / 2 + (up ? -6 : 16) : y + 4.5;
-    g.append(s("text", { x: mid, y: ty, class: "d-tuplet", "text-anchor": "middle", "font-size": 13 }, "3"));
+    const ty = beamed ? (a.tip + b.tip) / 2 + (up ? -6 : 19) : y + 6;
+    g.append(s("text", { x: mid, y: ty, class: "d-tuplet", "text-anchor": "middle", "font-size": 17 }, "3"));
     if (!beamed) {
       const h = up ? 5 : -5;
-      g.append(path(`M${x1 - 4} ${y + h}V${y}H${mid - 8}M${mid + 8} ${y}H${x2 + 4}V${y + h}`, "d-bracket"));
+      g.append(path(`M${x1 - 4} ${y + h}V${y}H${mid - 10}M${mid + 10} ${y}H${x2 + 4}V${y + h}`, "d-bracket"));
     }
-    reach(ty - 12, ty + 2);
+    reach(ty - 14, ty + 2);
     group = []; sum = 0;
   };
   for (const t of tokens) {

@@ -1,7 +1,8 @@
 // Chord symbols written one at a time under their numerals: letter, flat or sharp, type.
-import { h } from "../../ui.js";
-import { createInput, button, srOnly } from "./shared.js";
-import { entry, show } from "./slots.js";
+import { h, say } from "../../ui.js";
+import { bed, big, marked } from "../../keys.js";
+import { createInput, answerKey } from "./shared.js";
+import { entry } from "./entry.js";
 import { numeralFace } from "./numerals.js";
 import { LETTERS } from "../../lib/note.js";
 
@@ -9,14 +10,11 @@ const WORDS = { m: "minor", "°": "diminished", "+": "augmented", 7: "seventh", 
 const SIGNS = { "": "", b: " flat", bb: " double flat", "#": " sharp", "##": " double sharp" };
 const parts = (symbol) => /^([A-G])(bb|##|b|#|)(.*)$/.exec(symbol).slice(1);
 
-// "C#m" drawn with its sign, and said as "C sharp minor".
+// "C#m" shown with its sign, and said as "C sharp minor".
 function symbolFace(symbol) {
   const [letter, acc, quality] = parts(symbol);
-  return h("span", null,
-    h("span", { "aria-hidden": "true" }, show(symbol)),
-    srOnly(`${letter}${SIGNS[acc]} ${WORDS[quality] ?? quality}`.trim()));
+  return h("span", null, h("span", { "aria-hidden": "true" }, say(symbol)), h("span", { class: "sr-only", text: `${letter}${SIGNS[acc]} ${WORDS[quality] ?? quality}`.trim() }));
 }
-
 // One step flatter or sharper, never past a double.
 const bend = (step) => (symbol) => {
   const [letter, acc, quality] = parts(symbol);
@@ -31,19 +29,13 @@ const toggle = (q) => (symbol) => {
 
 export function chordNames(pub, env) {
   const input = createInput(env, "chordNames"), { count } = pub.input, { numerals } = pub.show;
-  const box = entry(input, count, "Your chords", (list) => input.done(list), {
-    draw: symbolFace, wrap: true, head: (i) => h("span", { class: "input-cap" }, numeralFace(numerals[i])),
-  });
-  const letters = new Map([...LETTERS].map((l) => [l, button(l, () => box.push(l), { cls: "answer-key" })]));
-  const [flat, sharp] = [["♭", -1, "Flat"], ["♯", 1, "Sharp"]].map(([sign, step, word]) =>
-    button([h("span", { "aria-hidden": "true" }, show(sign)), srOnly(word)], () => box.change(bend(step)), { cls: "answer-key" }));
-  const types = new Map(pub.input.qualities.filter(Boolean).map((q) =>
-    [q, button([h("span", { "aria-hidden": "true" }, q), h("small", null, WORDS[q] ?? q)], () => box.change(toggle(q)), { cls: "answer-key input-type" })]));
-  input.el.append(box.row,
-    h("div", { class: "input-letters", role: "group", "aria-label": "Note names" }, [...letters.values()]),
-    h("div", { class: "input-signs", role: "group", "aria-label": "Sharp, flat and chord type" }, flat, sharp, [...types.values()]),
-    h("p", { class: "input-hint", text: "Typing: b makes the last chord flat, Shift+B is the note B. m is minor, o is diminished." }),
-    box.actions);
+  const box = entry(input, { count, label: "Your chords", what: "chords", commit: (list) => input.done(list), draw: symbolFace, head: (i) => numeralFace(numerals[i]) });
+  const letters = new Map([...LETTERS].map((l) => [l, answerKey(input, big(l), () => box.push(l), { data: { key: l } })]));
+  const flat = answerKey(input, big("♭"), () => box.change(bend(-1)), { name: "flat" }), sharp = answerKey(input, big("♯"), () => box.change(bend(1)), { name: "sharp" });
+  const types = new Map(pub.input.qualities.filter(Boolean).map((q) => [q, answerKey(input, big(q), () => box.change(toggle(q)), { name: WORDS[q] ?? q, data: { type: q } })]));
+  const under = [flat, sharp, ...types.values(), box.undoKey];
+  input.beds.append(bed(7, [...letters.values()], "letters"), bed(under.length, under, "row2"));
+  input.stage.append(box.el);
   // "b" flattens the last chord when there is one; with nothing entered, or with Shift, it is B.
   input.keys((e) => {
     if (e.key === "b" && box.list.length) { flat.click(); return true; }
@@ -55,10 +47,7 @@ export function chordNames(pub, env) {
     return box.key(e);
   });
   return {
-    input,
-    reveal({ given, result }) {
-      input.lock();
-      box.row.mark(result.notes.map((n, i) => ({ wanted: n.wanted, given: given?.[i] ?? null, right: n.right })));
-    },
+    input, err: box.err,
+    reveal: ({ given, result }) => ({ under: marked(result.notes.map((n, i) => ({ was: n.wanted, yours: given?.[i] ?? null, right: n.right }))) }),
   };
 }

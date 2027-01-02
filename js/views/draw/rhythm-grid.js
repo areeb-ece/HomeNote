@@ -24,19 +24,17 @@ export function rhythmGrid({ pattern, label, counts = true }) {
     ? Array(total % pattern.beats ? 1 : pattern.beats).fill(total % pattern.beats ? total : total / pattern.beats)
     : Array.from({ length: pattern.bars }, () => groupsOf(pattern)).flat();
   const perBar = poly ? groups.length : groups.length / pattern.bars;
-  const rowH = poly ? 30 : 40, H = layers.length * rowH + (counts ? 20 : 0);
+  const rowH = poly ? 30 : 40, H = layers.length * rowH + (counts ? 24 : 0);
   let current = null;
 
   function mark() {
     for (const c of body.querySelectorAll("[data-step]")) c.toggleAttribute("data-current", +c.getAttribute("data-step") === current);
   }
 
-  // Rows of whole bars if they fit, else of halves, else of single groups.
-  function rows(cell, avail) {
+  function rows(cell, cut, avail) {
     const width = (list) => list.reduce((a, g) => a + g.steps * cell + GAP, -GAP);
     let at = 0;
     const all = groups.map((steps, i) => { const g = { steps, start: at, barStart: i % perBar === 0 }; at += steps; return g; });
-    const cut = [perBar, perBar / 2, perBar / 4, 1].find((n) => Number.isInteger(n) && all.every((_, i) => i % n || width(all.slice(i, i + n)) <= avail)) ?? 1;
     const out = [[]];
     for (let i = 0; i < all.length; i += cut) {
       const chunk = all.slice(i, i + cut), row = out[out.length - 1];
@@ -48,11 +46,13 @@ export function rhythmGrid({ pattern, label, counts = true }) {
 
   fit(el, (px) => {
     const pad = 4, avail = px - pad * 2;
-    const min = !counts ? 14 : words.some((w) => w.length > 2) ? 23 : 18;
-    // as wide as one bar allows, between a readable count and a comfortable block
-    const bar = groups.slice(0, perBar), barSteps = bar.reduce((a, b) => a + b, 0);
-    const cell = Math.max(min, Math.min(40, Math.floor((avail - GAP * (perBar - 1)) / barSteps)));
-    const { list, width } = rows(cell, avail);
+    // Wide enough for two counts next to each other.
+    const min = !counts ? 14 : Math.ceil(Math.max(...words.slice(1).map((w, i) => w.length + words[i].length)) * 4.9 + 4);
+    // Rows of whole bars if they fit, else of halves, else of single groups, as wide as there is room for.
+    const cellFor = (n) => Math.floor((avail - GAP * (n - 1)) / Math.max(...groups.map((_, i) => (i % n ? 0 : groups.slice(i, i + n).reduce((a, b) => a + b, 0)))));
+    const cut = [perBar, perBar / 2, perBar / 4, 1].find((n) => Number.isInteger(n) && cellFor(n) >= min) ?? 1;
+    const cell = Math.max(min, Math.min(40, cellFor(cut)));
+    const { list, width } = rows(cell, cut, avail);
     const W = width + pad * 2;
     body.replaceChildren();
     list.forEach((row, r) => {
@@ -65,7 +65,7 @@ export function rhythmGrid({ pattern, label, counts = true }) {
           const col = s("g", { class: "d-step", "data-step": i });
           col.append(rect(x + 1, y0 + 1, cell - 2, H - 2, "d-cursor", 3));
           layers.forEach((steps, l) => draw(col, steps, i, x, y0 + l * rowH, cell, l, g));
-          if (words) col.append(s("text", { x: x + cell / 2, y: y0 + layers.length * rowH + 16, class: "d-num", "text-anchor": "middle", "font-size": 12 }, words[i]));
+          if (words) col.append(s("text", { x: x + cell / 2, y: y0 + layers.length * rowH + 19, class: "d-num", "text-anchor": "middle", "font-size": 17 }, words[i]));
           body.append(col);
         }
         x += GAP;

@@ -1,176 +1,91 @@
-// Map the sections: a strip of bars to mark while the music plays, and a list to tidy afterwards.
-import { h, icon, block, isBlocked } from "../../ui.js";
-import { createInput, button, status, srOnly } from "./shared.js";
+// Map the sections: the bars of the song on the stage, and a letter for each place a new
+// section starts. Pick a bar and press its letter, or press a letter as the music gets there.
+import { h, icon } from "../../ui.js";
+import { bed, big } from "../../keys.js";
+import { createInput, answerKey } from "./shared.js";
 
-const WIDE = "(min-width: 1000px)";
-const barsText = (s, end) => (end - s.start === 1 ? `Bar ${s.start + 1}` : `Bars ${s.start + 1}-${end}`);
+const LINE = 4;
+const barsText = (start, end) => (end - start === 1 ? `Bar ${start + 1}` : `Bars ${start + 1} to ${end}`);
 
 export function sections(pub, env) {
   const input = createInput(env, "sections"), { bars, barSeconds, letters } = pub.input;
-  let next = 1, zero = null, length = 0, now = -1, stopClock = null, roving = 0;
-  let list = [{ id: 0, start: 0, letter: letters[0] }];
-  const said = status(), why = h("p", { class: "input-status", role: "status" });
+  let list = [{ start: 0, letter: letters[0] }], past = [], picked = null, now = -1, zero = null, length = 0, stopClock = null, roving = 0;
+  const said = h("p", { class: "sr-only", role: "status" }), err = h("p", { class: "err", role: "alert" });
   const at = (bar) => list.findLast((s) => s.start <= bar);
-  const endOf = (i) => list[i + 1]?.start ?? bars;
 
-  /* ── changes ── */
-  const freeLetter = (before) => letters.find((l) => !list.some((s) => s.letter === l)) ?? letters.find((l) => l !== before);
-  function add(bar) {
-    const s = { id: next++, start: bar, letter: freeLetter(at(bar).letter) };
-    list = [...list, s].sort((a, b) => a.start - b.start);
-    said.say(`Section ${s.letter} starts at bar ${bar + 1}.`);
-    draw();
-  }
-  function remove(s) {
-    list = list.filter((x) => x !== s);
-    said.say(`Start at bar ${s.start + 1} removed.`);
-    draw(`bar-${s.start}`);
-  }
-  function move(s, by) {
-    const i = list.indexOf(s), to = s.start + by;
-    if (to <= list[i - 1].start || to >= endOf(i)) return;
-    s.start = to;
-    said.say(`Section ${s.letter} now starts at bar ${to + 1}.`);
-    draw();
-  }
-  function setLetter(s, letter) {
-    s.letter = letter;
-    said.say(`${barsText(s, endOf(list.indexOf(s)))}: section ${letter}.`);
-    draw();
-  }
-  function toggle(bar) {
-    roving = bar;
-    if (bar === 0) { said.say("Bar 1 always starts a section."); draw(); return; }
-    const s = list.find((x) => x.start === bar);
-    if (s) remove(s); else add(bar);
-  }
-
-  /* ── the strip and the playhead ── */
-  const cells = Array.from({ length: bars }, (_, i) => h("button", { type: "button", class: "form-bar", "data-id": `bar-${i}`, "data-bar": i, on: { click: () => { if (!input.locked) toggle(i); } } },
-    h("span", { class: "form-num", "aria-hidden": "true", text: String(i + 1) }), h("span", { class: "form-letter", "aria-hidden": "true" })));
-  const strip = h("div", { class: "form-strip", role: "group", "aria-label": "Bars of the song. Press a bar to start a section there." }, cells);
+  const cells = Array.from({ length: bars }, (_, i) => h("button", { type: "button", "data-bar": i, on: { click: () => choose(i) } }, h("span", { text: String(i + 1) }), h("b")));
+  const grid = h("div", { class: "barmap", role: "group", "aria-label": "Bars of the song", "data-solid": "" }, cells);
   const elapsed = () => (zero === null ? -1 : env.sound.now() - zero - (env.latencyMs ?? 0) / 1000);
   const playing = () => zero !== null && elapsed() < length;
-  const big = button("New section", press, { cls: "sd-btn form-new" });
-  function press() {
-    if (!playing()) { said.say("The music isn't playing. Press a bar below instead."); return; }
-    // the nearer bar line, so a press half a bar early or late still lands on it
-    const bar = Math.min(bars - 1, Math.max(0, Math.round(elapsed() / barSeconds)));
-    if (list.some((s) => s.start === bar)) said.say(`Bar ${bar + 1} already starts a section.`);
-    else add(bar);
-  }
-  function head() {
-    const t = zero === null ? -1 : env.sound.now() - zero, bar = t >= 0 && t < length ? Math.floor(t / barSeconds) : -1;
-    if (bar !== now) {
-      cells[now]?.removeAttribute("aria-current");
-      cells[bar]?.setAttribute("aria-current", "true");
-      now = bar;
-    }
-    block(big, playing() && !input.locked ? "" : "The music isn't playing");
-  }
-  const halt = () => { stopClock?.(); stopClock = null; zero = null; head(); };
-  function start(handle) {
-    if (!handle || input.locked) return;
-    stopClock?.();
-    zero = handle.startTime;
-    length = handle.seconds;
-    stopClock = input.every(50, () => (env.sound.now() - zero >= length ? halt() : head()));
-    head();
-  }
 
-  /* ── the list of sections ── */
-  const rows = h("ol", { class: "form-rows", "aria-label": "Your sections" });
-  function row(s, i) {
-    const name = barsText(s, endOf(i)), low = name.toLowerCase();
-    const small = (id, label, pic, run) => button(null, run, { cls: "sd-btn form-small", pic, "data-id": `${id}-${s.id}`, "aria-label": label });
-    const seg = h("div", { class: "sd-seg", role: "group", "aria-label": `Letter for ${low}` }, letters.map((l) =>
-      h("button", { type: "button", "data-id": `${l}-${s.id}`, "aria-pressed": String(s.letter === l), text: l, on: { click: () => { if (!input.locked) setLetter(s, l); } } })));
-    const earlier = i && small("earlier", `Start ${low} a bar earlier`, "prev", () => move(s, -1));
-    const later = i && small("later", `Start ${low} a bar later`, "next", () => move(s, 1));
-    if (earlier) {
-      block(earlier, s.start - 1 <= list[i - 1].start ? "Another section starts there" : "");
-      block(later, s.start + 1 >= endOf(i) ? "Another section starts there" : "");
-    }
-    const tools = i ? h("div", { class: "form-moves" }, earlier, later, small("remove", `Remove the start of ${low}`, "close", () => remove(s))) : "";
-    return h("li", { class: "form-row" }, h("div", { class: "form-row-head" }, h("span", { text: name }), tools), seg);
+  function choose(bar) { if (!input.locked) { picked = picked === bar ? null : bar; roving = bar; draw(); } }
+  function give(letter) {
+    if (!input.live) return;
+    // With no bar picked, the nearer bar line to now, so a press half a bar early or late still lands on it.
+    const bar = picked ?? (playing() ? Math.min(bars - 1, Math.max(0, Math.round(elapsed() / barSeconds))) : null);
+    if (bar === null) { err.textContent = "Pick the first bar of a section, then its letter."; return; }
+    const was = list, rest = list.filter((s) => s.start !== bar), before = rest.findLast((s) => s.start < bar);
+    // The letter that is already going on there takes the start away again.
+    list = before?.letter === letter ? rest : [...rest, { start: bar, letter }].sort((a, b) => a.start - b.start);
+    past.push(was);
+    said.textContent = list === rest ? `No section starts at bar ${bar + 1}.` : `Section ${letter} starts at bar ${bar + 1}.`;
+    picked = null;
+    err.textContent = "";
+    draw();
   }
-  function draw(focus) {
-    const had = input.el.contains(document.activeElement) ? document.activeElement.dataset.id : null;
+  function undo() { if (!input.live || !past.length) return; list = past.pop(); picked = null; said.textContent = "Undone."; draw(); }
+  function draw() {
     cells.forEach((cell, i) => {
       const s = at(i), starts = s.start === i;
       cell.toggleAttribute("data-start", starts);
-      cell.toggleAttribute("data-edge", starts || i % (matchMedia(WIDE).matches ? 16 : 8) === 0);
-      cell.setAttribute("aria-pressed", String(starts));
+      cell.setAttribute("aria-pressed", String(picked === i));
       cell.setAttribute("aria-label", `Bar ${i + 1}, ${starts ? `section ${s.letter} starts here` : `in section ${s.letter}`}`);
       cell.lastChild.textContent = starts ? s.letter : "";
       cell.tabIndex = i === roving ? 0 : -1;
     });
-    rows.replaceChildren(...list.map(row));
-    block(check, list.length > 1 ? "" : "Mark where a second section starts");
-    why.textContent = "";
-    // the pressed control was rebuilt, or its whole row is gone
-    if (had) (input.el.querySelector(`[data-id="${had}"]`) ?? input.el.querySelector(`[data-id="${focus}"]`))?.focus({ preventScroll: true });
   }
-
-  const check = h("button", { type: "button", class: "sd-btn sd-primary", text: "Check" });
-  check.addEventListener("click", () => {
-    if (input.locked) return;
-    if (isBlocked(check)) { why.textContent = check.title + "."; return; }
-    input.done(list.map(({ start: s, letter }) => ({ start: s, letter })));
-  });
-  const note = h("p", { class: "lead", text: "There are 2 to 4 different sections." });
-  const actions = h("div", { class: "actions input-actions" }, check);
-  input.el.append(note, big, said, strip, rows, why, actions);
+  function head() {
+    const t = zero === null ? -1 : env.sound.now() - zero, bar = t >= 0 && t < length ? Math.floor(t / barSeconds) : -1;
+    if (bar === now) return;
+    cells[now]?.removeAttribute("aria-current");
+    cells[bar]?.setAttribute("aria-current", "true");
+    if (bar >= 0 && bar % LINE === 0) cells[bar].scrollIntoView({ block: "nearest" });
+    now = bar;
+  }
+  const halt = () => { stopClock?.(); stopClock = null; zero = null; head(); };
+  const extra = [...letters.map((l) => answerKey(input, big(l), () => give(l), { data: { key: l } })), answerKey(input, "Undo", undo)];
+  input.beds.append(...[bed(extra.length, extra, "low"), env.replayKey && ((k) => k && bed(1, [k], "row2"))(env.replayKey())].filter(Boolean));
+  input.stage.append(h("div", { class: "pad" }, grid, said));
+  input.pedal = { label: "Check", go: true, run() { if (list.length < 2) err.textContent = "Mark where a second section starts."; else input.done(list.map(({ start, letter }) => ({ start, letter }))); } };
   draw();
-  head();
-
   input.keys((e) => {
-    const cell = e.target.closest?.(".form-bar"), control = e.target.closest?.("button, a, summary");
-    if (cell && input.el.contains(cell)) {
-      const wide = matchMedia(WIDE).matches ? 16 : 8, by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -wide, ArrowDown: wide, Home: -bars, End: bars }[e.key];
-      if (by) {
-        cells[roving].tabIndex = -1;
-        roving = Math.min(bars - 1, Math.max(0, +cell.dataset.bar + by));
-        cells[roving].tabIndex = 0;
-        cells[roving].focus();
-        return true;
-      }
-    }
-    if (e.key === "n" || e.key === "N") { press(); return true; }
-    if (e.key !== " " && e.key !== "Enter") return false;
-    // a focused button does its own job; the player would take Space from it
-    if (control) {
-      if (e.key !== " " || !input.el.contains(control)) return false;
-      control.click();
-      return true;
-    }
-    if (!playing()) return false;
-    press();
-    return true;
+    const cell = e.target.closest?.("[data-bar]"), by = cell && { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -LINE, ArrowDown: LINE, Home: -bars, End: bars }[e.key];
+    if (by) { roving = Math.min(bars - 1, Math.max(0, +cell.dataset.bar + by)); draw(); cells[roving].focus(); return true; }
+    const letter = e.key.length === 1 && letters.find((l) => l === e.key.toUpperCase());
+    if (letter) { give(letter); return true; }
+    if (e.key === "Backspace") { undo(); return true; }
+    return false;
   });
   input.onLock(halt);
 
-  /* ── the reveal ── */
-  function picture(starts, marks = new Map()) {
-    return h("div", { class: "form-strip", "aria-hidden": "true" }, Array.from({ length: bars }, (_, i) => {
-      const s = starts.find((x) => x.start === i), mark = marks.get(i);
-      return h("span", { class: "form-bar", "data-start": s ? "" : null, "data-mark": mark === undefined ? null : mark ? "right" : "wrong" },
-        h("span", { class: "form-num", text: s || i % 8 === 0 ? String(i + 1) : "" }), h("span", { class: "form-letter" }, s?.letter ?? "", mark === undefined ? "" : icon(mark ? "check" : "close")));
-    }));
-  }
-  function reveal({ wanted, given, result }) {
-    input.lock();
-    const { sections: marked, extra } = result, mine = Array.isArray(given) ? [...given].sort((a, b) => a.start - b.start) : null;
-    const words = (s) => (s.right ? "Right" : !s.boundary ? "Start not marked" : `Wrong letter, you gave ${mine.find((g) => g.start === s.givenStart).letter}`);
-    const ends = marked.map((s, i) => marked[i + 1]?.start ?? bars);
-    const lines = marked.map((s, i) => h("li", { class: "input-chip form-line", "data-mark": s.right ? "right" : "wrong" },
-      icon(s.right ? "check" : "close"), h("b", { text: `${barsText(s, ends[i])}: ${s.letter}` }), h("span", { text: mine ? words(s) : "" })));
-    const spoken = mine?.map((s) => `${s.letter} from bar ${s.start + 1}`).join(", ");
-    const added = mine ? extra.map((bar) => h("li", { class: "input-chip form-line", "data-mark": "wrong" }, icon("close"), h("b", { text: `Bar ${bar + 1}` }), h("span", { text: "No section starts here" }))) : [];
-    const own = mine && [h("h3", { class: "input-ask", text: "Yours" }), picture(mine, new Map(extra.map((b) => [b, false]))), srOnly(spoken)];
-    const song = [h("h3", { class: "input-ask", text: "The song" }), picture(wanted, new Map(marked.map((s) => [s.start, s.right]))), h("ol", { class: "form-lines", "aria-label": "The song's sections" }, lines)];
-    for (const el of [note, big, said, strip, rows, why, actions]) el.remove();
-    input.el.append(...[own, added.length ? h("ol", { class: "form-lines", "aria-label": "Extra starts" }, added) : null, song].flat().filter(Boolean));
-  }
-  return { input, start, reveal };
+  return {
+    input, err, keeps: true,
+    // Marking goes on while it plays, so the stage stays in sight.
+    listenTo: 0,
+    line: h("p", { class: "p", text: "Pick the first bar of a section, then its letter. There are 2 to 4 different sections." }),
+    start(handle) {
+      if (!handle || input.locked) return;
+      stopClock?.();
+      zero = handle.startTime;
+      length = handle.seconds;
+      stopClock = input.every(50, () => (env.sound.now() - zero >= length ? halt() : head()));
+    },
+    reveal({ given, result }) {
+      const { sections: marked, extra: added } = result, mine = Array.isArray(given) ? given : null, ends = marked.map((s, i) => marked[i + 1]?.start ?? bars);
+      const yours = (s) => (!mine ? "" : s.right ? [icon("tick"), h("span", { class: "sr-only", text: "right" })] : s.boundary ? `yours ${mine.find((g) => g.start === s.givenStart).letter}` : "start not marked");
+      return { under: h("div", { class: "pad" }, h("table", { class: "res" }, h("tbody", null,
+        marked.map((s, i) => h("tr", null, h("th", { scope: "row", text: barsText(s.start, ends[i]) }), h("td", { text: s.letter }), h("td", { "data-ok": s.right ? "" : null }, yours(s)))),
+        (mine ? added : []).map((bar) => h("tr", null, h("th", { scope: "row", text: `Bar ${bar + 1}` }), h("td", { text: "–" }), h("td", { text: "no section starts here" })))))) };
+    },
+  };
 }

@@ -1,0 +1,215 @@
+/* Home Note's own values: colours, type, sizes, time. Every other stylesheet uses these and
+   holds no raw colour, size or duration of its own. */
+
+/* Home Note Sans is Atkinson Hyperlegible Next with the slash taken out of its zero. The flat,
+   sharp and natural were drawn for this site to match. SIL Open Font License 1.1, assets/fonts/OFL.txt. */
+@font-face { font-family: "Home Note Sans"; src: url(../assets/fonts/home-note-sans.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Home Note Accidentals"; src: url(../assets/fonts/home-note-accidentals-400.woff2) format("woff2"); font-weight: 200 599; unicode-range: U+266D-266F; }
+@font-face { font-family: "Home Note Accidentals"; src: url(../assets/fonts/home-note-accidentals-700.woff2) format("woff2"); font-weight: 600 900; unicode-range: U+266D-266F; }
+
+/* ---------- colours: light, and dark as its own scheme ---------- */
+:root {
+  color-scheme: light;
+  --stage: #ece8df;
+  --stage-2: #dfd9cc;
+  --key: #fbfaf5;
+  --key-hover: #f0ecdf;
+  --key-down: #dcd5c3;
+  --key-rest: #efebdf;
+  --key-2: #654650;
+  --field: #fbfaf5;
+  --fretw: #8b6f76;
+  --bed: #3b1320;
+  --ink: #2a0e17;
+  --ink-2: #654650;
+  --line: #8b6f76;
+  --felt: #6b1230;
+  --felt-up: #6b1230;
+  --on-felt: #f8efe6;
+  --go: #6b1230;
+  --go-hover: #560c25;
+  --on-go: #fdf6ee;
+  --rest: #d3ccbb;
+  --on-rest: #2a0e17;
+  --right: #1b5b43;
+  --on-right: #ffffff;
+  --mark: #6b1230;
+  --brass: #e0a83e;
+  --brass-ink: #875a08;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --stage: #33121e;
+    --stage-2: #441a29;
+    --key: #7b5542;
+    --key-hover: #86604c;
+    --key-down: #5e3c31;
+    --key-rest: #5e3c31;
+    --key-2: #f6eae0;
+    --field: #1f0910;
+    --fretw: #d3b3a2;
+    --bed: #0e0407;
+    --ink: #f6eae0;
+    --ink-2: #d0b2ae;
+    --line: #a67a82;
+    --felt: #7d1b3a;
+    --felt-up: #4f0f26;
+    --on-felt: #f8ece2;
+    --go: #ecdcc2;
+    --go-hover: #f8ebd6;
+    --on-go: #33121e;
+    --rest: #441a29;
+    --on-rest: #f6eae0;
+    --right: #a9d3a6;
+    --on-right: #10291d;
+    --mark: #e9b64f;
+    --brass: #e9b64f;
+    --brass-ink: #e9b64f;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --stage: #33121e;
+  --stage-2: #441a29;
+  --key: #7b5542;
+  --key-hover: #86604c;
+  --key-down: #5e3c31;
+  --key-rest: #5e3c31;
+  --key-2: #f6eae0;
+  --field: #1f0910;
+  --fretw: #d3b3a2;
+  --bed: #0e0407;
+  --ink: #f6eae0;
+  --ink-2: #d0b2ae;
+  --line: #a67a82;
+  --felt: #7d1b3a;
+  --felt-up: #4f0f26;
+  --on-felt: #f8ece2;
+  --go: #ecdcc2;
+  --go-hover: #f8ebd6;
+  --on-go: #33121e;
+  --rest: #441a29;
+  --on-rest: #f6eae0;
+  --right: #a9d3a6;
+  --on-right: #10291d;
+  --mark: #e9b64f;
+  --brass: #e9b64f;
+  --brass-ink: #e9b64f;
+}
+
+/* ---------- the same at every size ---------- */
+:root {
+  --sans: "Home Note Sans", "Home Note Accidentals", Verdana, sans-serif;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 32px; --s7: 56px;
+  --felt-h: 14px; --stud: 12px;
+  --r-key: 7px;    /* the two bottom corners of a key, and only those */
+  --r-field: 4px;  /* fields, the switch */
+  --r-tab: 2px;
+  --fast: 120ms; --felt-t: 280ms; --lean-t: 220ms; --blink: 1100ms;
+  --ease: cubic-bezier(.3, .7, .2, 1);
+  --target: 44px; --hair: 2px; --rule: 3px; --ring: 3px; --ring-in: -9px;
+  --tight: -.015em; --tighter: -.025em; --under: .22em;
+  --measure: 34em; --measure-h: 20em; --measure-q: 26em; --measure-p: 30em;
+}
+
+/* ---------- sizes, by the size of the app's own box ---------- */
+.in {
+  --m: 20px; --gap-key: 3px;
+  --big: 60px; --h: 44px; --q: 28px; --p: 21px; --s: 17px; --num: 42px; --st: 128px; --foot: 24px;
+  --letter: min(118cqw, 50cqh); --side-h: var(--h); --side-w: auto;
+  --key-h: clamp(118px, 20.4cqh, 172px); --key-low: clamp(76px, 11cqh, 92px); --pedal-h: clamp(60px, 9cqh, 76px);
+  --key-fs: var(--p); --key-min: 56px; --key-pad: 8px 6px; --num-foot: 18px; --num-low: 28px; --word-key: 30px;
+  --tab-w: 10px; --tab-x: -6.5px; --tab-h: 34px; --tab-low: 14px;
+  --split: 52px; --twelve-h: max(232px, 33cqh); --twelve-fs: 18px; --cols-many: 3;
+  --pedal-fs: 24px; --wait-h: 8px;
+  --pad-top: 14px; --pad-gap: 12px;
+  --nav-h: 58px; --nav-fs: 18px; --nav-x: 8px; --nav-gap: 6px; --nav-pad: 6px 6px 0 calc(var(--m) - 8px); --word-fs: 24px;
+  --bar-h: 52px; --strip-h: 8px; --strip-end: calc(var(--m) - 6px); --icon: 22px; --bar-gap: 8px; --bar-end: 6px;
+  --yours-k: .64; --yours-line: 3px; --tag-foot: 16px; --apart: 9px; --apart-2: 7px;
+  --words: 64px; --words-big: 96px; --words-gap: .28em; --bl: 4px;
+  --cmp: 54px; --cmp-y: 38px; --cmp-w: 30px; --cmp-wy: 24px; --cmp-th: 66px; --cmp-x: 14px; --cmp-foot: 22px; --cmp-width: auto;
+  --slot-fs: 24px; --slot-gap: 10px; --slot-pad: 12px; --post-h: min(26cqh, 220px); --post-low: min(15cqh, 130px); --post-w: min(34px, 78%); --tap-h: 54px; --tap-w: 5px;
+  --chart-h: 34px; --cell: 36px; --cell-h: 48px; --cell-top: 8px; --chord: 46px; --chord-h: 56px; --yours: 25px; --yours-h: 40px; --yours-foot: 10px; --bar-th: 78px; --bar-no: 20px;
+  --row-fs: 24px; --row-h: 60px; --huge-fs: var(--h); --huge-h: 76px;
+  --unit-fs: 19px; --unit-pad: 9px 10px; --unit-x: -10px; --unit-weeks: 4.1em;
+  --parts-fs: var(--p); --parts-gap: 10px; --parts-no: 28px; --parts-min: 42px;
+  --res-fs: 20px; --res-pad: 10px; --res-x: 16px;
+  --cold-fs: var(--s); --dot: 14px;
+  --string-h: 46px; --nut-w: 44px; --fret-line: 4px; --nut-line: 7px;
+  --switch-w: 60px; --switch-h: 32px; --thumb-w: 26px; --thumb-h: 24px;
+}
+/* most phones, once the browser's own bars are on screen */
+@container app (max-height: 740px) and (max-width: 899px) {
+  .in {
+    --big: 50px; --h: 36px; --q: 24px; --p: 19px; --st: 112px; --foot: 16px;
+    --pad-top: 8px; --pad-gap: 8px; --nav-h: 50px;
+    --words-big: 84px; --cmp: 46px; --cmp-y: 32px; --post-low: 80px; --tap-h: 40px;
+    --chart-h: 28px; --cell: 32px; --cell-h: 40px; --cell-top: 4px; --chord: 36px; --chord-h: 42px; --yours: 23px; --yours-h: 31px; --yours-foot: 5px;
+    --huge-h: 60px; --unit-fs: 18px; --unit-pad: 6px 10px; --parts-gap: 5px; --res-pad: 7px;
+  }
+}
+/* small phones: the note to sing stands beside the words, never under the fold */
+@container app (max-height: 650px) and (max-width: 899px) {
+  .in { --side-h: 30px; --letter: min(50cqw, 34cqh); }
+}
+@container app (max-width: 350px) {
+  .in {
+    --m: 14px; --gap-key: 2px; --pedal-fs: 20px; --big: 42px; --h: 30px; --q: 21px; --p: 18px; --num: 34px; --st: 92px; --num-low: 24px; --word-key: 26px;
+    --nav-fs: 16px; --nav-x: 7px; --nav-gap: 0px; --words: 50px; --words-big: 72px;
+    --cmp: 36px; --cmp-y: 27px; --cmp-w: 25px; --cmp-wy: 21px; --cmp-x: 8px; --bar-th: 72px; --chart-h: 25px;
+  }
+}
+@container app (min-width: 900px) {
+  .in {
+    --m: 56px;
+    --big: 120px; --h: 72px; --q: 36px; --p: 25px; --s: 20px; --num: 64px; --st: 330px; --foot: 36px;
+    --letter: 74cqh; --side-h: 88px; --side-w: 52%;
+    --key-h: 196px; --key-low: 104px; --pedal-h: 76px;
+    --key-fs: 26px; --num-foot: 26px; --num-low: 36px; --word-key: 34px;
+    --tab-w: 22px; --tab-x: -12.5px; --tab-h: 54px; --tab-low: 20px;
+    --split: 72px; --twelve-h: 196px; --twelve-fs: 23px; --cols-many: 6;
+    --pedal-fs: 28px;
+    --pad-gap: 18px;
+    --nav-h: 76px; --nav-fs: 20px; --nav-x: 14px; --nav-gap: 10px; --nav-pad: 10px 56px 0;
+    --bar-h: 64px; --strip-h: 12px; --strip-end: 16px; --icon: 28px; --bar-gap: 20px; --bar-end: 40px;
+    --yours-line: 6px; --tag-foot: 24px; --apart: 0px; --apart-2: 0px;
+    --words: 170px; --words-big: 230px; --words-gap: .25em; --bl: 8px;
+    --cmp: 112px; --cmp-y: 76px; --cmp-w: 56px; --cmp-wy: 40px; --cmp-th: 130px; --cmp-x: 32px; --cmp-foot: 32px; --cmp-width: min(1100px, 86%);
+    --slot-fs: 44px; --slot-gap: 16px; --slot-pad: 120px; --post-h: 260px; --post-low: 170px; --post-w: 72px; --tap-h: 70px; --tap-w: 8px;
+    --chart-h: 60px; --cell: 46px; --cell-h: 60px; --chord: 64px; --chord-h: 76px; --yours: 32px; --yours-h: 48px; --bar-th: 104px;
+    --row-fs: 34px; --row-h: 76px; --huge-fs: 80px; --huge-h: 130px;
+    --unit-fs: 26px; --unit-pad: 16px 14px; --unit-x: -14px;
+    --parts-fs: 28px; --parts-gap: 12px; --parts-no: 40px; --parts-min: 54px;
+    --res-fs: 30px; --res-pad: 14px; --res-x: 48px;
+    --cold-fs: 25px; --dot: 26px;
+    --string-h: 44px; --nut-w: 90px;
+  }
+}
+/* a phone on its side, or a laptop at 200% zoom: the keys move to the right half */
+@container app (max-height: 560px) and (min-width: 560px) {
+  .in {
+    --m: 20px;
+    --big: 46px; --h: 32px; --q: 22px; --p: 18px; --s: 17px; --num: 34px; --st: 96px; --foot: 16px;
+    --letter: min(21cqw, 44cqh); --side-h: 28px; --side-w: auto;
+    --key-h: 0px; --key-low: 0px; --pedal-h: 64px;
+    --key-fs: 18px; --key-min: 44px; --num-foot: 18px; --num-low: 26px; --word-key: 24px;
+    --tab-w: 10px; --tab-x: -6.5px; --tab-h: 30px; --tab-low: 14px;
+    --split: 60px; --twelve-h: 0px; --twelve-fs: 17px; --cols-many: 3;
+    --pedal-fs: 20px;
+    --pad-top: 6px; --pad-gap: 6px;
+    --nav-h: 52px; --nav-fs: 16px; --nav-x: 7px; --nav-gap: 0px; --nav-pad: 4px 6px 0 12px;
+    --bar-h: 48px; --strip-h: 8px; --strip-end: 14px; --icon: 22px; --bar-gap: 8px; --bar-end: 6px;
+    --yours-line: 3px; --tag-foot: 10px; --apart: 9px; --apart-2: 7px;
+    --words: 54px; --words-big: 64px; --bl: 4px;
+    --cmp: 40px; --cmp-y: 30px; --cmp-w: 26px; --cmp-wy: 22px; --cmp-th: 60px; --cmp-x: 10px; --cmp-foot: 14px; --cmp-width: auto;
+    --slot-fs: 22px; --slot-gap: 8px; --slot-pad: 12px; --post-h: 64px; --post-low: 64px; --post-w: 70%; --tap-h: 26px; --tap-w: 5px;
+    --chart-h: 24px; --cell: 28px; --cell-h: 36px; --cell-top: 2px; --chord: 30px; --chord-h: 36px; --yours: 21px; --yours-h: 27px; --yours-foot: 3px; --bar-th: 78px;
+    --row-fs: 22px; --row-h: 52px; --huge-fs: 32px; --huge-h: 52px;
+    --unit-fs: 18px; --unit-pad: 8px 10px; --unit-x: -10px;
+    --parts-fs: 19px; --parts-gap: 5px; --parts-no: 28px; --parts-min: 42px;
+    --res-fs: 18px; --res-pad: 7px; --res-x: 12px;
+    --cold-fs: 17px; --dot: 12px;
+    --string-h: 1fr; --nut-w: 44px;
+  }
+}

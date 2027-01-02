@@ -11,6 +11,8 @@ import rules from "../content/rules.js";
 const LAST_WEEK = course.weeksTotal;
 const { retestAfterDays, narrowMargin, extraPracticeWeeks, unitRepeats } = tests.rules.numbers;
 export const testOf = (unit) => tests.tests.find((t) => t.unit === unit);
+/** The unit a test item belongs to. */
+export const unitOfTest = (id) => tests.tests.find((t) => t.items.some((i) => i.id === id))?.unit ?? null;
 export const itemOf = (id) => tests.tests.flatMap((t) => t.items).find((i) => i.id === id);
 
 /** Different items for as long as there are any, so a test doesn't ask one thing twice. */

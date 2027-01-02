@@ -38,3 +38,15 @@ export function writtenFor(notes, instrument) {
   return { clef: middle < 58 ? "bass" : "treble", up: 0, half: 0 };
 }
 export const written = (item, { up, half }) => (item.notes ? { ...item, notes: item.notes.map((n) => shift(n, up, half)) } : item);
+
+/**
+ * Which of the two examples a lesson's question points at, or null when it asks for something
+ * else ("What changed?") and the answer can only be compared.
+ * @param {{ ask: string, answer: string }} hear
+ * @returns {"a"|"b"|null}
+ */
+export function pickOf({ ask, answer }) {
+  if ((ask.match(/\bwhich\b/gi) ?? []).length !== 1 || /\b(each|both|changed)\b/i.test(ask)) return null;
+  const said = [...answer.split(/\.(?:\s|$)/)[0].matchAll(/\bthe (first|second)\b(?! (?:chord|note|pair))/gi)].map((m) => m[1].toLowerCase());
+  return said.length === 1 ? (said[0] === "first" ? "a" : "b") : null;
+}

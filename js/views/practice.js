@@ -1,81 +1,112 @@
-// Any drill, free of the schedule. What is answered here counts toward review.
-import { h, clear } from "../ui.js";
-import drills from "../lib/content/drills.js";
+// Practice: five groups of drills, and any drill free of the schedule. What is answered here
+// counts toward review.
+import { h, icon } from "../ui.js";
+import { ask, bed, field, key, p, q, rows, tell, unseen } from "../keys.js";
 import { DRILLS } from "../lib/drills/index.js";
 import { drillInfo } from "../lib/drills/contract.js";
 import { createPicker } from "../lib/session/choose.js";
-import { weekDrills, weekRhythms, firstWeek, withInstrument } from "../lib/session/course.js";
-import { isPoly, patternOf } from "../lib/rhythm.js";
-import { say } from "./bits.js";
+import { groupOf, GROUPS, offer, opensIn, pairDrill, pairTitle, paramsNow, reached } from "../lib/session/practice.js";
+import { tuneEvents, tunesBy } from "../lib/gen/tune.js";
+import { plainMusic } from "../lib/music-text.js";
+import { holdKey } from "./bits.js";
 import { questions } from "./blocks.js";
 import { openMic } from "./mic.js";
+import { lookUp } from "./reference.js";
+import { NOTES } from "./song-file.js";
 
-const GROUPS = [["ear", "Ear"], ["sing", "Sing"], ["rhythm", "Rhythm"], ["instrument", "Instrument"], ["written", "Written"]];
-/** These have no list of their own in the weeks: they come with the patterns of the rhythm block. */
-const BY_RHYTHM = new Set(["rhythm-tap", "poly-tap"]);
-const opens = (id) => (id === "rhythm-tap" ? 1 : firstWeek(id));
-/** The newest version of a drill the person has reached, or the first one there is. */
-function paramsNow(id, saved) {
-  if (id === "rhythm-tap") return { patterns: [...new Set(Array.from({ length: saved.position.week }, (_, i) => weekRhythms(i + 1, saved)).flat())].filter((r) => !isPoly(patternOf(r))) };
-  for (let w = saved.position.week; w > 0; w--) { const d = weekDrills(w, saved).find((x) => x.drill === id); if (d) return d.params; }
-  return withInstrument(id, {}, saved.settings);
+/** The pedal on Practice and on How you're doing: the pair mixed up most, or the last drill used. */
+export function offerPedal(ctx) {
+  const o = offer(ctx.store.state.saved, Date.now());
+  return o && { label: o.label, go: true, run: () => ctx.go("practice", { drillId: o.id }) };
 }
-const when = (id, saved) => (opens(id) > saved.position.week ? `From week ${opens(id)}` : "Later this week");
-const reached = (id, saved) => (BY_RHYTHM.has(id) && opens(id) <= saved.position.week) || saved.unlocked.includes(id) || Array.from({ length: saved.position.week }, (_, i) => i + 1).some((w) => weekDrills(w, saved).some((d) => d.drill === id));
 
 export default {
   id: "practice",
   title: "Practice",
-  mount(el, ctx) {
-    const { store } = ctx, { saved } = store.state, id = ctx.params.drillId;
-    if (id) return drillScreen(el, ctx, id);
-    el.append(h("h1", { text: "Practice" }));
-    for (const [family, title] of GROUPS) {
-      const list = drills.drills.filter((d) => d.family === family && DRILLS.has(d.id));
-      if (!list.length) continue;
-      el.append(h("h2", { text: title }), h("ul", { class: "sd-nav drills" }, list.map((d) => h("li", null, h("a", { href: `#/practice/${d.id}` }, h("span", { text: d.name }), reached(d.id, saved) ? null : h("span", { class: "sd-tag", text: when(d.id, saved) }))))));
-    }
+  mount(screen, ctx) {
+    const id = ctx.params.drillId, top = [ctx.nav("practice")];
+    if (id === "tunes") return tunes(screen, ctx, top);
+    if (id) return drill(screen, ctx, id, top);
+    screen.show({
+      top, stage: h("div", { class: "pad" }, unseen("Practice"), rows(GROUPS.map(([group, label]) => ({ label, href: `#/drills/${group}` })), { huge: true })),
+      keys: bed(2, [key("Tunes to play", { href: "#/practice/tunes" }), key("How you’re doing", { href: "#/progress" })], "low"), pedal: offerPedal(ctx),
+    });
+    return undefined;
   },
 };
 
-function drillScreen(el, ctx, id) {
-  const { store } = ctx, { saved } = store.state, info = DRILLS.has(id) && GROUPS.some(([f]) => f === drillInfo(id).family) ? drillInfo(id) : null;
-  el.append(h("p", { class: "sd-note" }, h("a", { href: "#/practice", text: "Practice" })));
-  if (!info) { el.append(h("h1", { text: "No such drill" })); return undefined; }
-  const box = h("div", { class: "stack" });
-  let off = null, mic = null, alive = true;
-  el.append(h("h1", { text: info.name }), box);
-  const ready = (score = null) => {
-    off?.(); off = null;
-    const params = paramsNow(id, store.state.saved), fields = [];
-    /** A list with this week's own setting always in it. Gives null while that one is chosen. */
-    const choice = (label, name, options, value, now = value) => {
-      const all = options.some(([v]) => v === value) ? options : [[value, now], ...options], s = h("select", { class: "sd-select", id: name }, all.map(([v, t]) => h("option", { value: v, text: t })));
-      s.value = value;
-      fields.push(h("div", { class: "sd-field" }, h("label", { class: "sd-label", for: name, text: label }), s));
-      return () => (s.value === value ? null : s.value);
+/** Tunes from the course to hear and play back, and a home note to play them over. */
+function tunes(screen, ctx, top) {
+  const list = tunesBy(ctx.store.state.saved.position.week), held = [];
+  const one = (label, name, start) => { const k = holdKey(label, async (done) => { for (const o of held) if (o !== k) o.quiet(); return start(done); }); k.setAttribute("aria-label", name); held.push(k); return k; };
+  const drones = NOTES.map((n) => one(plainMusic(n), `Hold ${plainMusic(n)}`, () => ctx.sound.drone([`${n}2`])));
+  const row = (t) => { const k = one(t.title, t.title, (onEnd) => ctx.sound.play(tuneEvents(t), { onEnd })); k.className = ""; return { node: k }; };
+  screen.show({
+    top, pedal: null, keys: bed(3, drones, "many"),
+    stage: h("div", { class: "pad say" }, h("h1", { text: list.length ? "Play along" : "Hold a home note" }), p(list.length ? "Hear a tune, then find it on your instrument. The keys hold a home note under it." : "Play over it and listen for the notes that settle. Tunes come later in the course."), list.length ? rows(list.map(row), { close: true }) : null),
+  });
+  return () => { for (const k of held) k.quiet(); };
+}
+
+/** One drill, or one held to the two things in a mix-up's key. */
+function drill(screen, ctx, id, top) {
+  const { store } = ctx, pair = id.includes(">") ? pairDrill(id, store.state.saved) : null, drillId = pair?.drill ?? id;
+  if (!DRILLS.has(drillId) || !groupOf(drillId)) {
+    screen.show({ top, stage: ask("There is no such drill"), keys: [], pedal: { label: "Back to Practice", go: true, run: () => ctx.go("practice") } });
+    return undefined;
+  }
+  const info = drillInfo(drillId), group = groupOf(drillId), base = pair?.params ?? paramsNow(drillId, store.state.saved);
+  const name = pair ? pairTitle(id) : info.name, chosen = { count: 10 }, holding = new Set();
+  let off = null, mic = null, alive = true, lid = null;
+  const context = { ...ctx, mic: () => mic, onHold: (fn) => { holding.add(fn); return () => holding.delete(fn); } };
+
+  function first(score = null) {
+    off?.();
+    off = null;
+    const { saved } = store.state, week = opensIn(drillId, saved), early = !pair && !reached(drillId, saved);
+    const warning = early && `${week ? `The course gets here in week ${week}` : "The course gets here later this week"}. You can try it now, but the lessons before it make it easier.`;
+    screen.show({
+      top, stage: score ? tell(`${score.right} of ${score.asked} right`) : ask(name, p(info.intro), warning && p(warning)),
+      keys: bed(2, [key("Change", { name: "Change how it is set", run: change }), key(GROUPS.find((g) => g[0] === group)[1], { name: `Back to ${GROUPS.find((g) => g[0] === group)[1]}`, href: `#/drills/${group}` })], "low"),
+      pedal: { label: score ? "Again" : "Start", go: true, run: start },
+    });
+  }
+
+  /** What can be changed: how many questions, and the settings this drill has. */
+  function change() {
+    const fields = [], set = (x) => base[x] ?? info.params[x];
+    /** A list with this week's own setting always in it. */
+    const choice = (of, label, options, value, now = value) => {
+      const all = options.some(([v]) => v === value) ? options : [[value, now], ...options], f = field(label, { options: all, value: chosen[of] ?? value });
+      fields.push([of, f, value]);
     };
-    const set = (name) => params[name] ?? info.params[name];
-    const how = choice("Questions", "pCount", [["10", "10"], ["20", "20"], ["0", "Until I stop"]], "10");
-    const degrees = Array.isArray(info.params.degrees) ? choice("Notes", "pDegrees", [["1,3,5", "1 3 5"], ["1,2,3,4,5", "1 to 5"], ["1,2,3,4,5,6,7", "1 to 7"]], set("degrees").join(","), set("degrees").join(" ")) : null;
-    const keys = "keys" in info.params ? choice("Keys", "pKeys", [["one-per-day", "One key today"], ["two-per-day", "Two keys today"], ["random", "Any key"]], String(set("keys")), [set("keys")].flat().join(" ")) : null;
-    const bpm = info.params.bpm ? choice("Speed", "pBpm", [["50", "Slow"], ["60", "Medium"], ["80", "Fast"]], String(set("bpm")), `${set("bpm")} BPM`) : null;
-    clear(box).append(...(score ? [h("p", { class: "lead", text: `${score.right} of ${score.asked} right.` })] : [h("p", null, say(info.intro))]),
-      ...(reached(id, store.state.saved) ? [] : [ h("div", { class: "sd-callout sd-warn" }, h("p", { text: `${opens(id) > store.state.saved.position.week ? `The course gets here in week ${opens(id)}.` : "The course gets here later this week."} You can try it now, but the lessons before it make it easier.` }))]),
-      h("div", { class: "fields" }, fields), h("div", { class: "actions" }, h("button", { type: "button", class: "sd-btn sd-primary", text: score ? "Again" : "Start", on: { click: async () => {
-        const p = { ...params, ...(degrees?.() && { degrees: degrees().split(",") }), ...(keys?.() && { keys: keys() }), ...(bpm?.() && { bpm: +bpm() }) }, count = +(how() ?? 10);
-        if (store.state.saved.settings.mic) mic = await openMic(ctx);
-        if (alive) go(p, count);
-      } } })));
-  };
-  const go = (params, count) => {
-    const picker = createPicker({ saved: () => store.state.saved, now: Date.now, seed: (Math.random() * 2 ** 31) | 0, drills: [{ drill: id, params }] }), tally = { right: 0, asked: 0 };
-    const place = h("div", { class: "stack" });
-    let stopped = false;
-    const finish = () => ready(tally.asked ? tally : null);
-    clear(box).append(place, h("div", { class: "actions" }, h("button", { type: "button", class: "sd-btn", text: "Stop here", on: { click: () => { stopped = true; finish(); } } })));
-    off = questions(place, { ...ctx, mic: () => mic }, picker, { intro: false, enough: (n) => stopped || (count > 0 && n >= count), onResult: (r) => { tally.asked++; if (r.right) tally.right++; }, onEnd: finish });
-  };
-  ready();
+    choice("count", "Questions", [["10", "10"], ["20", "20"], ["0", "Until I stop"]], "10");
+    if (!pair && Array.isArray(info.params.degrees)) choice("degrees", "Notes", [["1,3,5", "1 3 5"], ["1,2,3,4,5", "1 to 5"], ["1,2,3,4,5,6,7", "1 to 7"]], set("degrees").join(","), plainMusic(set("degrees").join(" ")));
+    if ("keys" in info.params) choice("keys", "Keys", [["one-per-day", "One key today"], ["two-per-day", "Two keys today"], ["random", "Any key"]], String(set("keys")), plainMusic([set("keys")].flat().join(" ")));
+    if (info.params.bpm) choice("bpm", "Speed", [["50", "Slow"], ["60", "Medium"], ["80", "Fast"]], String(set("bpm")), `${set("bpm")} BPM`);
+    screen.cover([h("div", { class: "pad say" }, h("h1", { text: "Change the drill" }), h("div", { class: "fields" }, fields.map(([, f]) => f.el)))], { label: "Done", alone: true, run() { for (const [of, f, value] of fields) chosen[of] = of !== "count" && f.input.value === value ? undefined : f.input.value; } });
+  }
+  const paramsChosen = () => ({ ...base, ...(chosen.degrees && { degrees: chosen.degrees.split(",") }), ...(chosen.keys && { keys: chosen.keys }), ...(chosen.bpm && { bpm: +chosen.bpm }) });
+
+  async function start() {
+    ctx.sound.unlock();
+    if (store.state.saved.settings.mic) mic = await openMic(ctx);
+    if (!alive) { mic?.close(); return; }
+    const count = +chosen.count, picker = createPicker({ saved: () => store.state.saved, now: Date.now, seed: (Math.random() * 2 ** 31) | 0, drills: [{ drill: drillId, params: paramsChosen() }], pace: !pair });
+    const tally = { right: 0, asked: 0 };
+    const finish = () => first(tally.asked ? tally : null);
+    const bar = () => screen.setTop(h("div", { class: "bar0" }, h("p", { class: "count" }, h("span", { class: "sr-only", text: "Question " }), count ? `${Math.min(count, tally.asked + 1)} of ${count}` : String(tally.asked + 1)), h("button", { type: "button", class: "icon", "aria-label": "Pause", on: { click: () => pause(finish) } }, icon("pause"))));
+    off = questions(screen, context, picker, { intro: false, enough(n) { if (!count || n < count) bar(); return count > 0 && n >= count; }, onResult(r) { tally.asked++; if (r.right) tally.right++; }, onEnd: finish });
+  }
+  function pause(finish) {
+    if (lid) return;
+    for (const fn of [...holding]) fn(true);
+    ctx.sound.stopAll();
+    const close = () => { lid?.pop(); lid = null; };
+    const resume = () => { close(); for (const fn of [...holding]) fn(false); };
+    lid = ctx.shell.push({ onEscape: resume });
+    lid.show({ top: [], stage: tell("Paused", q(name)), keys: bed(2, [key("Look it up", { run: () => lookUp(ctx) }), key("Stop here", { run: () => { close(); finish(); } })]), pedal: { label: "Go on", go: true, run: resume } });
+  }
+  first();
   return () => { alive = false; off?.(); ctx.sound.mic.close(); };
 }

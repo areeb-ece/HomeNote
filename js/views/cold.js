@@ -1,97 +1,132 @@
-// The cold note check: a note from memory, before any other sound. Used on Today, at the start
-// of a session, and in the dialog that comes up before the day's first pitched sound.
-import { h, clear } from "../ui.js";
+// The cold note check: a note from memory, before any other sound. It is the first screen of
+// the day on Today, and comes up over any page before the day's first pitched sound.
 import rules from "../lib/content/rules.js";
-import { say } from "./bits.js";
-import { coldNote, coldStatus, quietLeft, recordCold } from "../lib/session/reference.js";
+import { h, say } from "../ui.js";
+import { ask, bed, field, key, link, p, q } from "../keys.js";
+import { coldNote, coldStatus, markOf, quietLeft, recordCold } from "../lib/session/reference.js";
 import { drillInfo } from "../lib/drills/contract.js";
 import { drillOf } from "../lib/drills/index.js";
 import { createRng } from "../lib/rng.js";
 import { dayOf } from "../lib/date.js";
 import { createTracker } from "../lib/listen/track.js";
-import { selfMark, micLevel } from "./inputs/shared.js";
+import { micLevel, silence } from "./inputs/shared.js";
 import { openMic } from "./mic.js";
 
-const { trueNoteSec, imagineSec, holdMs } = rules.coldCheck;
+const { trueNoteSec, imagineSec, holdMs, withinCents } = rules.coldCheck;
+const SELF = [["matched", "Matched"], ["little", "A little off"], ["far", "Far off"]];
+
+export const coldDue = (ctx) => coldStatus(ctx.store.state.saved, Date.now()) === "due";
+/** Without its words: the note, as large as the screen allows. */
+const letter = (note) => h("span", { class: "letter" }, say(note));
+const side = (title, ...more) => { const el = ask(title, ...more); el.classList.add("side"); el.removeAttribute("data-big"); return el; };
+
+/** The first screen: what to sing, and why it is quiet. */
+export function coldStage(ctx, { title = "Sing this note from memory", lead = null, onSkip = null } = {}) {
+  const { saved } = ctx.store.state, now = Date.now(), heard = quietLeft(saved, now) > 0;
+  const why = heard ? "You heard notes here within the last hour, so this one is practice and won't count." : lead ?? (saved.ref.checks.length ? "Before any other sound today." : drillInfo("ref-cold").intro);
+  return [side(title, p(why), onSkip && link("Heard music already? Skip it today", onSkip)), letter(coldNote(saved, now))];
+}
+export const skipCold = (ctx) => ctx.store.patch("saved", { ref: { ...ctx.store.state.saved.ref, skippedOn: dayOf(Date.now()) } });
+export const SUNG = "I’ve sung it. Play the note", LISTEN = "Listen to me";
+/** What the pedal on the first screen says, and what it starts. Called from the press, so the sound and the mic may open. */
+export const coldPedal = (ctx, run) => {
+  const withMic = ctx.store.state.saved.settings.mic;
+  return { label: withMic ? LISTEN : SUNG, go: true, run: () => { ctx.sound.unlock(); run({ note: coldNote(ctx.store.state.saved, Date.now()), quiet: quietLeft(ctx.store.state.saved, Date.now()) === 0, mic: withMic }); } };
+};
 
 /**
- * @param {{ onDone(how: "done"|"skip"): void }} o
+ * @param {{ onDone(how: "done"|"skip"): void, onCancel?(): void, top?: Node[], from?: { note, quiet, mic }|null, extra?: boolean }} o
+ *   from: the first screen was Today's, and its pedal has been pressed
  * @returns a clean-up function
  */
-export function coldCheck(el, ctx, { onDone, extra = false }) {
-  const { store, sound } = ctx, note = coldNote(store.state.saved, Date.now());
-  const body = h("div", { class: "stack", tabindex: "-1" });
-  let alive = true, off = () => {}, timer = 0, playing = null;
+export function coldCheck(screen, ctx, { onDone, onCancel = null, top = [], from = null, extra = false }) {
+  const { store, sound } = ctx;
+  let alive = true, off = () => {}, playing = null, before = null;
   // Its own note only: stopping everything would also drop the press that is waiting on this check.
   const quietNow = () => { playing?.stop(); playing = null; };
-  const truth = async () => { quietNow(); playing = await sound.revealCold(note + "3", trueNoteSec); if (!alive) quietNow(); };
-  const button = (text, run, primary = false) => h("button", { type: "button", class: primary ? "sd-btn sd-primary" : "sd-btn", text, on: { click: run } });
-  const step = (...parts) => { if (!alive) return; off(); off = () => {}; clear(body).append(...parts.filter(Boolean)); body.focus({ preventScroll: true }); };
-  const skip = () => { store.patch("saved", { ref: { ...store.state.saved.ref, skippedOn: dayOf(Date.now()) } }); onDone("skip"); };
+  const truth = async (note) => { quietNow(); playing = await sound.revealCold(note + "3", trueNoteSec); if (!alive) quietNow(); };
+  const show = (s) => { if (alive) { off(); off = () => {}; screen.show({ top, ...s }); } };
+  const done = (how) => { quietNow(); onDone(how); };
 
   function ready() {
-    const left = quietLeft(store.state.saved, Date.now()), first = store.state.saved.ref.checks.length === 0;
-    step(
-      h("p", null, say(first ? `${drillInfo("ref-cold").intro}` : "One note from memory, before you hear anything else.")),
-      left ? h("p", { text: "You heard notes here within the last hour, so this one is practice and won't count." }) : h("p", { text: "Has it been quiet for the last hour? No music and no tuning." }),
-      h("div", { class: "actions" },
-        left ? button("Start", () => sing(false), true) : [button("It's been quiet", () => sing(true), true), button("I've heard music", () => sing(false))],
-        extra ? null : button("Skip today", skip)));
+    show({
+      stage: coldStage(ctx, { onSkip: extra ? null : () => { skipCold(ctx); done("skip"); } }), keys: onCancel ? bed(1, [key("Not now", { run: onCancel })], "low") : [],
+      pedal: coldPedal(ctx, sung),
+    });
   }
+  function sung(at) { if (at.mic) listen(at); else closeness(at); }
 
-  async function sing(quiet) {
-    // Opened from this press, and closed as soon as the note is in.
-    const mic = store.state.saved.settings.mic ? await openMic(ctx) : null;
+  async function listen(at) {
+    const mic = await openMic(ctx);
     if (!alive) { mic?.close(); return; }
-    const parts = [h("p", { class: "ask-big" }, say(note)), h("p", { class: "lead", text: "Sing it from memory and hold it. A guess is fine." })];
-    const byHand = () => step(...parts, h("div", { class: "actions" }, button("I've sung it. Play the note", () => hearFirst(quiet), true)), tuner(quiet));
-    if (!mic) { byHand(); return; }
+    if (!mic) { byHand(at); return; }
     // No pitch is shown while they sing: that would be tuning by eye.
-    const tracker = createTracker({ holdMs }), level = micLevel(mic), status = h("p", { class: "sd-note", role: "status", text: "Listening." });
-    step(...parts, level.el ?? level, status, h("div", { class: "actions" }, button("Mark it myself", () => { mic.close(); byHand(); })));
-    const stop = mic.listen((f) => {
+    const level = micLevel(mic), stop = mic.listen(hear), tracker = createTracker({ holdMs });
+    const close = () => { stop(); hush(); level.destroy(); };
+    const hush = silence(mic, () => { close(); off = () => {}; mute(at); });
+    show({ stage: [side("Sing it and hold it", p("Any octave. A guess is fine.")), letter(at.note), level], keys: [], pedal: { label: "I’ll mark it myself", run: () => { close(); off = () => {}; byHand(at); } }, say: "" });
+    off = close;
+    function hear(f) {
       tracker.push({ t: f.t * 1000, hz: f.hz, clarity: f.clarity, db: f.db });
       const s = tracker.state();
       if (s.status !== "held" || s.ms < holdMs) return;
-      const got = { hz: s.hz, ms: s.ms };
-      off();
-      keep(quiet, got, "mic");
-    });
-    off = () => { off = () => {}; stop(); level.destroy?.(); mic.close(); };
+      close(); off = () => {};
+      keep(at, { hz: s.hz, ms: s.ms }, "mic");
+      heard(at);
+    }
   }
-  function tuner(quiet) {
-    const input = h("input", { class: "sd-input", id: "tunerCents", type: "number", min: "-600", max: "600", step: "1", inputmode: "numeric" });
-    const form = h("form", { class: "actions" }, h("div", { class: "sd-field" }, h("label", { class: "sd-label", for: "tunerCents" }, "Cents from ", say(note)), input), h("button", { type: "submit", class: "sd-btn", text: "Use this" }));
-    form.addEventListener("submit", (e) => { e.preventDefault(); const cents = Number(input.value); if (input.value !== "" && Math.abs(cents) <= 600) keep(quiet, { cents }, "tuner"); else input.focus(); });
-    return h("details", null, h("summary", { text: "I used a tuner" }), form);
-  }
+  const mute = (at) => show({ stage: ask("I can’t hear you.", q("Sing a little closer.")), keys: bed(2, [key("Hear it and mark it myself", { run: () => { sound.unlock(); closeness(at); } }), key("Check the microphone", { href: "#/settings/sound" })]), pedal: { label: "Listen again", go: true, run: () => listen(at) } });
+  const byHand = (at) => show({ stage: [side("Sing it and hold it", p("Any octave. A guess is fine.")), letter(at.note)], keys: [], pedal: { label: SUNG, go: true, run: () => { sound.unlock(); closeness(at); } } });
+
   // Without a mic the note has to be heard to be marked. It is kept as said, whatever comes after.
-  function hearFirst(quiet) {
-    truth();
-    step(h("p", { class: "ask-big" }, say(note)), h("p", { class: "lead", text: "Was yours the same note? Any octave counts." }),
-      selfMark((answer) => keep(quiet, answer, answer.self, true)));
+  function closeness(at) {
+    truth(at.note);
+    show({
+      stage: [side("How close were you?", link("I used a tuner", () => tuner(at))), letter(at.note)],
+      keys: bed(3, SELF.map(([self, label]) => key(label, { run: () => { keep(at, { self }, self); after(at, self); } })), "pick3"),
+      pedal: { label: "Hear it again", run: () => truth(at.note) },
+    });
+  }
+  function tuner(at) {
+    const f = field("Cents from the note, high or low", { type: "number", min: "-600", max: "600", step: "1", inputmode: "numeric" });
+    screen.cover([ask("What did the tuner say?", f.el)], { label: "Use this", alone: true, run() {
+      const cents = Number(f.input.value);
+      if (f.input.value === "" || !(Math.abs(cents) <= 600)) { f.fail("Write a number from −600 to 600. 0 is exactly on the note."); return false; }
+      keep(at, { cents }, "tuner");
+      queueMicrotask(() => heard(at));
+      return true;
+    } });
+    f.input.focus();
   }
 
-  function keep(quiet, answer, how, heard = false) {
-    const saved = store.state.saved, drill = drillOf("ref-cold"), result = drill.grade(drill.make({ notes: [note] }, createRng(1)), answer);
-    const { cents } = result;
-    store.patch("saved", recordCold(saved, { note, cents, how, quiet }, Date.now()));
-    const line = cents === null ? { matched: "You had it.", little: "Close.", far: "Not this time." }[how] : cents === 0 ? "Exactly on it." : `${Math.abs(cents)} cents ${cents > 0 ? "high" : "low"}. ${Math.abs(cents) <= rules.coldCheck.withinCents ? "That counts as the note." : "A half step is 100."}`;
-    step(h("p", { class: "ask-big" }, say(note)), h("p", { class: "lead", text: line }), h("p", null, say(result.explain)),
-      h("div", { class: "actions" }, button(heard ? "Hear it again" : "Hear the true note", truth, !heard), button("Next", imagine, heard)));
-    if (!heard) truth();
+  let last = null;
+  /** Kept at once. Changing the mark puts the new one in its place. */
+  function keep({ note, quiet }, answer, how) {
+    before ??= store.state.saved.ref;
+    const drill = drillOf("ref-cold"), result = drill.grade(drill.make({ notes: [note] }, createRng(1)), answer);
+    last = { result, how };
+    store.patch("saved", recordCold({ ...store.state.saved, ref: before }, { note, cents: result.cents ?? null, how, quiet }, Date.now()));
   }
-  function imagine() {
+  // The microphone or a tuner said how close it was: the same three marks, with theirs chosen.
+  function heard(at) {
+    const { cents } = last.result, off_ = Math.abs(cents), mark = markOf({ how: last.how, cents });
+    const line = cents === null ? null : cents === 0 ? "Exactly on it." : `${off_} cents ${cents > 0 ? "high" : "low"}.`;
+    truth(at.note);
+    show({
+      stage: [side(line ?? "Changed.", p(off_ > withinCents ? "A half step is 100." : "That counts as the note.")), letter(at.note)],
+      keys: bed(3, SELF.map(([self, label]) => key(label, { pressed: self === mark, run: () => { keep(at, { self }, self); after(at, self); } })), "pick3"),
+      pedal: { label: "Next", go: true, wait: 4, run: () => after(at, mark) },
+    });
+  }
+  function after(at, mark) {
+    if (extra && mark === "matched") { done("done"); return; }
     quietNow();
-    const left = h("div", { class: "time-bar" }), started = performance.now();
-    const go = button("Done", () => onDone("done"), true);
-    step(h("p", { class: "lead", text: "Sing it once. Then hear it in your head, in silence." }), left, h("div", { class: "actions" }, go));
-    const tick = () => { const share = Math.min(1, (performance.now() - started) / (imagineSec * 1000)); left.style.setProperty("--time", `${100 * (1 - share)}%`); if (share < 1 && alive) timer = setTimeout(tick, 250); };
-    tick();
+    show({
+      stage: [side("Sing it once. Then hear it in your head, in silence.", mark === "matched" ? null : p(last.result.explain)), letter(at.note)], keys: bed(1, [key("Hear it again", { run: () => truth(at.note) })], "low"),
+      pedal: { label: onCancel ? "Done" : "Next", go: true, wait: imagineSec, run: () => done("done") },
+    });
   }
 
-  el.append(body);
-  ready();
-  return () => { alive = false; clearTimeout(timer); off(); quietNow(); };
+  if (from) sung(from); else ready();
+  return () => { alive = false; off(); quietNow(); };
 }
-export const coldDue = (ctx) => coldStatus(ctx.store.state.saved, Date.now()) === "due";
