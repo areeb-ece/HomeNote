@@ -5,8 +5,8 @@ import { ask, bed, big, field, key, link, p, q, rows, tell, word, words } from "
 import theory from "../lib/content/theory.js";
 import { chordsInKey, showNumeral } from "../lib/numeral.js";
 import { chordSound } from "../lib/gen/progression.js";
-import { intervalNote, keyScale } from "../lib/theory.js";
-import { nameOf } from "../lib/note.js";
+import { earInterval, intervalNote, keyScale } from "../lib/theory.js";
+import { nameOf, pitchClass } from "../lib/note.js";
 import { terms } from "../lib/glossary.js";
 import { plainMusic } from "../lib/music-text.js";
 import { capital } from "../lib/drills/contract.js";
@@ -41,12 +41,12 @@ const view = {
       });
     }
     function pickKey() {
-      const list = theory.naming[mode === "major" ? "drillKeysMajor" : "drillKeysMinor"];
+      const list = [...theory.naming[mode === "major" ? "drillKeysMajor" : "drillKeysMinor"]].sort((a, b) => pitchClass(a) - pitchClass(b));
       const modes = bed(2, ["major", "minor"].map((m) => key(capital(m), { pressed: m === mode, run: () => { mode = m; if (!theory.naming[m === "major" ? "drillKeysMajor" : "drillKeysMinor"].includes(root)) root = m === "major" ? "C" : "A"; pickKey(); } })), "row2");
       screen.show({ top, focus: "keys", stage: ask("Which key?"), keys: [bed(3, list.map((k) => key(big(plainMusic(k)), { pressed: k === root, run: () => { root = k; go(null); } })), "many"), modes], pedal: { label: "Back", run: () => go(null) } });
     }
     function intervals(at = null) {
-      const list = theory.intervals.filter((i) => i.semitones > 0 && i.semitones <= 12), i = list.find((x) => x.id === at), pair = i && ["C4", intervalNote("C4", i.id)];
+      const list = theory.intervals.filter((i) => i.semitones > 0 && i.semitones <= 12 && earInterval(i.id) === i.id), i = list.find((x) => x.id === at), pair = i && ["C4", intervalNote("C4", i.id)];
       const hear = () => play([{ t: 0, dur: 0.9, notes: [pair[0]], sound: "keys" }, { t: 0.9, dur: 0.9, notes: [pair[1]], sound: "keys" }, { t: 2, dur: 1.6, notes: pair, sound: "keys" }]);
       screen.show({
         top, focus: i ? "none" : "heading", say: i ? `${i.name}: ${steps(i.semitones)}` : undefined,

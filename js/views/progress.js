@@ -5,6 +5,7 @@ import { mixedUp, pairDrill, worstPair } from "../lib/session/practice.js";
 import { markOf } from "../lib/session/reference.js";
 import { itemOf, unitOfTest } from "../lib/session/tests.js";
 import { unitOf } from "../lib/session/course.js";
+import { capital } from "../lib/drills/contract.js";
 import { say } from "./bits.js";
 import { offerPedal } from "./practice.js";
 
@@ -30,7 +31,7 @@ export default {
       return;
     }
     if (part === "mixups") {
-      const list = mixups.map((m) => ({ label: h("span", null, say(m.was), " taken for ", say(m.said)), note: m.n === 1 ? "once" : m.n === 2 ? "twice" : `${m.n} times`, href: `#/practice/${encodeURIComponent(pairDrill(m.key, saved) ? m.key : m.drill)}` }));
+      const list = mixups.map((m) => ({ label: h("span", null, say(capital(m.was)), " taken for ", say(m.said)), note: m.n === 1 ? "once" : m.n === 2 ? "twice" : `${m.n} times`, href: `#/practice/${encodeURIComponent(pairDrill(m.key, saved) ? m.key : m.drill)}` }));
       screen.show({ top, keys: [], pedal: back, stage: h("div", { class: "pad" }, h("h1", { text: list.length ? "Every mix-up" : "No mix-ups yet" }), list.length ? [p("From the last 30 days. Press one to practise it."), rows(list, { close: true })] : null) });
       return;
     }

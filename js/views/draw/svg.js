@@ -70,7 +70,7 @@ const advance = (c) => (/[0-9]/.test(c) ? 0.58 : /[A-HNOQUV]/.test(c) ? 0.68 : /
  * A short label such as "B♭", "♭3" or "F#" as text and drawn signs. anchor: start, middle
  * or end. Returns a <g>; its .width is the estimated width.
  */
-export function musicText(text, { x = 0, y = 0, size: fs = 13, anchor = "middle", cls = "d-text" } = {}) {
+export function musicText(text, { x = 0, y = 0, size: fs = 17, anchor = "middle", cls = "d-text" } = {}) {
   const k = fs / 25;
   const bits = musicParts(plainMusic(text)).map((p) => (p.sign
     ? { acc: SIGNS[p.sign], w: (ACCIDENTALS[SIGNS[p.sign]].w + 1.5) * k }
@@ -97,17 +97,19 @@ const TICK = "M-4.5 0.5L-1.5 3.5L4.5 -3.5", CROSS = "M-4 -4L4 4M-4 4L4 -4";
 export function mark({ kind = "note", text = null }, x, y, r = 11) {
   if (!KINDS.includes(kind)) throw new RangeError(`"${kind}" is not a kind of mark`);
   const g = s("g", { class: "d-mark", "data-kind": kind, transform: `translate(${x} ${y})` });
-  const q = r * 0.92;
+  const q = r * 0.92, label = text != null && text !== "" ? musicText(String(text), { y: 6, cls: "d-marktext" }) : null;
+  // A name too wide for the dot makes it longer.
+  const half = Math.max(r, label ? label.width / 2 + 5 : 0);
   if (kind === "home") g.append(rect(-q, -q, q * 2, q * 2, "d-shape", 2));
   else if (kind === "chord") g.append(path(`M${-r * 1.08} 0L${-r * 0.54} ${-r * 0.94}H${r * 0.54}L${r * 1.08} 0L${r * 0.54} ${r * 0.94}H${-r * 0.54}Z`, "d-shape"));
   else if (kind === "outside") g.append(path(`M0 ${-r * 1.22}L${r * 1.22} 0L0 ${r * 1.22}L${-r * 1.22} 0Z`, "d-shape"));
   // the dashes sit on their own patch of sheet, so they show on a black key too
   else if (kind === "ghost") g.append(circle(0, 0, r, "d-back"), circle(0, 0, r - 2.5, "d-shape"));
-  else g.append(circle(0, 0, r, "d-shape"));
+  else g.append(half > r ? rect(-half, -r, half * 2, r * 2, "d-shape", r) : circle(0, 0, r, "d-shape"));
   const symbol = kind === "right" ? TICK : kind === "wrong" ? CROSS : null;
-  if (text != null && text !== "") {
-    g.append(musicText(String(text), { y: 4.5, size: 13, cls: "d-marktext" }));
-    if (symbol) g.append(s("g", { class: "d-badge", transform: `translate(${r * 0.85} ${-r * 0.85})` }, circle(0, 0, 6, "d-badgeback"), s("path", { d: symbol, transform: "scale(.8)", class: "d-symbol" })));
+  if (label) {
+    g.append(label);
+    if (symbol) g.append(s("g", { class: "d-badge", transform: `translate(${half * 0.9} ${-r * 0.85})` }, circle(0, 0, 6, "d-badgeback"), s("path", { d: symbol, transform: "scale(.8)", class: "d-symbol" })));
   } else if (symbol) g.append(path(symbol, "d-symbol"));
   return g;
 }

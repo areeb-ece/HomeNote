@@ -32,7 +32,7 @@ export function createGrid({ label, model, onPick, onKey }) {
     m.rows.forEach((row, i) => {
       const y = HEAD + i * ROW;
       if (row.quiet) svg.append(rect(GUTTER, y, W - GUTTER - 2, ROW, "sk-quiet"));
-      if (row.home) svg.append(rect(0, y + 1, GUTTER - 2, ROW - 2, "sk-home", 3));
+      if (row.home) svg.append(rect(1, y + 1, GUTTER - 4, ROW - 2, "sk-home", 3));
       svg.append(line(GUTTER, y + ROW, W - 2, y + ROW, "sk-line"));
       svg.append(musicText(row.label, { x: GUTTER - 6, y: y + ROW / 2 + 6, size: 17, anchor: "end", cls: row.quiet ? "d-num" : "sk-name" }));
     });

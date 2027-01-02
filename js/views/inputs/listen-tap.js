@@ -35,7 +35,7 @@ export function listenTap(pub, env) {
         return h("li", { "data-outside": r ? "" : null, "data-ok": r?.tapped ? "" : null }, h("span", { class: "sr-only", text: `Bar ${bar + 1}: ` }), chords[bar] ? h("b", null, numeralFace(chords[bar])) : h("b", { text: String(bar + 1) }),
           r ? h("span", { class: "small" }, r.tapped ? icon("tick") : null, "outside", h("span", { class: "sr-only", text: r.tapped ? ", heard" : ", missed" })) : null);
       });
-      rows.push(h("div", { class: "barline" }, h("div", { class: "ticks", "aria-hidden": "true" }, !first && ticks.length ? h("span", { class: "tapl", text: "yours" }) : null, ticks), h("ol", { "aria-label": "Bars" }, cells)));
+      rows.push(h("div", { class: "barline" }, given?.length > 0 && h("div", { class: "ticks", "aria-hidden": "true" }, !first && ticks.length ? h("span", { class: "tapl", text: "yours" }) : null, ticks), h("ol", { "aria-label": "Bars" }, cells)));
     }
     return { under: h("div", { class: "pad" }, rows, wrong.length ? h("p", { class: "sr-only", text: `Taps where nothing was outside: ${wrong.map((t) => `in bar ${barOf(t) + 1}`).join(", ")}` }) : null) };
   }

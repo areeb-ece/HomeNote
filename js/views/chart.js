@@ -47,7 +47,7 @@ function opener(screen, { sections, draw, rows: barRows }) {
     },
   };
   function pick() {
-    const close = screen.cover([h("div", { class: "pad say" }, h("h1", { text: "Go to" }), rows(nav.lines.map((l) => ({ label: upper(lineText(l, sections().length > 1)), on: l.from === nav.line.from, run: () => { close(); nav.go(l.from); } })), { close: true }))]);
+    const close = screen.cover([h("div", { class: "pad say" }, h("h1", { text: "Go to" }), rows(nav.lines.map((l) => ({ label: upper(lineText(l, sections().length > 1)), on: l.from === nav.line.from, run: () => { close(); nav.go(l.from); } })), { close: true }))], { alone: true });
   }
   return nav;
 }
@@ -196,7 +196,7 @@ export function routineLine(screen, parts, done = [], onChange = () => {}) {
   const ticked = new Set(done), steps = ROUTINE.filter(([id]) => !["bass", "chords"].includes(id) || parts.includes(id)), el = h("div", { class: "pad routine" });
   const set = (id, on) => { if (on) ticked.add(id); else ticked.delete(id); onChange([...ticked]); draw(); };
   const box = ([id, text], label) => h("input", { type: "checkbox", checked: ticked.has(id), "aria-label": label ? null : upper(text), on: { change: (e) => set(id, e.target.checked) } });
-  function all() { screen.cover([h("div", { class: "pad say" }, h("h1", { text: "One way to go about it" }), h("div", null, steps.map((s) => h("label", { class: "check" }, box(s, true), h("span", { text: upper(s[1]) })))))]); }
+  function all() { screen.cover([h("div", { class: "pad say" }, h("h1", { text: "One way to go about it" }), h("div", null, steps.map((s) => h("label", { class: "check" }, box(s, true), h("span", { text: upper(s[1]) })))))], { alone: true }); }
   function draw() {
     const next = steps.find(([id]) => !ticked.has(id));
     // Once every step is done the line makes room for the chart.

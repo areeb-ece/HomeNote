@@ -89,7 +89,7 @@ export function coldCheck(screen, ctx, { onDone, onCancel = null, top = [], from
   }
   function tuner(at) {
     const f = field("Cents from the note, high or low", { type: "number", min: "-600", max: "600", step: "1", inputmode: "numeric" });
-    screen.cover([ask("What did the tuner say?", f.el)], { label: "Use this", run() {
+    screen.cover([ask("What did the tuner say?", f.el)], { label: "Use this", alone: true, run() {
       const cents = Number(f.input.value);
       if (f.input.value === "" || !(Math.abs(cents) <= 600)) { f.fail("Write a number from −600 to 600. 0 is exactly on the note."); return false; }
       keep(at, { cents }, "tuner");

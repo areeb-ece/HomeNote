@@ -4,6 +4,7 @@
 // step before it, and returns a clean-up.
 import { h } from "../ui.js";
 import { ask, bed, big, key, link, marked, p, q, tell, words as standing } from "../keys.js";
+import { LETTERS } from "../lib/note.js";
 import { soundEvents } from "../lib/sound-text.js";
 import { gradeWritten, words } from "../lib/grade/written.js";
 import { exampleOf, pickOf } from "../lib/lesson-example.js";
@@ -96,7 +97,7 @@ function kindOf(check) {
   const all = (re) => parts.every((w) => re.test(w));
   return all(/^\d+$/) || all(/^(\d+|four)$/) ? "numbers" : all(/^(vii°|[ivIV]+)$/) ? "numerals" : all(/^[A-G](#|b)*(m|°|maj|m7b5|dim)?7?(\/[A-G]#?)?$|^(major|minor)$/) ? "notes" : "words";
 }
-const ROWS = { notes: [..."ABCDEFG"], numerals: ["I", "ii", "iii", "IV", "V", "vi", "vii°"], numbers: [..."1234567"] };
+const ROWS = { notes: [...LETTERS], numerals: ["I", "ii", "iii", "IV", "V", "vi", "vii°"], numbers: [..."1234567"] };
 
 function write(screen, ctx, lesson, go) {
   const { task, check, answer, anyOrder } = lesson.write;

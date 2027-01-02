@@ -352,7 +352,7 @@ export function mountEditor(screen, ctx, id) {
       ctx.go("sketch");
     });
     gone.addEventListener("blur", () => { sure = false; gone.textContent = "Delete this sketch"; });
-    screen.cover([h("div", { class: "pad say" }, unseen("Name, speed, key and sound"), h("div", { class: "fields" }, [name, tempo, home, mode, bars, meter, sound].map((f) => f.el)), gone)], { label: "Done", onClose: uncovered });
+    screen.cover([h("div", { class: "pad say" }, unseen("Name, speed, key and sound"), h("div", { class: "fields" }, [name, tempo, home, mode, bars, meter, sound].map((f) => f.el)), gone)], { label: "Done", alone: true, onClose: uncovered });
   }
   function uncovered() { covered = false; showPlaying(!!playing); view.draw(); }
 

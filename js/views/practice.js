@@ -84,7 +84,7 @@ function drill(screen, ctx, id, top) {
     if (!pair && Array.isArray(info.params.degrees)) choice("degrees", "Notes", [["1,3,5", "1 3 5"], ["1,2,3,4,5", "1 to 5"], ["1,2,3,4,5,6,7", "1 to 7"]], set("degrees").join(","), plainMusic(set("degrees").join(" ")));
     if ("keys" in info.params) choice("keys", "Keys", [["one-per-day", "One key today"], ["two-per-day", "Two keys today"], ["random", "Any key"]], String(set("keys")), plainMusic([set("keys")].flat().join(" ")));
     if (info.params.bpm) choice("bpm", "Speed", [["50", "Slow"], ["60", "Medium"], ["80", "Fast"]], String(set("bpm")), `${set("bpm")} BPM`);
-    screen.cover([h("div", { class: "pad say" }, h("h1", { text: "Change the drill" }), h("div", { class: "fields" }, fields.map(([, f]) => f.el)))], { label: "Done", run() { for (const [of, f, value] of fields) chosen[of] = of !== "count" && f.input.value === value ? undefined : f.input.value; } });
+    screen.cover([h("div", { class: "pad say" }, h("h1", { text: "Change the drill" }), h("div", { class: "fields" }, fields.map(([, f]) => f.el)))], { label: "Done", alone: true, run() { for (const [of, f, value] of fields) chosen[of] = of !== "count" && f.input.value === value ? undefined : f.input.value; } });
   }
   const paramsChosen = () => ({ ...base, ...(chosen.degrees && { degrees: chosen.degrees.split(",") }), ...(chosen.keys && { keys: chosen.keys }), ...(chosen.bpm && { bpm: +chosen.bpm }) });
 

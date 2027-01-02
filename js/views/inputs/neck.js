@@ -7,7 +7,11 @@ const ORDINAL = ["", "1st", "2nd", "3rd", "4th", "5th", "6th"];
 export const stringName = (string) => `${string === 6 ? "low " : string === 1 ? "high " : ""}${openNote(string)[0]} string (${ORDINAL[string]})`;
 const place = (fret) => (fret ? `fret ${fret}` : "open");
 const DOTS = { 3: [3], 5: [3], 7: [3], 9: [3], 12: [2, 4] };
-const near = (el, sel) => { const b = el.querySelector(sel); if (b) el.scrollLeft = b.offsetLeft - el.clientWidth / 2; };
+/** Brings every match into sight, as near the middle as it goes. */
+const near = (el, sel) => {
+  const all = [...el.querySelectorAll(sel)].map((b) => b.getBoundingClientRect()), box = el.getBoundingClientRect();
+  if (all.length) el.scrollLeft += (Math.min(...all.map((r) => r.left)) + Math.max(...all.map((r) => r.right))) / 2 - (box.left + box.right) / 2;
+};
 
 /**
  * Frets 0 to maxFret. pick({ string, fret, note }). With asked, that string is the one that
@@ -21,7 +25,7 @@ export function neck({ maxFret, strings = [1, 2, 3, 4, 5, 6], leftHanded = false
     const quiet = asked !== null && string !== asked;
     el.append(h("div", { class: "string", "data-string": string, "data-quiet": quiet ? "" : null, vars: { "--g": `${1 + r * 0.7}px`, "--frets": String(maxFret) } }, Array.from({ length: maxFret + 1 }, (_, fret) => {
       const on = asked ?? string, starts = from?.[string] === fret;
-      const b = h("button", { type: "button", "data-answer": "", "data-string": on, "data-place": fret, "data-asked": asked === string ? "" : null, "data-dot": DOTS[fret]?.includes(string) ? "" : null, "data-from": starts ? "" : null,
+      const b = h("button", { type: "button", "data-answer": "", "data-string": on, "data-place": fret, "data-asked": asked === string ? "" : null, "data-dot": DOTS[fret]?.includes(string) && r < strings.length - 1 ? "" : null, "data-from": starts ? "" : null,
         "aria-hidden": quiet ? "true" : null, "aria-label": `${stringName(on).replace(/ \(.*/, "")}, ${place(fret)}${starts ? ", where you start" : ""}`, on: { click: () => { if (!locked()) pick({ string: on, fret, note: noteAt(on, fret) }); } } }, fret === 0 ? openNote(string)[0] : null);
       b.tabIndex = -1;
       if (starts) b.append(h("span", { class: "mark", "data-start": "" }));
@@ -50,7 +54,7 @@ export function neck({ maxFret, strings = [1, 2, 3, 4, 5, 6], leftHanded = false
       b.dataset.mark = m.kind;
       b.append(h("span", { class: "mark", text: m.text ?? "" }), h("span", { class: "sr-only", text: { right: ", right", wrong: ", yours", note: ", chosen" }[m.kind] ?? "" }));
     }
-    requestAnimationFrame(() => near(el, '[data-mark="right"]'));
+    requestAnimationFrame(() => near(el, '[data-mark]'));
   };
   return el;
 }

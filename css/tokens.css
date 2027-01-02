@@ -130,7 +130,7 @@
   --words: 64px; --words-big: 96px; --words-gap: .28em; --bl: 4px;
   --cmp: 54px; --cmp-y: 38px; --cmp-w: 30px; --cmp-wy: 24px; --cmp-th: 66px; --cmp-x: 14px; --cmp-foot: 22px; --cmp-width: auto;
   --slot-fs: 24px; --slot-gap: 10px; --slot-pad: 12px; --post-h: min(26cqh, 220px); --post-low: min(15cqh, 130px); --post-w: min(34px, 78%); --tap-h: 54px; --tap-w: 5px;
-  --chart-h: 34px; --cell: 36px; --cell-h: 48px; --cell-top: 8px; --chord: 46px; --chord-h: 56px; --yours: 25px; --yours-h: 40px; --yours-foot: 10px; --bar-th: 74px; --bar-no: 20px;
+  --chart-h: 34px; --cell: 36px; --cell-h: 48px; --cell-top: 8px; --chord: 46px; --chord-h: 56px; --yours: 25px; --yours-h: 40px; --yours-foot: 10px; --bar-th: 78px; --bar-no: 20px;
   --row-fs: 24px; --row-h: 60px; --huge-fs: var(--h); --huge-h: 76px;
   --unit-fs: 19px; --unit-pad: 9px 10px; --unit-x: -10px; --unit-weeks: 4.1em;
   --parts-fs: var(--p); --parts-gap: 10px; --parts-no: 28px; --parts-min: 42px;
@@ -157,7 +157,7 @@
   .in {
     --m: 14px; --gap-key: 2px; --pedal-fs: 20px; --big: 42px; --h: 30px; --q: 21px; --p: 18px; --num: 34px; --st: 92px; --num-low: 24px; --word-key: 26px;
     --nav-fs: 16px; --nav-x: 7px; --nav-gap: 0px; --words: 50px; --words-big: 72px;
-    --cmp: 36px; --cmp-y: 27px; --cmp-w: 25px; --cmp-wy: 21px; --cmp-x: 8px; --bar-th: 62px; --chart-h: 25px;
+    --cmp: 36px; --cmp-y: 27px; --cmp-w: 25px; --cmp-wy: 21px; --cmp-x: 8px; --bar-th: 72px; --chart-h: 25px;
   }
 }
 @container app (min-width: 900px) {
@@ -204,7 +204,7 @@
     --words: 54px; --words-big: 64px; --bl: 4px;
     --cmp: 40px; --cmp-y: 30px; --cmp-w: 26px; --cmp-wy: 22px; --cmp-th: 60px; --cmp-x: 10px; --cmp-foot: 14px; --cmp-width: auto;
     --slot-fs: 22px; --slot-gap: 8px; --slot-pad: 12px; --post-h: 64px; --post-low: 64px; --post-w: 70%; --tap-h: 26px; --tap-w: 5px;
-    --chart-h: 24px; --cell: 28px; --cell-h: 36px; --cell-top: 2px; --chord: 30px; --chord-h: 36px; --yours: 21px; --yours-h: 27px; --yours-foot: 3px; --bar-th: 70px;
+    --chart-h: 24px; --cell: 28px; --cell-h: 36px; --cell-top: 2px; --chord: 30px; --chord-h: 36px; --yours: 21px; --yours-h: 27px; --yours-foot: 3px; --bar-th: 78px;
     --row-fs: 22px; --row-h: 52px; --huge-fs: 32px; --huge-h: 52px;
     --unit-fs: 18px; --unit-pad: 8px 10px; --unit-x: -10px;
     --parts-fs: 19px; --parts-gap: 5px; --parts-no: 28px; --parts-min: 42px;

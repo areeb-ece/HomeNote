@@ -48,14 +48,15 @@ export const split = (top, under) => h("div", { class: "split", "data-rows": top
 /** What was right and what was given, standing on the felt over their keys. For the eye only: the sentence above says it. */
 export function standing({ was, yours = null, lean = null, n = 7, labels = {} }) {
   const at = (x) => +String(x).replace(/\D/g, ""), a = at(was), b = yours === null ? null : at(yours), apart = b === null ? 0 : b - a;
-  const fig = (x, o) => h("div", { class: "fig", "data-was": o.was ? "" : null, "data-yours": o.was ? null : "", "data-lean": o.was ? lean : null, "data-wide": String(x).length > 2 ? "" : null, vars: { "--at": String(at(x)) } }, b !== null && h("i", { text: o.was ? "it was" : "yours" }), h("b", null, say(labels[x] ?? String(x))));
-  return h("div", { class: "stand", "aria-hidden": "true", "data-near": b === null ? null : apart === 0 ? "same" : apart === 1 ? "left" : apart === -1 ? "right" : null, vars: { "--n": String(n) } }, fig(was, { was: true }), b !== null && fig(yours, { was: false }));
+  const fig = (x, o) => h("div", { class: "fig", "data-was": o.was ? "" : null, "data-yours": o.was ? null : "", "data-lean": o.was ? lean : null, "data-wide": String(x).length > 2 ? "" : null, "data-edge": String(x).length > 1 && at(x) >= n ? "" : null, vars: { "--at": String(at(x)) } }, b !== null && h("i", { text: o.was ? "it was" : "yours" }), h("b", null, say(labels[x] ?? String(x))));
+  return h("div", { class: "stand", "aria-hidden": "true", "data-tight": b !== null && Math.abs(apart) < 3 && [was, yours].some((x) => String(x).length > 1) ? "" : null, "data-near": b === null ? null : apart === 0 ? "same" : apart === 1 ? "left" : apart === -1 ? "right" : null, vars: { "--n": String(n) } }, fig(was, { was: true }), b !== null && fig(yours, { was: false }));
 }
 
 /** What has been entered so far, standing on the felt. */
 export function words(list, { bars = false, caret = false, large = false, at = null, label = "Your answer", role = null } = {}) {
-  const n = list.reduce((sum, x) => sum + Math.max(1, String(x).length), 0);
-  return h("div", { class: "words", "data-big": large && n <= 9 ? "" : null, "data-many": n > 26 ? "more" : n > 12 ? "yes" : null, role, "aria-label": role ? label : null },
+  const shown = (x) => (typeof x === "string" ? x : (x.querySelector("[aria-hidden]") ?? x).textContent);
+  const n = list.reduce((sum, x) => sum + Math.max(1, shown(x).length), 0);
+  return h("div", { class: "words", "data-big": large && n <= 9 ? "" : null, "data-many": n + list.length / 2 > 22 ? "more" : n + list.length / 2 > 11 ? "yes" : null, role, "aria-label": role ? label : null },
     list.map((x, i) => [i > 0 && bars ? h("span", { class: "bl", "aria-hidden": "true" }) : null, h("span", { "data-empty": x === "" ? "" : null, "aria-current": at === i ? "true" : null }, x === "" ? "\u00a0" : typeof x === "string" ? say(x) : x)]), caret && h("span", { class: "caret", "aria-hidden": "true" }));
 }
 
@@ -63,9 +64,15 @@ export function words(list, { bars = false, caret = false, large = false, at = n
  * Two lined-up rows: what it was, complete, and under it what you wrote.
  * @param {{ was: string|null, yours: string|null, right: boolean }[]} cols was null: an extra one
  */
-export function marked(cols, { size = null, spoken = (x) => x } = {}) {
-  const all = cols.every((c) => c.right), th = (t) => h("th", { scope: "row", text: t });
-  const kind = size ?? (cols.length > 7 ? "small" : null);
+export function marked(cols, { size = null, spoken = (x) => x, all = cols.every((c) => c.right) } = {}) {
+  const th = (t) => h("th", { scope: "row", text: t });
+  // Sizes are in ems of the row: a long answer is smaller, and a longer one is two tables.
+  const wide = (em, pad) => cols.reduce((sum, c) => sum + Math.max(1, String(c.was ?? "extra").length, String(c.yours ?? "").length) * em + pad, 0);
+  if (!size && cols.length > 4 && wide(0.62, 0.48) > 9.5) {
+    const half = Math.ceil(cols.length / 2);
+    return h("div", { class: "cmps" }, marked(cols.slice(0, half), { size: "small", spoken, all }), marked(cols.slice(half), { size: "small", spoken, all }));
+  }
+  const kind = size ?? (wide(0.62, 0.55) > 5.6 ? "small" : null);
   const yours = (c) => {
     if (c.yours === null || c.yours === "") return h("td", null, h("span", { "aria-hidden": "true", text: "–" }), h("span", { class: "sr-only", text: "nothing written" }));
     if (c.right) return h("td", { "data-ok": "" }, icon("tick"), h("span", { class: "sr-only" }, say(spoken(c.yours)), ", right"));
@@ -97,7 +104,7 @@ export function field(label, { area = false, value = "", lines = 3, type = "text
   const id = `f${++ids}`, err = h("p", { class: "err", id: `${id}e`, role: "alert" });
   const shared = { id, class: "text", "aria-label": hidden ? label : null, ...props };
   const input = options ? h("select", shared, options.map(([v, t]) => h("option", { value: String(v), text: t }))) : area ? h("textarea", { ...shared, class: null, rows: String(lines) }) : h("input", { ...shared, type });
-  input.value = String(value);
+  if (!options || value !== "") input.value = String(value);
   const ok = () => { err.textContent = ""; input.removeAttribute("aria-invalid"); input.removeAttribute("aria-describedby"); };
   input.addEventListener("input", ok);
   return { el: h("div", { class: "field" }, hidden ? null : h("label", { for: id, text: label }), input, err), input, ok, fail(text) { err.textContent = text; input.setAttribute("aria-invalid", "true"); input.setAttribute("aria-describedby", err.id); input.focus(); } };

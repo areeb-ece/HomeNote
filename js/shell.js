@@ -109,11 +109,12 @@ export function createShell(app, { goesOn }) {
       beat(at) { stud.hidden = at === null; if (at === null) { stud.removeAttribute("data-beat"); return; } stud.setAttribute("data-beat", ""); stud.style.setProperty("--beat", `${(at * 100).toFixed(2)}%`); },
       say,
       /** Words that stand in for the stage until Close or Escape: a term's meaning, a list, a setting. */
-      cover(nodes, { label = "Close", run = null, onClose = null } = {}) {
+      cover(nodes, { label = "Close", run = null, onClose = null, alone = false } = {}) {
         uncover?.(false);
         const back = document.activeElement, was = [...stage.childNodes], pedalWas = spec, escape = screen.onEscape, at = stage.scrollTop;
         const close = (restore = true) => {
           uncover = null;
+          beds.hidden = false;
           screen.onEscape = escape;
           if (!restore) return;
           stage.replaceChildren(...was);
@@ -124,6 +125,8 @@ export function createShell(app, { goesOn }) {
         };
         stage.replaceChildren(...flat(nodes));
         stage.scrollTop = 0;
+        // A sheet with settings of its own has the keys put away until it closes.
+        beds.hidden = alone;
         setPedal({ label, go: true, run: () => { if (run?.() !== false) close(); } });
         uncover = close;
         screen.onEscape = () => close();

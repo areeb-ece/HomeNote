@@ -5,7 +5,7 @@ import { midi, nameOf, parseNote, pitchClass } from "../../lib/note.js";
 import { s, line, rect, frame, size, fit, musicText } from "./svg.js";
 
 const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-const ROW = 12, GUTTER = 36, TOP = 2;
+const ROW = 12, GUTTER = 46, TOP = 8;
 
 /**
  * tracks: [{ id, label }] to tell parts apart (events carry `track`: an id or an index).
@@ -54,7 +54,7 @@ export function roll({ events, seconds, tracks = null, label, playhead = false, 
       body.append(line(GUTTER, y(m) + ROW, W, y(m) + ROW, "d-rowline"));
       if (m % 12 === ref) {
         body.append(line(GUTTER, y(m) + ROW, W, y(m) + ROW, "d-octave", 1.5));
-        if (names) body.append(musicText(home ? nameOf(home) : `C${Math.floor(m / 12) - 1}`, { x: GUTTER - 4, y: y(m) + ROW - 1.5, size: 12, anchor: "end", cls: "d-num" }));
+        if (names) body.append(musicText(home ? nameOf(home) : `C${Math.floor(m / 12) - 1}`, { x: GUTTER - 4, y: y(m) + ROW, size: 17, anchor: "end", cls: "d-num" }));
       }
     }
     if (drums) body.append(line(0, TOP + rows * ROW + 2, W, TOP + rows * ROW + 2, "d-octave", 1));
